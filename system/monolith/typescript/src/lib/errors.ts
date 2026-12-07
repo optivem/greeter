@@ -1,6 +1,7 @@
 import { trace } from '@opentelemetry/api';
 import { NextResponse } from 'next/server';
 import { logger } from './logger';
+import { breakerOpenSeconds } from './resilience';
 
 const BASE_URL = 'https://api.my-company.example/errors';
 
@@ -31,19 +32,6 @@ export interface FieldError {
   rejectedValue?: unknown;
 }
 
-export function badRequestResponse(detail: string) {
-  return problemResponse(
-    {
-      type: `${BASE_URL}/bad-request`,
-      title: 'Bad Request',
-      status: 400,
-      detail,
-      timestamp: new Date().toISOString(),
-    },
-    { status: 400 }
-  );
-}
-
 export function validationErrorResponse(errors: FieldError[]) {
   return problemResponse(
     {
@@ -53,19 +41,6 @@ export function validationErrorResponse(errors: FieldError[]) {
       detail: 'The request contains one or more validation errors',
       timestamp: new Date().toISOString(),
       errors,
-    },
-    { status: 422 }
-  );
-}
-
-export function generalValidationErrorResponse(detail: string) {
-  return problemResponse(
-    {
-      type: `${BASE_URL}/validation-error`,
-      title: 'Validation Error',
-      status: 422,
-      detail,
-      timestamp: new Date().toISOString(),
     },
     { status: 422 }
   );
@@ -84,36 +59,21 @@ export function notFoundResponse(detail: string) {
   );
 }
 
-export function conflictResponse() {
-  return problemResponse(
-    {
-      type: `${BASE_URL}/conflict`,
-      title: 'Conflict',
-      status: 409,
-      detail: 'The resource was modified concurrently, please retry',
-      timestamp: new Date().toISOString(),
-    },
-    { status: 409 }
-  );
-}
+// The JSONPlaceholder failure details (URL, status, body) are logged server-side only; the client is told user
+// information is temporarily unavailable, and for how long to wait (the breaker's open time).
+const JSONPLACEHOLDER_UNAVAILABLE_DETAIL = "User information can't be retrieved right now";
 
-// The ERP failure details (URL, status, body) are logged server-side only; the client is told
-// product information is temporarily unavailable.
-const ERP_UNAVAILABLE_DETAIL = "Product information can't be retrieved right now";
-// Matches the ERP circuit breaker's default half-open delay (EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS).
-const ERP_RETRY_AFTER_SECONDS = '10';
-
-export function erpUnavailableResponse(error: unknown) {
-  logger.error('ERP unavailable', error);
+export function jsonPlaceholderUnavailableResponse(error: unknown) {
+  logger.error('JSONPlaceholder unavailable', error);
   return problemResponse(
     {
       type: `${BASE_URL}/service-unavailable`,
       title: 'Service Unavailable',
       status: 503,
-      detail: ERP_UNAVAILABLE_DETAIL,
+      detail: JSONPLACEHOLDER_UNAVAILABLE_DETAIL,
       timestamp: new Date().toISOString(),
     },
-    { status: 503, headers: { 'Retry-After': ERP_RETRY_AFTER_SECONDS } }
+    { status: 503, headers: { 'Retry-After': String(breakerOpenSeconds()) } }
   );
 }
 

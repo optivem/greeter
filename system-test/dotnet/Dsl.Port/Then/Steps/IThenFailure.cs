@@ -8,8 +8,6 @@ public interface IThenFailure
 
     IThenFailure FieldErrorMessage(string expectedField, string expectedMessage);
 
-    IThenFailure NoOrderPersisted();
-
     IThenFailure ServiceUnavailable();
 
     IThenFailure FailedWithinSeconds(int seconds);

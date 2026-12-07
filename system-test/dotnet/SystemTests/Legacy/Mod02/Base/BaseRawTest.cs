@@ -11,14 +11,13 @@ public abstract class BaseRawTest : BaseConfigurableTest, IAsyncLifetime
 {
     protected readonly Dsl.Core.Configuration _configuration;
 
-    protected IPlaywright? shopUiPlaywright;
-    protected IBrowser? shopUiBrowser;
-    protected IBrowserContext? shopUiBrowserContext;
-    protected IPage? shopUiPage;
-    protected HttpClient? _shopApiHttpClient;
+    protected IPlaywright? myGreeterUiPlaywright;
+    protected IBrowser? myGreeterUiBrowser;
+    protected IBrowserContext? myGreeterUiBrowserContext;
+    protected IPage? myGreeterUiPage;
+    protected HttpClient? _myGreeterApiHttpClient;
 
-    protected HttpClient? _erpHttpClient;
-    protected HttpClient? _taxHttpClient;
+    protected HttpClient? _jsonPlaceholderHttpClient;
 
     protected JsonSerializerOptions? _httpObjectMapper;
 
@@ -34,14 +33,14 @@ public abstract class BaseRawTest : BaseConfigurableTest, IAsyncLifetime
 
     protected async Task SetUpMyGreeterBrowserAsync()
     {
-        shopUiPlaywright = await Playwright.CreateAsync();
+        myGreeterUiPlaywright = await Playwright.CreateAsync();
 
         var launchOptions = new BrowserTypeLaunchOptions
         {
             Headless = true
         };
 
-        shopUiBrowser = await shopUiPlaywright.Chromium.LaunchAsync(launchOptions);
+        myGreeterUiBrowser = await myGreeterUiPlaywright.Chromium.LaunchAsync(launchOptions);
 
         var contextOptions = new BrowserNewContextOptions
         {
@@ -49,13 +48,13 @@ public abstract class BaseRawTest : BaseConfigurableTest, IAsyncLifetime
             StorageStatePath = null
         };
 
-        shopUiBrowserContext = await shopUiBrowser.NewContextAsync(contextOptions);
-        shopUiPage = await shopUiBrowserContext.NewPageAsync();
+        myGreeterUiBrowserContext = await myGreeterUiBrowser.NewContextAsync(contextOptions);
+        myGreeterUiPage = await myGreeterUiBrowserContext.NewPageAsync();
     }
 
     protected void SetUpMyGreeterHttpClient()
     {
-        _shopApiHttpClient = new HttpClient();
+        _myGreeterApiHttpClient = new HttpClient();
         if (_httpObjectMapper == null)
         {
             _httpObjectMapper = CreateObjectMapper();
@@ -64,8 +63,7 @@ public abstract class BaseRawTest : BaseConfigurableTest, IAsyncLifetime
 
     protected void SetUpExternalHttpClients()
     {
-        _erpHttpClient = new HttpClient();
-        _taxHttpClient = new HttpClient();
+        _jsonPlaceholderHttpClient = new HttpClient();
         _httpObjectMapper = CreateObjectMapper();
     }
 
@@ -79,17 +77,16 @@ public abstract class BaseRawTest : BaseConfigurableTest, IAsyncLifetime
 
     public virtual async Task DisposeAsync()
     {
-        if (shopUiPage != null)
-            await shopUiPage.CloseAsync();
-        if (shopUiBrowserContext != null)
-            await shopUiBrowserContext.CloseAsync();
-        if (shopUiBrowser != null)
-            await shopUiBrowser.CloseAsync();
-        shopUiPlaywright?.Dispose();
+        if (myGreeterUiPage != null)
+            await myGreeterUiPage.CloseAsync();
+        if (myGreeterUiBrowserContext != null)
+            await myGreeterUiBrowserContext.CloseAsync();
+        if (myGreeterUiBrowser != null)
+            await myGreeterUiBrowser.CloseAsync();
+        myGreeterUiPlaywright?.Dispose();
 
-        _shopApiHttpClient?.Dispose();
-        _erpHttpClient?.Dispose();
-        _taxHttpClient?.Dispose();
+        _myGreeterApiHttpClient?.Dispose();
+        _jsonPlaceholderHttpClient?.Dispose();
     }
 }
 

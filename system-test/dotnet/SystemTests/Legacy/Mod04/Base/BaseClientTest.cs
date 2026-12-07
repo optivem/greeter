@@ -1,9 +1,8 @@
 using SystemTests.TestInfrastructure.Configuration;
 using Dsl.Core;
-using Driver.Adapter.External.Erp.Client;
+using Driver.Adapter.External.JsonPlaceholder.Client;
 using Driver.Adapter.Api.Client;
 using Driver.Adapter.Ui.Client;
-using Driver.Adapter.External.Tax.Client;
 using Xunit;
 
 namespace SystemTests.Legacy.Mod04.Base;
@@ -12,11 +11,10 @@ public abstract class BaseClientTest : BaseConfigurableTest, IAsyncLifetime
 {
     protected readonly Dsl.Core.Configuration _configuration;
 
-    protected MyGreeterUiClient? _shopUiClient;
-    protected MyGreeterApiClient? _shopApiClient;
+    protected MyGreeterUiClient? _myGreeterUiClient;
+    protected MyGreeterApiClient? _myGreeterApiClient;
 
-    protected ErpRealClient? _erpClient;
-    protected TaxRealClient? _taxClient;
+    protected JsonPlaceholderRealClient? _jsonPlaceholderClient;
 
     protected BaseClientTest()
     {
@@ -30,37 +28,24 @@ public abstract class BaseClientTest : BaseConfigurableTest, IAsyncLifetime
 
     protected async Task SetUpMyGreeterUiClientAsync()
     {
-        _shopUiClient = await MyGreeterUiClient.CreateAsync(_configuration.MyGreeterUiBaseUrl);
+        _myGreeterUiClient = await MyGreeterUiClient.CreateAsync(_configuration.MyGreeterUiBaseUrl);
     }
 
     protected void SetUpMyGreeterApiClient()
     {
-        _shopApiClient = new MyGreeterApiClient(_configuration.MyGreeterApiBaseUrl);
+        _myGreeterApiClient = new MyGreeterApiClient(_configuration.MyGreeterApiBaseUrl);
     }
 
     protected void SetUpExternalClients()
     {
-        _erpClient = new ErpRealClient(_configuration.ErpBaseUrl);
-        _taxClient = new TaxRealClient(_configuration.TaxBaseUrl);
+        _jsonPlaceholderClient = new JsonPlaceholderRealClient(_configuration.JsonPlaceholderBaseUrl);
     }
 
     public virtual async Task DisposeAsync()
     {
-        if (_shopUiClient != null)
-            await _shopUiClient.DisposeAsync();
-        _shopApiClient?.Dispose();
-        _erpClient?.Dispose();
-        _taxClient?.Dispose();
+        if (_myGreeterUiClient != null)
+            await _myGreeterUiClient.DisposeAsync();
+        _myGreeterApiClient?.Dispose();
+        _jsonPlaceholderClient?.Dispose();
     }
 }
-
-
-
-
-
-
-
-
-
-
-

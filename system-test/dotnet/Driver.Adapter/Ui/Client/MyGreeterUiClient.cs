@@ -13,36 +13,29 @@ public class MyGreeterUiClient : IAsyncDisposable
     private const string TextHtml = "text/html";
     private const string HtmlOpeningTag = "<html";
     private const string HtmlClosingTag = "</html>";
-    private const string HomeReadySelector = "a[href='/order-history']";
-
-    private const string ProductPath = "/products/";
-    private const string CartPath = "/cart";
-    private const string CheckoutPath = "/checkout";
-    private const string ProfilePath = "/account";
-    private const string ProceedToCheckoutSelector = "a[aria-label='Proceed to Checkout']";
 
     private readonly string _baseUrl;
     private readonly IBrowser _browser;
     private IBrowserContext _context;
     private IPage _page;
-    private HomePage _homePage;
+    private GreetingPage _greetingPage;
     private IResponse? _response;
 
-    private MyGreeterUiClient(string baseUrl, IBrowser browser, IBrowserContext context, IPage page, HomePage homePage)
+    private MyGreeterUiClient(string baseUrl, IBrowser browser, IBrowserContext context, IPage page, GreetingPage greetingPage)
     {
         _baseUrl = baseUrl;
         _browser = browser;
         _context = context;
         _page = page;
-        _homePage = homePage;
+        _greetingPage = greetingPage;
     }
 
     public static async Task<MyGreeterUiClient> CreateAsync(string baseUrl)
     {
         await WarmUpOnceAsync(baseUrl);
         var browser = await BrowserPool.RentAsync(IsHeadless);
-        var (context, page, homePage) = await OpenSessionAsync(browser, baseUrl);
-        return new MyGreeterUiClient(baseUrl, browser, context, page, homePage);
+        var (context, page, greetingPage) = await OpenSessionAsync(browser, baseUrl);
+        return new MyGreeterUiClient(baseUrl, browser, context, page, greetingPage);
     }
 
     private static readonly object WarmUpLock = new();
@@ -87,7 +80,7 @@ public class MyGreeterUiClient : IAsyncDisposable
         }
     }
 
-    private static async Task<(IBrowserContext Context, IPage Page, HomePage HomePage)> OpenSessionAsync(
+    private static async Task<(IBrowserContext Context, IPage Page, GreetingPage GreetingPage)> OpenSessionAsync(
         IBrowser browser, string baseUrl)
     {
         // Create isolated browser context with specific configuration
@@ -100,116 +93,16 @@ public class MyGreeterUiClient : IAsyncDisposable
 
         // Each test gets its own page
         var page = await context.NewPageAsync();
-        var homePage = new HomePage(new PlaywrightGateway(page, baseUrl));
-        return (context, page, homePage);
+        var greetingPage = new GreetingPage(new PlaywrightGateway(page, baseUrl));
+        return (context, page, greetingPage);
     }
 
-    public async Task<HomePage> OpenHomePageAsync()
+    /// <summary>Opens the greeting page, the home page, and waits until its user id input is shown.</summary>
+    public async Task<GreetingPage> OpenGreetingPageAsync()
     {
         _response = await _page.GotoAsync(_baseUrl);
-        await new PlaywrightGateway(_page, _baseUrl).WaitForVisibleAsync(HomeReadySelector);
-        return _homePage;
-    }
-
-    /// <summary>Opens the catalog, the home page, in the current session.</summary>
-    public async Task<CatalogPage> OpenCatalogAsync()
-    {
-        await OpenHomePageAsync();
-        return new CatalogPage(new PlaywrightGateway(_page, _baseUrl));
-    }
-
-    /// <summary>Opens the catalog in a fresh session.</summary>
-    public async Task<CatalogPage> OpenCatalogInNewSessionAsync()
-    {
-        await StartNewSessionAsync();
-        return await OpenCatalogAsync();
-    }
-
-    /// <summary>Opens the catalog in the current session.</summary>
-    public Task<CatalogPage> OpenCatalogInSessionAsync() => OpenCatalogAsync();
-
-    /// <summary>Replaces the browser session with a fresh one: no cart, no storage.</summary>
-    public async Task StartNewSessionAsync()
-    {
-        await _page.CloseAsync();
-        await _context.CloseAsync();
-        (_context, _page, _homePage) = await OpenSessionAsync(_browser, _baseUrl);
-        _response = null;
-    }
-
-    /// <summary>Opens a product by its page address, in the current session.</summary>
-    public async Task<ProductPage> OpenProductPageAsync(string sku)
-    {
-        var path = ProductPath + Uri.EscapeDataString(sku);
-        _response = await _page.GotoAsync(_baseUrl + path);
-        var pageClient = new PlaywrightGateway(_page, _baseUrl);
-        await pageClient.WaitForVisibleAsync(ProductPage.ReadySelector);
-        return new ProductPage(pageClient);
-    }
-
-    /// <summary>
-    /// Leaves the site in the same browser: the page is closed and a new, blank one takes its place, keeping the
-    /// browser's cookies and storage. Open a page to come back.
-    /// </summary>
-    public async Task RevisitAsync()
-    {
-        await _page.CloseAsync();
-        _page = await _context.NewPageAsync();
-        _homePage = new HomePage(new PlaywrightGateway(_page, _baseUrl));
-        _response = null;
-    }
-
-    public HomePage CurrentPageInSession() => new(new PlaywrightGateway(_page, _baseUrl));
-
-    /// <summary>The serious and critical axe violations of the page that is open, in the current session.</summary>
-    public Task<List<string>> AccessibilityViolationsAsync() => SessionPageClient().ReadAccessibilityViolationsAsync();
-
-    /// <summary>The page client of the current session.</summary>
-    public PlaywrightGateway SessionPageClient() => new(_page, _baseUrl);
-
-    /// <summary>Opens the checkout by its page address in the current session, and waits until the app shows where it sent the user.</summary>
-    public async Task OpenCheckoutPageAsync()
-    {
-        _response = await _page.GotoAsync(_baseUrl + CheckoutPath);
-        await WaitForCheckoutOutcomeAsync();
-    }
-
-    /// <summary>Opens the cart in the current session and follows its "Proceed to checkout", like <see cref="OpenCheckoutPageAsync"/>.</summary>
-    public async Task ProceedToCheckoutFromCartAsync()
-    {
-        var cartPage = await OpenCartPageAsync();
-        await cartPage.WaitForLoadedAsync();
-        await SessionPageClient().ClickAsync(ProceedToCheckoutSelector);
-        await WaitForCheckoutOutcomeAsync();
-    }
-
-    public string CurrentPath() => new Uri(_page.Url).AbsolutePath;
-
-    private Task WaitForCheckoutOutcomeAsync()
-        => _page.WaitForSelectorAsync(CheckoutPage.ReadySelector + ", " + CartPage.ReadySelector);
-
-    /// <summary>Opens the cart in the current session.</summary>
-    public async Task<CartPage> OpenCartPageAsync()
-    {
-        _response = await _page.GotoAsync(_baseUrl + CartPath);
-        return new CartPage(new PlaywrightGateway(_page, _baseUrl));
-    }
-
-    /// <summary>Opens the profile by its page address and waits until it has loaded.</summary>
-    public async Task<ProfilePage> OpenProfilePageAsync()
-    {
-        _response = await _page.GotoAsync(_baseUrl + ProfilePath);
-        var profilePage = new ProfilePage(new PlaywrightGateway(_page, _baseUrl));
-        await profilePage.WaitForLoadedAsync();
-        return profilePage;
-    }
-
-    /// <summary>Opens an order by its URL, not through the order history.</summary>
-    public async Task<OrderDetailsPage> OpenOrderDetailsPageAsync(string? orderNumber)
-    {
-        var encodedOrderNumber = Uri.EscapeDataString(orderNumber ?? string.Empty);
-        _response = await _page.GotoAsync($"{_baseUrl}/order-details/{encodedOrderNumber}");
-        return new OrderDetailsPage(new PlaywrightGateway(_page, _baseUrl));
+        await new PlaywrightGateway(_page, _baseUrl).WaitForVisibleAsync(GreetingPage.ReadySelector);
+        return _greetingPage;
     }
 
     public bool IsStatusOk()

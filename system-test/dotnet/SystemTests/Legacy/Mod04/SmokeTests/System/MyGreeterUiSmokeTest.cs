@@ -15,8 +15,8 @@ public class MyGreeterUiSmokeTest : BaseClientTest
     [Fact]
     public async Task ShouldBeAbleToGoToMyGreeter()
     {
-        await _shopUiClient!.OpenHomePageAsync();
-        (await _shopUiClient.IsPageLoadedAsync()).ShouldBeTrue();
+        await _myGreeterUiClient!.OpenGreetingPageAsync();
+        (await _myGreeterUiClient.IsPageLoadedAsync()).ShouldBeTrue();
     }
 }
 

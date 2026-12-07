@@ -12,7 +12,7 @@ suites:
   - id: integration
     name: Narrow Integration
     command: dotnet test Tests --filter Category=Integration
-    sampleTest: "SavesAndReadsBackOrder"
+    sampleTest: "SavesAndReadsBackGreeting"
     requiresDocker: true
   - id: component
     name: Component

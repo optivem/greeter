@@ -4,13 +4,7 @@ namespace Dsl.Port.Then;
 
 public interface IThenStage
 {
-    IThenClock Clock();
+    IThenJsonPlaceholder JsonPlaceholder();
 
-    IThenErp Erp();
-
-    IThenProduct Product(string skuAlias);
-
-    IThenProducts Products();
-
-    IThenCountry Country(string countryAlias);
+    IThenUser User(string userId);
 }

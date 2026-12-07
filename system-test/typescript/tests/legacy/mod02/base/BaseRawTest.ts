@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { chromium, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { loadConfiguration, type TestConfig } from '../../../../config/configuration-loader.js';
 
@@ -20,17 +19,8 @@ export function getMyGreeterUiBaseUrl(config: TestConfig = getConfiguration()): 
   return config.myGreeter.frontendUrl;
 }
 
-export function getErpBaseUrl(config: TestConfig = getConfiguration()): string {
-  return config.externalSystems.erp.url;
-}
-
-export function getTaxBaseUrl(config: TestConfig = getConfiguration()): string {
-  return config.externalSystems.tax.url;
-}
-
-export function createUniqueSku(baseSku: string): string {
-  const suffix = randomUUID().substring(0, 8);
-  return `${baseSku}-${suffix}`;
+export function getJsonPlaceholderBaseUrl(config: TestConfig = getConfiguration()): string {
+  return config.externalSystems.jsonPlaceholder.url;
 }
 
 export async function setUpMyGreeterBrowser(): Promise<MyGreeterBrowser> {

@@ -1,82 +1,39 @@
-import type { UseCaseContext } from '../../shared/use-case-context.js';
+import { expect } from '@playwright/test';
+import type { Result } from '../../../../common/result.js';
+import { DEFAULTS } from '../defaults.js';
 import type { AppContext } from '../app-context.js';
 import type { ScenarioContext } from '../scenario-context.js';
-import { DefaultGivens } from './default-givens.js';
-import { placeGivenOrder } from './place-given-order.js';
-import { saveGivenProfile } from './save-given-profile.js';
 
 export interface ArrangeGivenOptions {
-  /** Stage only the declared givens, not the defaults an order action needs (used by profile actions). */
-  declaredOnly?: boolean;
+  /** Add the default user when none was declared (a When step needs one to greet; a contract check does not). */
+  withDefaultUser?: boolean;
 }
 
-/**
- * Sets up everything the Given stage declared (clock, tax, promotion, products, ERP availability, coupons, orders, profiles), supplying the
- * defaults the given orders need, 
- */
-export async function arrangeGiven(
-  app: AppContext,
-  ctx: ScenarioContext,
-  useCaseContext: UseCaseContext,
-  options: ArrangeGivenOptions = {},
-): Promise<void> {
-  // Profile actions never touch the ERP or tax service: without given orders, only what was declared is staged.
-  const declaredOnly = options.declaredOnly === true && ctx.orderConfigs.length === 0;
+function succeeded(what: string, result: Result<void, unknown>): void {
+  expect(result.success, `${what} failed: ${JSON.stringify(result)}`).toBe(true);
+}
 
-  await app.clockDriver.returnsTime({ time: DefaultGivens.clockFor(ctx).time });
-
-  for (const countryConfig of declaredOnly ? ctx.countryConfigs : DefaultGivens.countriesFor(ctx)) {
-    const country = countryConfig.literal ? countryConfig.country : useCaseContext.getParamValueOrLiteral(countryConfig.country);
-    await app.taxDriver.returnsTaxRate({ country, taxRate: countryConfig.taxRate });
+/** Sets up everything the Given stage declared, through the JSONPlaceholder driver. */
+export async function arrangeGiven(app: AppContext, ctx: ScenarioContext, options: ArrangeGivenOptions = {}): Promise<void> {
+  if (options.withDefaultUser === true && ctx.userConfigs.length === 0) {
+    ctx.userConfigs.push({ userId: DEFAULTS.USER_ID, name: DEFAULTS.USER_NAME, exists: true });
   }
 
-  await app.erpDriver.returnsPromotion({
-    promotionActive: ctx.promotionConfig.promotionActive,
-    discount: ctx.promotionConfig.discount,
-  });
+  const driver = app.jsonPlaceholderDriver;
 
-  for (const productConfig of declaredOnly ? (ctx.hasExplicitProduct ? ctx.productConfigs : []) : DefaultGivens.productsFor(ctx)) {
-    const sku = useCaseContext.getParamValue(productConfig.sku);
-    await app.erpDriver.returnsProduct({ ...productConfig, sku });
+  for (const user of ctx.userConfigs) {
+    succeeded(
+      `Staging user ${user.userId}`,
+      user.exists
+        ? await driver.returnsUser({ userId: user.userId, name: user.name })
+        : await driver.returnsUserNotFound({ userId: user.userId }),
+    );
   }
 
-  for (const productList of ctx.productListConfigs) {
-    const products = productList.map((productConfig) => ({ ...productConfig, sku: useCaseContext.getParamValue(productConfig.sku) }));
-    const staged = await app.erpDriver.returnsProducts({ products });
-    if (!staged.success) {
-      throw new Error(`Failed to stage the ERP product list: ${staged.error.message}`);
-    }
+  if (ctx.jsonPlaceholderUnavailable) {
+    succeeded('Making JSONPlaceholder unavailable', await driver.returnsUnavailable());
   }
-
-  if (ctx.erpSlow) {
-    const slowdown = await app.erpDriver.returnsSlow();
-    if (!slowdown.success) {
-      throw new Error(`Failed to make the ERP slow: ${slowdown.error.message}`);
-    }
-  }
-
-  if (ctx.erpUnavailable) {
-    const outage = await app.erpDriver.returnsUnavailable();
-    if (!outage.success) {
-      throw new Error(`Failed to make the ERP unavailable: ${outage.error.message}`);
-    }
-  }
-
-  for (const couponConfig of DefaultGivens.couponsFor(ctx)) {
-    await app.myGreeter().publishCoupon({
-      code: useCaseContext.getParamValue(couponConfig.code),
-      discountRate: couponConfig.discountRate,
-      validFrom: couponConfig.validFrom,
-      validTo: couponConfig.validTo,
-      usageLimit: couponConfig.usageLimit === undefined ? undefined : String(couponConfig.usageLimit),
-    });
-  }
-
-  for (const orderConfig of ctx.orderConfigs) {
-    await placeGivenOrder(app, ctx, useCaseContext, orderConfig);
-  }
-
-  for (const profileConfig of ctx.profileConfigs) {
-    await saveGivenProfile(app, ctx, profileConfig);
+  if (ctx.jsonPlaceholderSlow) {
+    succeeded('Making JSONPlaceholder slow', await driver.returnsSlow());
   }
 }

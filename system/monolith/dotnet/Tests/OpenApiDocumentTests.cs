@@ -38,9 +38,6 @@ public class OpenApiDocumentTests : IClassFixture<ShopWebApplicationFactory>
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("MyGreeter API", document.RootElement.GetProperty("info").GetProperty("title").GetString());
         var paths = document.RootElement.GetProperty("paths");
-        foreach (var path in new[] { "/api/products", "/api/products/{sku}", "/api/orders", "/api/orders/{orderNumber}", "/api/coupons" })
-        {
-            Assert.True(paths.TryGetProperty(path, out _), $"Expected the OpenAPI document to describe {path}");
-        }
+        Assert.True(paths.TryGetProperty("/api/greetings/{userId}", out _), "Expected the OpenAPI document to describe /api/greetings/{userId}");
     }
 }

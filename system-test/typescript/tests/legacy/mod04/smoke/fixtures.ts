@@ -3,20 +3,16 @@ import { chromium } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { loadConfiguration } from '../../../../config/configuration-loader.js';
 import { MyGreeterApiClient } from '../../../../src/testkit/driver/adapter/api/client/MyGreeterApiClient.js';
-import { ErpRealClient } from '../../../../src/testkit/driver/adapter/external/erp/client/ErpRealClient.js';
-import { TaxRealClient } from '../../../../src/testkit/driver/adapter/external/tax/client/TaxRealClient.js';
+import { JsonPlaceholderRealClient } from '../../../../src/testkit/driver/adapter/external/jsonplaceholder/client/JsonPlaceholderRealClient.js';
 
 const config = loadConfiguration();
 
-export const apiTest = base.extend<{ myGreeterApiClient: MyGreeterApiClient; erpClient: ErpRealClient; taxClient: TaxRealClient }>({
+export const apiTest = base.extend<{ myGreeterApiClient: MyGreeterApiClient; jsonPlaceholderClient: JsonPlaceholderRealClient }>({
     myGreeterApiClient: async ({}, use) => {
         await use(new MyGreeterApiClient(config.myGreeter.backendApiUrl));
     },
-    erpClient: async ({}, use) => {
-        await use(new ErpRealClient(config.externalSystems.erp.url));
-    },
-    taxClient: async ({}, use) => {
-        await use(new TaxRealClient(config.externalSystems.tax.url));
+    jsonPlaceholderClient: async ({}, use) => {
+        await use(new JsonPlaceholderRealClient(config.externalSystems.jsonPlaceholder.url));
     },
 });
 

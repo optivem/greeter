@@ -1,6 +1,6 @@
 /**
  * Given/When stages expose a zero-arg `then()` for the fluent chain, which makes
- * them thenables: `await scenario.when().placeOrder()` makes JS call
+ * them thenables: `await scenario.when().greet()` makes JS call
  * `then(resolve, reject)`, which never settles, so the test hangs until timeout.
  *
  * DSL callers always invoke `then()` with no arguments; Promise resolution always

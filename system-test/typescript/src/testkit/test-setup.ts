@@ -4,15 +4,9 @@ import type { ChannelMode } from './dsl/scenario-dsl.js';
 import { UseCaseContext } from './dsl/core/shared/use-case-context.js';
 import { MyGreeterApiDriver } from './driver/adapter/api/my-greeter-api-driver.js';
 import { MyGreeterUiDriver } from './driver/adapter/ui/my-greeter-ui-driver.js';
-import { ErpRealDriver } from './driver/adapter/external/erp/erp-real-driver.js';
-import { ErpStubDriver } from './driver/adapter/external/erp/erp-stub-driver.js';
-import { ClockRealDriver } from './driver/adapter/external/clock/clock-real-driver.js';
-import { ClockStubDriver } from './driver/adapter/external/clock/clock-stub-driver.js';
-import { TaxRealDriver } from './driver/adapter/external/tax/tax-real-driver.js';
-import { TaxStubDriver } from './driver/adapter/external/tax/tax-stub-driver.js';
-import type { ErpDriver } from './driver/port/external/erp/erp-driver.js';
-import type { ClockDriver } from './driver/port/external/clock/clock-driver.js';
-import type { TaxDriver } from './driver/port/external/tax/tax-driver.js';
+import { JsonPlaceholderRealDriver } from './driver/adapter/external/jsonplaceholder/json-placeholder-real-driver.js';
+import { JsonPlaceholderStubDriver } from './driver/adapter/external/jsonplaceholder/json-placeholder-stub-driver.js';
+import type { JsonPlaceholderDriver } from './driver/port/external/jsonplaceholder/json-placeholder-driver.js';
 import type { Browser } from '@playwright/test';
 import { ChannelType, type ChannelTypeValue } from './channel/channel-type.js';
 import { channelModeFromEnv } from './dsl/core/env.js';
@@ -40,9 +34,7 @@ export function createScenario(options: ScenarioOptions = {}): ScenarioDsl {
     channelMode,
     channel,
     myGreeterDriverFactory: (ch) => createMyGreeterDriverForChannel(config, ch as Channel, options),
-    erpDriver: createErpDriver(config, mode),
-    clockDriver: createClockDriver(config, mode),
-    taxDriver: createTaxDriver(config, mode),
+    jsonPlaceholderDriver: createJsonPlaceholderDriver(config, mode),
   });
 
   const useCaseContext = new UseCaseContext(mode);
@@ -57,17 +49,7 @@ function createMyGreeterDriverForChannel(config: TestConfig, channel: Channel, o
   return new MyGreeterApiDriver(config.myGreeter.backendApiUrl);
 }
 
-function createErpDriver(config: TestConfig, mode: ExternalSystemMode): ErpDriver {
-  if (mode === 'stub') return new ErpStubDriver(config.externalSystems.erp.url);
-  return new ErpRealDriver(config.externalSystems.erp.url);
-}
-
-function createClockDriver(config: TestConfig, mode: ExternalSystemMode): ClockDriver {
-  if (mode === 'stub') return new ClockStubDriver(config.externalSystems.clock.url);
-  return new ClockRealDriver();
-}
-
-function createTaxDriver(config: TestConfig, mode: ExternalSystemMode): TaxDriver {
-  if (mode === 'stub') return new TaxStubDriver(config.externalSystems.tax.url);
-  return new TaxRealDriver(config.externalSystems.tax.url);
+function createJsonPlaceholderDriver(config: TestConfig, mode: ExternalSystemMode): JsonPlaceholderDriver {
+  if (mode === 'stub') return new JsonPlaceholderStubDriver(config.externalSystems.jsonPlaceholder.url);
+  return new JsonPlaceholderRealDriver(config.externalSystems.jsonPlaceholder.url);
 }

@@ -17,25 +17,22 @@ services:
       - POSTGRES_DB_NAME=app
       - POSTGRES_DB_USER=app
       - POSTGRES_DB_PASSWORD=app
-      - ERP_API_URL=http://external-system-stubs:8080/erp
-      # Stub only: a short breaker open time, and a breaker that opens only when every recent ERP call failed, so an
-      # ERP-outage test doesn't leak 503s into the next test. At the default 0.5, the outage's failed calls left in the
-      # 30 s sampling window reopen the breaker on the next test's first good calls.
-      - Resilience__Erp__BreakDurationMilliseconds=500
-      - Resilience__Erp__FailureRatio=1.0
-      - Resilience__Clock__BreakDurationMilliseconds=500
-      - Resilience__Clock__FailureRatio=1.0
-      - Resilience__Tax__BreakDurationMilliseconds=500
-      - Resilience__Tax__FailureRatio=1.0
-      # The same stub-only breaker settings for the other two backends. gh-optivem scaffolds a backend of any
-      # language with this test language's compose file, and each backend ignores the other backends' variables.
+      - JSONPLACEHOLDER_API_URL=http://external-system-stubs:8080/jsonplaceholder
+      # Stub only: a short breaker open time, and a breaker that opens only when every recent JSONPlaceholder call failed, so a
+      # JSONPlaceholder-outage test doesn't leak 503s into the next test. At the default 50%, the outage's failed calls left in the
+      # count-based window (or the last one in a half-open trial) reopen the breaker on the next test's first good calls.
       - RESILIENCE_CIRCUITBREAKER_WAITINOPENSTATE=100ms
       - RESILIENCE_CIRCUITBREAKER_FAILURERATETHRESHOLD=100
+      # Many half-open trial calls: the outage request's last retry can take a trial permit as the breaker half-opens,
+      # and Resilience4j stays half-open until every permit is used. With the default 2, the next test's concurrent
+      # calls could find one permit left and the second get a 503. With the 100% threshold, a single good
+      # trial among the 20 still closes the breaker.
       - RESILIENCE_CIRCUITBREAKER_PERMITTEDCALLSINHALFOPENSTATE=20
+      # The same stub-only breaker settings for the other two backends. gh-optivem scaffolds a backend of any
+      # language with this test language's compose file, and each backend ignores the other backends' variables.
+      - Resilience__JsonPlaceholder__BreakDurationMilliseconds=500
+      - Resilience__JsonPlaceholder__FailureRatio=1.0
       - EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS=100
-      - CLOCK_API_URL=http://external-system-stubs:8080/clock
-      - TAX_API_URL=http://external-system-stubs:8080/tax
-      - EXTERNAL_SYSTEM_MODE=stub
       - OTEL_SERVICE_NAME=greeter-dotnet-monolith
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
@@ -82,7 +79,6 @@ services:
       - "9212:8080"
     volumes:
       - ../../../external-systems/stubs:/home/wiremock
-      - ../../../external-systems/erp-images:/home/wiremock/__files/erp/images:ro
     command: --verbose --global-response-templating --max-request-journal-entries 1000
     networks:
       - app-network

@@ -15,7 +15,7 @@ public class MyGreeterApiSmokeTest : BaseClientTest
     [Fact]
     public async Task ShouldBeAbleToGoToMyGreeter()
     {
-        var result = await _shopApiClient!.Health().CheckHealthAsync();
+        var result = await _myGreeterApiClient!.Health().CheckHealthAsync();
         result.ShouldBeSuccess();
     }
 }

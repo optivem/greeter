@@ -2,16 +2,12 @@ import type { AppContext, ChannelMode } from '../scenario/app-context.js';
 import { UseCaseContext } from '../shared/use-case-context.js';
 import { externalSystemModeFromEnv } from '../env.js';
 import { MyGreeterDsl } from './MyGreeterDsl.js';
-import { ClockDsl } from './external/clock/ClockDsl.js';
-import { ErpDsl } from './external/erp/ErpDsl.js';
-import { TaxDsl } from './external/tax/TaxDsl.js';
+import { JsonPlaceholderDsl } from './external/jsonplaceholder/JsonPlaceholderDsl.js';
 
 export class UseCaseDsl {
   private readonly useCaseContext: UseCaseContext;
   private _myGreeterDsl?: MyGreeterDsl;
-  private _clockDsl?: ClockDsl;
-  private _erpDsl?: ErpDsl;
-  private _taxDsl?: TaxDsl;
+  private _jsonPlaceholderDsl?: JsonPlaceholderDsl;
 
   constructor(private readonly app: AppContext) {
     this.useCaseContext = new UseCaseContext(externalSystemModeFromEnv());
@@ -26,19 +22,9 @@ export class UseCaseDsl {
     return this._myGreeterDsl;
   }
 
-  clock(): ClockDsl {
-    this._clockDsl ??= new ClockDsl(this.app.clockDriver, this.useCaseContext);
-    return this._clockDsl;
-  }
-
-  erp(): ErpDsl {
-    this._erpDsl ??= new ErpDsl(this.app.erpDriver, this.useCaseContext);
-    return this._erpDsl;
-  }
-
-  tax(): TaxDsl {
-    this._taxDsl ??= new TaxDsl(this.app.taxDriver, this.useCaseContext);
-    return this._taxDsl;
+  jsonPlaceholder(): JsonPlaceholderDsl {
+    this._jsonPlaceholderDsl ??= new JsonPlaceholderDsl(this.app.jsonPlaceholderDriver, this.useCaseContext);
+    return this._jsonPlaceholderDsl;
   }
 
   async close(): Promise<void> {

@@ -6,13 +6,14 @@ import { GivenStage } from './given/given-stage.js';
 import { WhenStage } from './when/when-stage.js';
 import type { ThenContractStage } from './then/then-contract.js';
 import { assertNotAwaited } from './assert-not-awaited.js';
+
 export class ScenarioDsl {
-  private readonly useCaseContext: UseCaseContext;
   private executed = false;
 
-  constructor(private readonly app: AppContext, useCaseContext: UseCaseContext) {
-    this.useCaseContext = useCaseContext;
-  }
+  constructor(
+    private readonly app: AppContext,
+    private readonly useCaseContext: UseCaseContext,
+  ) {}
 
   assume(): AssumeStage {
     return new AssumeStage(this.app);

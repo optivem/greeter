@@ -1,23 +1,19 @@
 using SystemTests.TestInfrastructure.Configuration;
 using Dsl.Core;
-using Driver.Port.External.Erp;
 using Driver.Adapter.Api;
 using Driver.Adapter.Ui;
 using Dsl.Core.UseCase;
 using Driver.Port;
-using Driver.Adapter.External.Erp;
-using Driver.Adapter.External.Tax;
+using Driver.Adapter.External.JsonPlaceholder;
 using Optivem.Testing;
 using Xunit;
 
 namespace SystemTests.Legacy.Mod06.Base;
 
-
 public abstract class BaseChannelDriverTest : BaseConfigurableTest, IAsyncLifetime
 {
-    protected IMyGreeterDriver? _shopDriver;
-    protected ErpRealDriver? _erpDriver;
-    protected TaxRealDriver? _taxDriver;
+    protected IMyGreeterDriver? _myGreeterDriver;
+    protected JsonPlaceholderRealDriver? _jsonPlaceholderDriver;
 
     public virtual async Task InitializeAsync()
     {
@@ -28,28 +24,26 @@ public abstract class BaseChannelDriverTest : BaseConfigurableTest, IAsyncLifeti
     {
         var configuration = LoadConfiguration();
 
-        // Only create shop driver if channel context is set (for channel-parameterized tests)
-        // For non-channel tests (like Erp), skip shop driver creation
+        // Only create the MyGreeter driver if channel context is set (for channel-parameterized tests)
+        // For non-channel tests (like JSONPlaceholder), skip MyGreeter driver creation
         try
         {
-            _shopDriver = await CreateMyGreeterDriverAsync(configuration);
+            _myGreeterDriver = await CreateMyGreeterDriverAsync(configuration);
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Channel type is not set"))
         {
-            _shopDriver = null;
+            _myGreeterDriver = null;
         }
 
-        _erpDriver = new ErpRealDriver(configuration.ErpBaseUrl);
-        _taxDriver = new TaxRealDriver(configuration.TaxBaseUrl);
+        _jsonPlaceholderDriver = new JsonPlaceholderRealDriver(configuration.JsonPlaceholderBaseUrl);
     }
 
     public virtual async Task DisposeAsync()
     {
-        if (_shopDriver != null)
-            await _shopDriver.DisposeAsync();
+        if (_myGreeterDriver != null)
+            await _myGreeterDriver.DisposeAsync();
 
-        _erpDriver?.Dispose();
-        _taxDriver?.Dispose();
+        _jsonPlaceholderDriver?.Dispose();
     }
 
     protected async Task SetChannelAsync(Channel channel)
@@ -76,16 +70,3 @@ public abstract class BaseChannelDriverTest : BaseConfigurableTest, IAsyncLifeti
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

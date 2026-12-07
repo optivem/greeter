@@ -9,11 +9,11 @@ suites:
   - id: unit
     name: Unit
     command: npm test
-    sampleTest: "should be defined"
+    sampleTest: "rejects a user id that is not a number"
   - id: integration
     name: Narrow Integration
     command: npm run test:integration
-    sampleTest: "inserts an order and finds it by order number"
+    sampleTest: "saves a greeting and reads it back"
     requiresDocker: true
   - id: component
     name: Component

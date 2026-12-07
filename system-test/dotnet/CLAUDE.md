@@ -5,7 +5,7 @@ _Shared instructions (ATDD rules, architecture, git safety) are in the `eshop-te
 ## Test Location
 
 - **Acceptance tests** go in `SystemTests/Latest/AcceptanceTests/`
-- **Contract tests** go in `SystemTests/Latest/ExternalSystemContractTests/<System>/` (e.g. `Erp/`, `Tax/`, `Clock/`)
+- **Contract tests** go in `SystemTests/Latest/ExternalSystemContractTests/<System>/` (e.g. `JsonPlaceholder/`)
 - Do **NOT** add new tests to `Legacy/` — that folder is read-only course reference material.
 
 ## Test Pattern
@@ -13,16 +13,18 @@ _Shared instructions (ATDD rules, architecture, git safety) are in the `eshop-te
 Acceptance tests use the ScenarioDSL pattern — **not** raw driver calls.
 
 ```csharp
-public class PlaceOrderPositiveTest : BaseAcceptanceTest
+public class GreetUserPositiveTest : BaseAcceptanceTest
 {
     [Theory]
     [ChannelData(ChannelType.UI, ChannelType.API)]
-    public async Task CanPlaceOrder(Channel channel)
+    public async Task ShouldGreetUserByTheNameJsonPlaceholderHas(Channel channel)
     {
         await Scenario(channel)
-            .Given().Product().WithSku("SKU-001").WithUnitPrice("10.00")
-            .When().PlaceOrder().WithSku("SKU-001").WithQuantity("2")
-            .Then().ShouldSucceed();
+            .Given().User().WithId("2").WithName("Ervin Howell")
+            .When().Greet().WithUserId("2")
+            .Then().ShouldSucceed()
+            .And().Greeting()
+            .HasMessage("Hello, Ervin Howell!");
     }
 }
 ```

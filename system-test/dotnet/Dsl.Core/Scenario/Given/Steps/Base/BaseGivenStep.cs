@@ -43,5 +43,3 @@ public abstract class BaseGiven : IGivenStep
 
     protected Channel? Channel => _givenClause.Channel;
 }
-
-

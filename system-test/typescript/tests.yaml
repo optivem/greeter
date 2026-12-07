@@ -93,7 +93,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/parallel-api.json
-    sampleTest: shouldBeAbleToBrowseCoupons
+    sampleTest: shouldGreetTheDefaultUser
   - id: acceptance-parallel-ui
     name: latest - Acceptance Parallel (stub) - UI
     command: npx --no-install playwright test --pass-with-no-tests --project=acceptance-test --grep-invert '@isolated' tests/latest/acceptance
@@ -105,7 +105,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/parallel-ui.json
-    sampleTest: shouldBeAbleToBrowseCoupons
+    sampleTest: shouldGreetTheDefaultUser
   - id: acceptance-isolated-api
     name: latest - Acceptance Isolated (stub) - API
     command: npx --no-install playwright test --pass-with-no-tests --project=acceptance-test --workers=1 --grep '@isolated' tests/latest/acceptance
@@ -116,7 +116,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/isolated-api.json
-    sampleTest: shouldBeAbleToCancelOrder
+    sampleTest: shouldRejectGreetingWhenJsonPlaceholderIsUnavailable
   - id: acceptance-isolated-ui
     name: latest - Acceptance Isolated (stub) - UI
     command: npx --no-install playwright test --pass-with-no-tests --project=acceptance-test --workers=1 --grep '@isolated' tests/latest/acceptance
@@ -128,7 +128,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/isolated-ui.json
-    sampleTest: shouldBeAbleToCancelOrder
+    sampleTest: shouldRejectGreetingWhenJsonPlaceholderIsUnavailable
   - id: contract-stub
     name: latest - Contract (stub)
     command: npx --no-install playwright test --pass-with-no-tests --project=external-system-contract-test --workers=1 --grep-invert '@isolated' 'tests/latest/contract/.*-stub-.*\.spec\.ts'
@@ -139,7 +139,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/results.json
-    sampleTest: shouldBeAbleToGetTime
+    sampleTest: shouldBeAbleToGetUser
   - id: contract-stub-isolated
     name: latest - Contract Isolated (stub)
     command: npx --no-install playwright test --pass-with-no-tests --project=external-system-contract-test --workers=1 --grep '@isolated' 'tests/latest/contract/.*-stub-.*\.spec\.ts'
@@ -150,7 +150,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/results.json
-    sampleTest: shouldBeAbleToGetConfiguredTime
+    sampleTest: shouldBeUnavailableWhenConfiguredUnavailable
   - id: contract-real
     name: latest - Contract (real)
     command: npx --no-install playwright test --pass-with-no-tests --project=external-system-contract-test --workers=1 'tests/latest/contract/.*-real-.*\.spec\.ts'
@@ -161,7 +161,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/results.json
-    sampleTest: shouldBeAbleToGetTime
+    sampleTest: shouldBeAbleToGetUser
   - id: e2e-api
     name: latest - E2E (real) - API
     command: npx --no-install playwright test --project=e2e-test tests/latest/e2e
@@ -172,7 +172,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/e2e-api.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: e2e-ui
     name: latest - E2E (real) - UI
     command: npx --no-install playwright test --project=e2e-test tests/latest/e2e
@@ -184,4 +184,4 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/e2e-ui.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser

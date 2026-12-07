@@ -6,23 +6,9 @@ namespace Dsl.Port.Given;
 
 public interface IGivenStage
 {
-    IGivenErp Erp();
+    IGivenUser User();
 
-    IGivenProduct Product();
-
-    IGivenProducts Products();
-
-    IGivenOrder Order();
-
-    IGivenClock Clock();
-
-    IGivenCountry Country();
-
-    IGivenPromotion Promotion();
-
-    IGivenCoupon Coupon();
-
-    IGivenProfile Profile();
+    IGivenJsonPlaceholder JsonPlaceholder();
 
     IWhenStage When();
 

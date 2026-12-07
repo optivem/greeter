@@ -1,114 +1,71 @@
 @page
 @model IndexModel
-@using MyCompany.MyGreeter.Monolith.Pages.Storefront
-@inject StoreChrome Chrome
 @{
-    ViewData["Title"] = null;
-    var query = Model.Query;
-    var shownCount = Model.Unavailable ? 0 : Model.Shown.Count;
+    ViewData["Title"] = "Greeting";
 }
-@* `/` (storefront-ux §4.1, UC-006): browse, search, filter and sort the catalog; add a product with quantity 1. *@
-@if (Model.IsHome)
-{
-    <partial name="_HomeSections" model="Model.AllProducts" />
-    <h2 class="catalog-heading" id="catalog">All products</h2>
-}
-else
-{
-    <h1 class="catalog-heading" id="catalog">@(query.Category.Length > 0 ? query.Category : query.Q.Trim().Length > 0 ? "Search results" : "All products")</h1>
-}
-<div class="catalog-layout">
-    <aside class="catalog-sidebar">
-        <button type="button" class="btn btn-outline-secondary w-100 d-lg-none" aria-expanded="false"
-                id="filtersToggle">@Icons.Svg("sliders-horizontal", cssClass: "me-2") Filters</button>
-        @* A plain GET form: the query lives in the page address (BR-7), so a filtered view can be bookmarked. *@
-        <form id="catalogQuery" method="get" action="/" class="d-none d-lg-block">
-            <input type="hidden" name="q" value="@query.Q">
-            <div class="catalog-filters">
-                <fieldset aria-label="Category Filter">
-                    <legend class="catalog-filter-legend">Category</legend>
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="category" id="category-all" value=""
-                               checked="@(query.Category.Length == 0)">
-                        <label class="form-check-label" for="category-all">All</label>
-                    </div>
-                    @foreach (var category in Model.FilterCategories)
-                    {
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="category" id="@("category-" + category)"
-                                   value="@category" checked="@(query.Category == category)">
-                            <label class="form-check-label" for="@("category-" + category)">@category</label>
-                        </div>
-                    }
-                </fieldset>
-                <fieldset aria-label="Brand Filter">
-                    <legend class="catalog-filter-legend">Brand</legend>
-                    @foreach (var brand in Model.FilterBrands)
-                    {
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="brand" id="@("brand-" + brand)"
-                                   value="@brand" checked="@query.IsBrandTicked(brand)">
-                            <label class="form-check-label" for="@("brand-" + brand)">@brand</label>
-                        </div>
-                    }
-                </fieldset>
-                <noscript><button type="submit" class="btn btn-outline-primary btn-sm">Apply filters</button></noscript>
-            </div>
-        </form>
-    </aside>
-    <section class="catalog-results" aria-label="Catalog">
-        <div class="catalog-toolbar">
-            <p class="mb-0">
-                <strong aria-label="Product Count">@shownCount @(shownCount == 1 && !Model.Unavailable ? "product" : "products")</strong>
-                <span class="text-body-secondary">in @(query.Category.Length > 0 ? query.Category : "All products")</span>
-            </p>
-            <div class="d-flex align-items-center gap-2">
-                <label for="catalog-sort" class="form-label mb-0 text-body-secondary">Sort by</label>
-                <select id="catalog-sort" name="sort" form="catalogQuery" class="form-select w-auto" aria-label="Sort">
-                    @foreach (var option in CatalogQuery.SortOptions)
-                    {
-                        <option value="@option.Value" selected="@(query.Sort == option.Value)">@option.Label</option>
-                    }
-                </select>
-            </div>
-        </div>
+<div id="notifications"></div>
 
-        @if (Model.Unavailable)
-        {
-            <div class="alert alert-danger" role="alert">@IndexModel.ProductsUnavailable</div>
-        }
-        else if (Model.Shown.Count == 0)
-        {
-            <div class="market-empty text-center py-5 px-3">
-                <p class="lead">No products match your search.</p>
-                <a href="/" class="btn btn-outline-primary" aria-label="Clear Filters">Clear filters</a>
-            </div>
-        }
-        else
-        {
-            <div class="product-grid" aria-label="Product List">
-                @foreach (var product in Model.Shown)
-                {
-                    <partial name="_ProductCard" model="@(new ProductCardModel(product))" />
-                }
-            </div>
-        }
-    </section>
-</div>
+<section class="market-panel p-4">
+    <h1 class="h2 mb-1">Greet a user</h1>
+    <p class="text-body-secondary mb-4">Enter a user id to be greeted by name.</p>
+    <form id="greetForm">
+        <div class="mb-3">
+            <label for="userId" class="form-label market-label">User id</label>
+            <input type="text" class="form-control" id="userId" inputmode="numeric"
+                   placeholder="Enter user id (e.g. 1)" aria-label="User Id">
+        </div>
+        <div class="d-grid mt-2">
+            <button type="submit" class="btn btn-primary btn-lg" id="greetBtn" aria-label="Greet">Greet</button>
+        </div>
+    </form>
+</section>
 
 @section Scripts {
 <script>
-    (function () {
-        var form = document.getElementById('catalogQuery');
-        // Filters apply as soon as they change, like the other storefronts.
-        form.addEventListener('change', function () { form.submit(); });
-        document.getElementById('catalog-sort').addEventListener('change', function () { form.submit(); });
-        var toggle = document.getElementById('filtersToggle');
-        toggle.addEventListener('click', function () {
-            var open = form.classList.toggle('d-none');
-            form.classList.toggle('mt-3', !open);
-            toggle.setAttribute('aria-expanded', String(!open));
-        });
-    })();
+    if (!window._notificationCounter) window._notificationCounter = 0;
+
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    document.getElementById('greetForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        var greetBtn = document.getElementById('greetBtn');
+        var notifications = document.getElementById('notifications');
+        var userId = document.getElementById('userId').value.trim();
+
+        window._notificationCounter++;
+        var nid = window._notificationCounter;
+
+        greetBtn.disabled = true;
+        notifications.innerHTML = '';
+
+        try {
+            var response = await fetch('/api/greetings/' + encodeURIComponent(userId));
+            var data = await response.json();
+
+            if (response.ok) {
+                notifications.innerHTML = '<div class="notification success" role="alert" data-notification-id="' + nid + '">' + escapeHtml(data.message) + '</div>';
+            } else {
+                var errorHtml = '<div class="notification error" role="alert" data-notification-id="' + nid + '">';
+                errorHtml += '<div class="error-message">' + escapeHtml(data.detail || 'An error occurred') + '</div>';
+                if (data.errors && data.errors.length > 0) {
+                    data.errors.forEach(function(err) {
+                        var fieldPart = err.field ? err.field + ': ' : '';
+                        errorHtml += '<div class="field-error">' + escapeHtml(fieldPart + err.message) + '</div>';
+                    });
+                }
+                errorHtml += '</div>';
+                notifications.innerHTML = errorHtml;
+            }
+        } catch (err) {
+            notifications.innerHTML = '<div class="notification error" role="alert" data-notification-id="' + nid + '"><div class="error-message">Network error: ' + escapeHtml(err.message) + '</div></div>';
+        } finally {
+            greetBtn.disabled = false;
+        }
+    });
 </script>
 }

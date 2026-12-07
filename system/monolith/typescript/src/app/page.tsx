@@ -1,11 +1,5 @@
-import { Suspense } from "react";
-import { Catalog } from "./CatalogView";
+import { GREETING_PAGE_HTML } from "./greeting-page";
 
-/** `/` (storefront-ux §4.1): the catalog, public. The query string holds the filters. */
-export default function Home() {
-  return (
-    <Suspense>
-      <Catalog />
-    </Suspense>
-  );
+export default function GreetingPage() {
+  return <div id="page-content" dangerouslySetInnerHTML={{ __html: GREETING_PAGE_HTML }} />;
 }

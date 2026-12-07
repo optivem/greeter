@@ -8,7 +8,6 @@ using MyCompany.MyGreeter.Monolith.Api.Security;
 using MyCompany.MyGreeter.Monolith.Core.Services;
 using MyCompany.MyGreeter.Monolith.Core.Services.External;
 using MyCompany.MyGreeter.Monolith.Data;
-using MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 var builder = WebApplication.CreateBuilder(args);
 // No "Server: Kestrel" header: it only tells a scanner what to aim at.
@@ -21,7 +20,7 @@ ProductionConfigGuard.EnsureSafeForProduction(builder.Configuration);
 builder.AddShopObservability();
 
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options => options.Conventions.AddPageRoute("/Index", "greetings"));
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<ValidationProblemFilter>();
@@ -60,27 +59,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Register services
 // Typed HttpClients for the external systems, each behind timeout + retry + circuit breaker.
 builder.Services.AddShopExternalSystemClients(builder.Configuration);
-builder.Services.AddScoped<CouponService>();
-builder.Services.AddScoped<OrderService>();
-builder.Services.AddHostedService<IdempotencyKeyPurgeService>();
-builder.Services.AddScoped<ProfileService>();
-builder.Services.AddScoped<ProductService>();
-
-// The storefront (storefront-ux §6.3): the cart lives in the server session, whose ID travels only in an
-// HttpOnly cookie (never in page links). builder.Services.AddDistributedMemoryCache();
-builder.Services.AddSession(options =>
-{
-    options.Cookie.Name = "mygreeter.session";
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-    options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
-});
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<CatalogCache>();
-builder.Services.AddScoped<StoreChrome>();
-builder.Services.AddScoped<CheckoutPlacer>();
+builder.Services.AddScoped<GreetingService>();
 
 // Register exception handler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -111,8 +90,6 @@ if (!app.Environment.IsDevelopment())
 app.UseStaticFiles();
 
 app.UseRouting();
-
-app.UseSession();
 
 app.MapRazorPages();
 app.MapControllers();

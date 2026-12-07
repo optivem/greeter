@@ -15,6 +15,11 @@ const EXTERNAL_TIMEOUT_MS = () => positiveInteger('EXTERNAL_TIMEOUT_MS', envOrDe
 const EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS = () =>
   positiveInteger('EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS', envOrDefault('EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS', '10000'));
 
+/** How long an open breaker turns calls away, in whole seconds (at least 1): what a client is told to wait. */
+export function breakerOpenSeconds(): number {
+  return Math.max(1, Math.ceil(EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS() / 1000));
+}
+
 // Retry: 3 attempts in total, exponential backoff from 200ms with decorrelated jitter.
 const RETRIES = 2;
 const BACKOFF_INITIAL_DELAY_MS = 200;
@@ -36,7 +41,7 @@ export class HttpStatusError extends Error {
   }
 }
 
-export type ExternalSystem = 'erp' | 'clock' | 'tax';
+export type ExternalSystem = 'jsonplaceholder';
 
 /** An outbound call; it must pass the signal to fetch so a timed-out attempt really aborts. */
 export type ExternalCall<T> = (signal: AbortSignal) => Promise<T>;

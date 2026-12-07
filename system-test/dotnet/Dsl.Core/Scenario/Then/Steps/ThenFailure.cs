@@ -39,14 +39,6 @@ public class ThenFailure<TSuccessResponse, TSuccessVerification>
     IThenFailure IThenFailure.FieldErrorMessage(string expectedField, string expectedMessage)
         => FieldErrorMessage(expectedField, expectedMessage);
 
-    public ThenFailure<TSuccessResponse, TSuccessVerification> NoOrderPersisted()
-    {
-        _assertions.Add(v => v.NoOrderPersisted());
-        return this;
-    }
-
-    IThenFailure IThenFailure.NoOrderPersisted() => NoOrderPersisted();
-
     public ThenFailure<TSuccessResponse, TSuccessVerification> ServiceUnavailable()
     {
         _assertions.Add(v => v.ServiceUnavailable());
@@ -71,8 +63,8 @@ public class ThenFailure<TSuccessResponse, TSuccessVerification>
     IThenFailure IThenFailure.FailedWithinSeconds(int seconds) => FailedWithinSeconds(seconds);
 
     /// <summary>
-    /// Returns the failure assertion and for further chaining (e.g. .And().Order().HasStatus(...)).
-    /// Enables fluent syntax: await Scenario(...).Then().ShouldFail().ErrorMessage("...").And().Order().HasStatus(...);
+    /// Returns the failure assertion and for further chaining (e.g. .And().User("1").HasName(...)).
+    /// Enables fluent syntax: await Scenario(...).Then().ShouldFail().ErrorMessage("...").And().User("1").HasName("...");
     /// </summary>
     public ThenFailureAnd<TSuccessResponse, TSuccessVerification> And()
     {
@@ -95,5 +87,4 @@ public class ThenFailure<TSuccessResponse, TSuccessVerification>
         }
     }
 }
-
 

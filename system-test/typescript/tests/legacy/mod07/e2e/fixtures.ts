@@ -6,9 +6,7 @@ import type { Browser } from '@playwright/test';
 import { loadConfiguration } from '../../../../config/configuration-loader.js';
 import { MyGreeterApiDriver } from '../../../../src/testkit/driver/adapter/api/my-greeter-api-driver.js';
 import { MyGreeterUiDriver } from '../../../../src/testkit/driver/adapter/ui/my-greeter-ui-driver.js';
-import { ErpRealDriver } from '../../../../src/testkit/driver/adapter/external/erp/erp-real-driver.js';
-import { TaxRealDriver } from '../../../../src/testkit/driver/adapter/external/tax/tax-real-driver.js';
-import { ClockRealDriver } from '../../../../src/testkit/driver/adapter/external/clock/clock-real-driver.js';
+import { JsonPlaceholderRealDriver } from '../../../../src/testkit/driver/adapter/external/jsonplaceholder/json-placeholder-real-driver.js';
 import { AppContext, UseCaseDsl } from '../../../../src/testkit/dsl/scenario-dsl.js';
 import { ChannelType } from '../../../../src/testkit/channel/channel-type.js';
 import { nonEmptyOr } from '../../../../src/testkit/common/fallback.js';
@@ -32,9 +30,7 @@ const _test = base.extend<{ app: UseCaseDsl; _myGreeterBrowser: Browser }>({
                 }
                 return new MyGreeterApiDriver(config.myGreeter.backendApiUrl);
             },
-            erpDriver: new ErpRealDriver(config.externalSystems.erp.url),
-            clockDriver: new ClockRealDriver(),
-            taxDriver: new TaxRealDriver(config.externalSystems.tax.url),
+            jsonPlaceholderDriver: new JsonPlaceholderRealDriver(config.externalSystems.jsonPlaceholder.url),
         });
         const app = new UseCaseDsl(appContext);
         await use(app);

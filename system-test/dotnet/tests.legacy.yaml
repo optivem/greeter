@@ -48,7 +48,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod03-e2e.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod04-smoke
@@ -66,7 +66,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod04-e2e.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod05-smoke
@@ -84,7 +84,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod05-e2e.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod06-smoke
@@ -102,14 +102,14 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod06-e2e-api.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
   - id: mod06-e2e-ui
     name: mod06 - E2E - UI
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod06.E2eTests' -e CHANNEL=UI --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod06-e2e-ui.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod06-e2e-ui.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod07-smoke
@@ -127,14 +127,14 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod07-e2e-api.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
   - id: mod07-e2e-ui
     name: mod07 - E2E - UI
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod07.E2eTests' -e CHANNEL=UI --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod07-e2e-ui.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod07-e2e-ui.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod08-smoke
@@ -152,14 +152,14 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod08-e2e-api.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
   - id: mod08-e2e-ui
     name: mod08 - E2E - UI
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod08.E2eTests' -e CHANNEL=UI -e CHANNEL_MODE=static --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod08-e2e-ui.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod08-e2e-ui.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod09-smoke-stub
@@ -168,7 +168,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod09-smoke-stub.xml
-    sampleTest: ShouldBeAbleToGoToMyGreeter
+    sampleTest: ShouldBeAbleToGoToJsonPlaceholder
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod09-smoke-real
@@ -177,7 +177,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod09-smoke-real.xml
-    sampleTest: ShouldBeAbleToGoToMyGreeter
+    sampleTest: ShouldBeAbleToGoToJsonPlaceholder
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod10-acceptance-api
@@ -186,14 +186,14 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod10-acceptance-api.xml
-    sampleTest: OrderNumberShouldStartWithORD
+    sampleTest: ShouldGreetTheDefaultUser
   - id: mod10-acceptance-ui
     name: mod10 - Acceptance (stub) - UI
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod10.AcceptanceTests&Category!=isolated' -e CHANNEL=UI -e CHANNEL_MODE=static --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod10-acceptance-ui.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod10-acceptance-ui.xml
-    sampleTest: OrderNumberShouldStartWithORD
+    sampleTest: ShouldGreetTheDefaultUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod10-acceptance-isolated-api
@@ -202,14 +202,14 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod10-acceptance-isolated-api.xml
-    sampleTest: ShouldRecordPlacementTimestamp
+    sampleTest: ShouldRejectGreetingWhenJsonPlaceholderIsUnavailable
   - id: mod10-acceptance-isolated-ui
     name: mod10 - Acceptance Isolated (stub) - UI
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod10.AcceptanceTests&Category=isolated' -e CHANNEL=UI -e CHANNEL_MODE=static --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod10-acceptance-isolated-ui.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod10-acceptance-isolated-ui.xml
-    sampleTest: ShouldRecordPlacementTimestamp
+    sampleTest: ShouldRejectGreetingWhenJsonPlaceholderIsUnavailable
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod11-contract-stub
@@ -218,34 +218,34 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod11-contract-stub.xml
-    sampleTest: ShouldBeAbleToGetTime
+    sampleTest: ShouldBeAbleToGetUser
   - id: mod11-contract-stub-isolated
     name: mod11 - Contract Isolated (stub)
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod11.ExternalSystemContractTests&FullyQualifiedName~Stub&Category=isolated' --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod11-contract-stub-isolated.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod11-contract-stub-isolated.xml
-    sampleTest: ShouldBeAbleToGetConfiguredTime
+    sampleTest: ShouldBeUnavailableWhenConfiguredUnavailable
   - id: mod11-contract-real
     name: mod11 - Contract (real)
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod11.ExternalSystemContractTests&FullyQualifiedName~Real' --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod11-contract-real.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod11-contract-real.xml
-    sampleTest: ShouldBeAbleToGetTime
+    sampleTest: ShouldBeAbleToGetUser
   - id: mod11-e2e-api
     name: mod11 - E2E - API
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod11.E2eTests' -e CHANNEL=API --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod11-e2e-api.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod11-e2e-api.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
   - id: mod11-e2e-ui
     name: mod11 - E2E - UI
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod11.E2eTests' -e CHANNEL=UI -e CHANNEL_MODE=static --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod11-e2e-ui.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod11-e2e-ui.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install

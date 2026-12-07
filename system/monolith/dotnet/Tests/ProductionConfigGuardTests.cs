@@ -14,15 +14,19 @@ public class ProductionConfigGuardTests
     [Fact]
     public void AcceptsRealValues()
     {
-        var config = Config(("POSTGRES_DB_PASSWORD", "s3cret"), ("EXTERNAL_SYSTEM_MODE", "real"));
-
-        Assert.Empty(ProductionConfigGuard.Problems(config));
+        Assert.Empty(ProductionConfigGuard.Problems(Config(("POSTGRES_DB_PASSWORD", "s3cret"))));
     }
 
     [Fact]
-    public void RejectsTheStubClock()
+    public void RejectsTestDefaults()
     {
-        Assert.Contains("EXTERNAL_SYSTEM_MODE is not real (prod reads the local clock; the stub clock is for test and pipeline stacks)",
-            ProductionConfigGuard.Problems(Config(("EXTERNAL_SYSTEM_MODE", "stub"))));
+        Assert.Equal(["POSTGRES_DB_PASSWORD is missing or the test default"],
+            ProductionConfigGuard.Problems(Config(("POSTGRES_DB_PASSWORD", "app"))));
+    }
+
+    [Fact]
+    public void RejectsMissingValues()
+    {
+        Assert.Single(ProductionConfigGuard.Problems(Config()));
     }
 }

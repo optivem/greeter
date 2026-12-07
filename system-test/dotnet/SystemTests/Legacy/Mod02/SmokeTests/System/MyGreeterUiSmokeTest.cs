@@ -14,7 +14,7 @@ public class MyGreeterUiSmokeTest : BaseRawTest
     [Fact]
     public async Task ShouldBeAbleToGoToMyGreeter()
     {
-        var response = await shopUiPage!.GotoAsync(_configuration.MyGreeterUiBaseUrl);
+        var response = await myGreeterUiPage!.GotoAsync(_configuration.MyGreeterUiBaseUrl);
 
         Assert.Equal(200, response!.Status);
 
@@ -23,7 +23,7 @@ public class MyGreeterUiSmokeTest : BaseRawTest
         Assert.NotNull(contentType);
         Assert.Contains("text/html", contentType);
 
-        var pageContent = await shopUiPage.ContentAsync();
+        var pageContent = await myGreeterUiPage.ContentAsync();
         Assert.Contains("<html", pageContent);
         Assert.Contains("</html>", pageContent);
     }

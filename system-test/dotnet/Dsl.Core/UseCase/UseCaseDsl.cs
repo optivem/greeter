@@ -1,19 +1,13 @@
 using Dsl.Port;
-using Dsl.Core.External.Clock;
-using Driver.Port.External.Clock;
-using Dsl.Core.External.Erp;
-using Driver.Port.External.Erp;
+using Dsl.Core.External.JsonPlaceholder;
+using Driver.Port.External.JsonPlaceholder;
 using Driver.Adapter.Api;
 using Driver.Adapter.Ui;
 using Dsl.Core.UseCase;
 using Driver.Port;
-using Driver.Port.External.Tax;
-using Dsl.Core.External.Tax;
-using Driver.Adapter.External.Erp;
 using Optivem.Testing;
 using Dsl.Core.Shared;
-using Driver.Adapter.External.Clock;
-using Driver.Adapter.External.Tax;
+using Driver.Adapter.External.JsonPlaceholder;
 using MyCompany.MyGreeter.SystemTest.Channel;
 
 namespace Dsl.Core;
@@ -25,9 +19,7 @@ public class UseCaseDsl : IAsyncDisposable
     private readonly UseCaseContext _context;
     private readonly Configuration _configuration;
     private readonly Dictionary<string, MyGreeterDsl> _shops = new();
-    private ErpDsl? _erp;
-    private TaxDsl? _tax;
-    private ClockDsl? _clock;
+    private JsonPlaceholderDsl? _jsonPlaceholder;
 
     public UseCaseDsl(Configuration configuration)
     {
@@ -71,11 +63,8 @@ public class UseCaseDsl : IAsyncDisposable
 
     public async Task<MyGreeterDsl> ApiMyGreeter() => await GetOrCreateMyGreeter(StaticChannel);
 
-    public ErpDsl Erp() => GetOrCreate(ref _erp, () => new ErpDsl(CreateErpDriver(), _context));
-
-    public TaxDsl Tax() => GetOrCreate(ref _tax, () => new TaxDsl(CreateTaxDriver(), _context));
-
-    public ClockDsl Clock() => GetOrCreate(ref _clock, () => new ClockDsl(CreateClockDriver(), _context));
+    public JsonPlaceholderDsl JsonPlaceholder() =>
+        GetOrCreate(ref _jsonPlaceholder, () => new JsonPlaceholderDsl(CreateJsonPlaceholderDriver(), _context));
 
 
     private async Task<IMyGreeterDriver> CreateMyGreeterDriverForChannelAsync(string channelType)
@@ -88,32 +77,12 @@ public class UseCaseDsl : IAsyncDisposable
         };
     }
 
-    private IErpDriver CreateErpDriver()
+    private IJsonPlaceholderDriver CreateJsonPlaceholderDriver()
     {
         return _context.ExternalSystemMode switch
         {
-            ExternalSystemMode.Real => new ErpRealDriver(_configuration.ErpBaseUrl),
-            ExternalSystemMode.Stub => new ErpStubDriver(_configuration.ErpBaseUrl),
-            _ => throw new InvalidOperationException($"Unknown external system mode: {_context.ExternalSystemMode}")
-        };
-    }
-
-    private ITaxDriver CreateTaxDriver()
-    {
-        return _context.ExternalSystemMode switch
-        {
-            ExternalSystemMode.Real => new TaxRealDriver(_configuration.TaxBaseUrl),
-            ExternalSystemMode.Stub => new TaxStubDriver(_configuration.TaxBaseUrl),
-            _ => throw new InvalidOperationException($"Unknown external system mode: {_context.ExternalSystemMode}")
-        };
-    }
-
-    private IClockDriver CreateClockDriver()
-    {
-        return _context.ExternalSystemMode switch
-        {
-            ExternalSystemMode.Real => new ClockRealDriver(),
-            ExternalSystemMode.Stub => new ClockStubDriver(_configuration.ClockBaseUrl),
+            ExternalSystemMode.Real => new JsonPlaceholderRealDriver(_configuration.JsonPlaceholderBaseUrl),
+            ExternalSystemMode.Stub => new JsonPlaceholderStubDriver(_configuration.JsonPlaceholderBaseUrl),
             _ => throw new InvalidOperationException($"Unknown external system mode: {_context.ExternalSystemMode}")
         };
     }
@@ -123,15 +92,8 @@ public class UseCaseDsl : IAsyncDisposable
         foreach (var shop in _shops.Values)
             await shop.DisposeAsync();
 
-        if (_erp != null)
-            await _erp.DisposeAsync();
-
-        if (_tax != null)
-            await _tax.DisposeAsync();
-
-        if (_clock != null)
-            await _clock.DisposeAsync();
-
+        if (_jsonPlaceholder != null)
+            await _jsonPlaceholder.DisposeAsync();
 
         ChannelContext.Clear();
 

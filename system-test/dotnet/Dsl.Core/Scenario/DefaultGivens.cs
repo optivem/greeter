@@ -1,4 +1,3 @@
-using Optivem.Testing;
 using static Dsl.Core.Scenario.ScenarioDefaults;
 
 namespace Dsl.Core.Scenario;
@@ -10,100 +9,26 @@ namespace Dsl.Core.Scenario;
 public sealed class DefaultGivens
 {
     private readonly UseCaseDsl _app;
-    private readonly Channel? _channel;
-    private bool _hasProduct;
-    private bool _hasTaxRate;
-    private bool _hasPromotion;
-    private bool _hasCoupon;
-    private bool _hasOrder;
-    private bool _hasClock;
+    private bool _hasUser;
 
-    public DefaultGivens(UseCaseDsl app, Channel? channel)
+    public DefaultGivens(UseCaseDsl app)
     {
         _app = app;
-        _channel = channel;
     }
 
-    public void MarkProduct() => _hasProduct = true;
+    public void MarkUser() => _hasUser = true;
 
-    public void MarkTaxRate() => _hasTaxRate = true;
-
-    public void MarkPromotion() => _hasPromotion = true;
-
-    public void MarkCoupon() => _hasCoupon = true;
-
-    public void MarkOrder() => _hasOrder = true;
-
-    public void MarkClock() => _hasClock = true;
-
-    /// <summary>
-    /// Creates the default clock, which the system reads "now" from when it places or cancels an order or publishes
-    /// a coupon: every When step and every given order or coupon needs it, as the clock stub has no time of its own.
-    /// </summary>
-    public async Task EnsureClockAsync()
-    {
-        if (!_hasClock)
-        {
-            (await _app.Clock().ReturnsTime()
-                .Time(DefaultNow)
-                .Execute())
-                .ShouldSucceed();
-            _hasClock = true;
-        }
-    }
-
-    /// <summary>Creates the missing defaults that something depends on: orders, or a When step that acts.</summary>
+    /// <summary>Creates the missing defaults that something depends on: a When step that acts needs a user to greet.</summary>
     public async Task EnsureAsync(bool whenStepRuns)
     {
-        if (whenStepRuns || _hasOrder || _hasCoupon)
+        if (whenStepRuns && !_hasUser)
         {
-            await EnsureClockAsync();
-        }
-
-        if (whenStepRuns && !_hasPromotion)
-        {
-            (await _app.Erp().ReturnsPromotion()
-                .WithActive(DefaultPromotionActive)
-                .WithDiscount(DefaultPromotionDiscount)
+            (await _app.JsonPlaceholder().ReturnsUser()
+                .UserId(DefaultUserId)
+                .Name(DefaultUserName)
                 .Execute())
                 .ShouldSucceed();
-            _hasPromotion = true;
-        }
-
-        var dependentsExist = whenStepRuns || _hasOrder;
-
-        if (dependentsExist && !_hasProduct)
-        {
-            (await _app.Erp().ReturnsProduct()
-                .Sku(DefaultSku)
-                .UnitPrice(DefaultUnitPrice)
-                .Execute())
-                .ShouldSucceed();
-            _hasProduct = true;
-        }
-
-        if (dependentsExist && !_hasTaxRate)
-        {
-            (await _app.Tax().ReturnsTaxRate()
-                .Country(DefaultCountry)
-                .TaxRate(DefaultTaxRate)
-                .Execute())
-                .ShouldSucceed();
-            _hasTaxRate = true;
-        }
-
-        if (_hasOrder && !_hasCoupon)
-        {
-            var shop = await _app.MyGreeter(_channel!);
-            (await shop.PublishCoupon()
-                .CouponCode(DefaultCouponCode)
-                .DiscountRate(DefaultDiscountRate)
-                .ValidFrom(Empty)
-                .ValidTo(Empty)
-                .UsageLimit(Empty)
-                .Execute())
-                .ShouldSucceed();
-            _hasCoupon = true;
+            _hasUser = true;
         }
     }
 }

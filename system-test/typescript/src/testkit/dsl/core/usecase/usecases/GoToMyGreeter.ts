@@ -13,10 +13,6 @@ export class GoToMyGreeter extends BaseMyGreeterUseCase<GoToMyGreeterResponse, V
   async execute(): Promise<UseCaseResult<GoToMyGreeterResponse, VoidVerification>> {
     const result = await this.driver.goToMyGreeter({});
 
-    return new UseCaseResult(
-      result,
-      this.context,
-      (_, ctx) => new VoidVerification(undefined, ctx),
-    );
+    return new UseCaseResult(result, this.context, (_, ctx) => new VoidVerification(undefined, ctx));
   }
 }

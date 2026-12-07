@@ -2,11 +2,6 @@ using Dsl.Core.Shared;
 using Common;
 using Dsl.Core.UseCase.UseCases.Base;
 using Driver.Port.Dtos.Error;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Dsl.Core.Scenario
 {
@@ -14,8 +9,7 @@ namespace Dsl.Core.Scenario
         where TSuccessVerification : ResponseVerification<TSuccessResponse>
     {
         private readonly MyGreeterUseCaseResult<TSuccessResponse, TSuccessVerification> _result;
-        private string? _orderNumber;
-        private string? _couponCode;
+        private string? _userId;
 
         internal ExecutionResultBuilder(UseCaseResult<TSuccessResponse, SystemError, TSuccessVerification, SystemErrorFailureVerification> result)
         {
@@ -23,27 +17,15 @@ namespace Dsl.Core.Scenario
             _result = (MyGreeterUseCaseResult<TSuccessResponse, TSuccessVerification>)result;
         }
 
-        public ExecutionResultBuilder<TSuccessResponse, TSuccessVerification> OrderNumber(string? orderNumber)
+        public ExecutionResultBuilder<TSuccessResponse, TSuccessVerification> UserId(string? userId)
         {
-            _orderNumber = orderNumber;
-            return this;
-        }
-
-        public ExecutionResultBuilder<TSuccessResponse, TSuccessVerification> CouponCode(string? couponCode)
-        {
-            _couponCode = couponCode;
+            _userId = userId;
             return this;
         }
 
         public ExecutionResult<TSuccessResponse, TSuccessVerification> Build()
         {
-            return new ExecutionResult<TSuccessResponse, TSuccessVerification>(
-                _result,
-                _orderNumber,
-                _couponCode);
+            return new ExecutionResult<TSuccessResponse, TSuccessVerification>(_result, _userId);
         }
     }
 }
-
-
-

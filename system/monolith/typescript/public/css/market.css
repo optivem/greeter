@@ -1,11 +1,9 @@
 /*
  * Market theme: the design tokens and a thin component layer on top of Bootstrap 5.3.
  *
- * Values follow the "Retail" direction (navy + orange on a cool grey ground, Manrope), from the
- * mockup canvas linked in plans/20261127-1904-frontend-ui-ux-refresh.md (artboards "C · Retail",
- * "Retail · Product detail", "Retail · Cart", "Retail · Checkout", "Retail · Mobile").
- * Bootstrap stays underneath and is re-themed through its CSS variables; this file is imported
- * after Bootstrap and Fontsource in src/app/layout.tsx so it wins the cascade. Light theme only.
+ * Copied from system/multitier/frontend-react/src/styles/market.css ("Retail" direction: navy + orange on a cool
+ * grey ground, Manrope) so the Java monolith looks the same; keep them in sync. Loaded in templates/layout.html
+ * after Bootstrap and the Manrope font (static/css/lib/fontsource-manrope) so it wins the cascade. Light theme only.
  */
 
 :root {

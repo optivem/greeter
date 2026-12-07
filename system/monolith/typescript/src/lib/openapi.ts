@@ -1,33 +1,7 @@
-import { z } from 'zod';
-import {
-  couponsResponseSchema,
-  customersResponseSchema,
-  orderDetailSchema,
-  ordersResponseSchema,
-  placeOrderResponseSchema,
-  productSchema,
-  productsResponseSchema,
-  profileResponseSchema,
-} from './api-types';
-import { placeOrderSchema, publishCouponSchema, updateProfileSchema } from './validation';
-import { IDEMPOTENCY_KEY_HEADER } from './idempotency';
-
-// Code-first OpenAPI, the Next.js twin of the Java backends' springdoc setup (OpenApiConfig). The
-// schemas are generated from the same zod schemas the routes validate requests with and the pages
-// parse responses with, so they cannot drift from the code; openapi.spec.ts fails when a route under
-// src/app/api is missing here (or listed here but gone). Served at springdoc's URL, /v3/api-docs.
+// Code-first OpenAPI, the Next.js twin of the Java backends' springdoc setup (OpenApiConfig). openapi.spec.ts fails
+// when a route under src/app/api is missing here (or listed here but gone). Served at springdoc's URL, /v3/api-docs.
 
 type Schema = Record<string, unknown>;
-
-// Request schemas preprocess/transform their input (trim, numeric strings); describe what a client
-// sends, and let any step JSON Schema cannot express fall back to "anything".
-function requestSchema(schema: z.ZodType): Schema {
-  return z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
-}
-
-function responseSchema(schema: z.ZodType): Schema {
-  return z.toJSONSchema(schema, { io: 'output', unrepresentable: 'any' });
-}
 
 const problemDetail: Schema = {
   type: 'object',
@@ -49,6 +23,12 @@ const problemDetail: Schema = {
   },
 };
 
+const greetingResponse: Schema = {
+  type: 'object',
+  properties: { message: { type: 'string' } },
+  required: ['message'],
+};
+
 const json = (schema: Schema) => ({ content: { 'application/json': { schema } } });
 const problem = (description: string) => ({
   description,
@@ -56,8 +36,8 @@ const problem = (description: string) => ({
 });
 const pathParam = (name: string) => ({ name, in: 'path', required: true, schema: { type: 'string' } });
 
-const ERP_UNAVAILABLE = {
-  ...problem('The ERP is unavailable; retry after the Retry-After header (seconds)'),
+const JSONPLACEHOLDER_UNAVAILABLE = {
+  ...problem('JSONPlaceholder is unavailable; retry after the Retry-After header (seconds)'),
   headers: { 'Retry-After': { schema: { type: 'integer' } } },
 };
 
@@ -70,104 +50,16 @@ interface Operation {
 
 /** Every API route and method; keep in step with src/app/api (openapi.spec.ts checks it). */
 export const API_OPERATIONS: Record<string, Partial<Record<'get' | 'post' | 'put', Operation>>> = {
-  '/api/products': {
+  '/api/greetings/{userId}': {
     get: {
-      summary: 'Browse the product catalog',
-      responses: { '200': { description: 'The catalog', ...json(responseSchema(productsResponseSchema)) }, '503': ERP_UNAVAILABLE },
-    },
-  },
-  '/api/products/{sku}': {
-    get: {
-      summary: 'View a product',
-      parameters: [pathParam('sku')],
+      summary: 'Greet a user by the name JSONPlaceholder has for the id',
+      parameters: [pathParam('userId')],
       responses: {
-        '200': { description: 'The product', ...json(responseSchema(productSchema)) },
-        '404': problem('No product has that SKU'),
-        '503': ERP_UNAVAILABLE,
+        '200': { description: 'The greeting', ...json(greetingResponse) },
+        '404': problem('JSONPlaceholder has no user with that id'),
+        '422': problem('The user id is not a positive integer'),
+        '503': JSONPLACEHOLDER_UNAVAILABLE,
       },
-    },
-  },
-  '/api/products/{sku}/image': {
-    get: {
-      summary: 'View the photo of a product, proxied from the ERP',
-      parameters: [pathParam('sku')],
-      responses: {
-        '200': { description: 'The product photo', content: { 'image/*': { schema: { type: 'string', format: 'binary' } } } },
-        '404': problem('No product has that SKU, or the product has no image'),
-        '503': ERP_UNAVAILABLE,
-      },
-    },
-  },
-  '/api/orders': {
-    get: {
-      summary: 'Browse order history',
-      responses: { '200': { description: 'A page of orders', ...json(responseSchema(ordersResponseSchema)) } },
-    },
-    post: {
-      summary: 'Place an order (customers only); idempotent with the Idempotency-Key header',
-      parameters: [{ name: IDEMPOTENCY_KEY_HEADER, in: 'header', required: false, schema: { type: 'string' } }],
-      requestBody: { required: true, ...json(requestSchema(placeOrderSchema)) },
-      responses: {
-        '201': { description: 'The order was placed', ...json(responseSchema(placeOrderResponseSchema)) },
-        '400': problem('The request is invalid'),
-        '503': ERP_UNAVAILABLE,
-      },
-    },
-  },
-  '/api/orders/{orderNumber}': {
-    get: {
-      summary: 'View an order',
-      parameters: [pathParam('orderNumber')],
-      responses: { '200': { description: 'The order', ...json(responseSchema(orderDetailSchema)) }, '404': problem('No such order') },
-    },
-  },
-  '/api/orders/{orderNumber}/cancel': {
-    post: {
-      summary: 'Cancel an order',
-      parameters: [pathParam('orderNumber')],
-      responses: { '204': { description: 'The order was cancelled' }, '404': problem('No such order') },
-    },
-  },
-  '/api/orders/{orderNumber}/deliver': {
-    post: {
-      summary: 'Deliver an order (admins only)',
-      parameters: [pathParam('orderNumber')],
-      responses: { '204': { description: 'The order was delivered' }, '404': problem('No such order') },
-    },
-  },
-  '/api/coupons': {
-    get: {
-      summary: 'Browse coupons (admins only)',
-      responses: { '200': { description: 'A page of coupons', ...json(responseSchema(couponsResponseSchema)) } },
-    },
-    post: {
-      summary: 'Publish a coupon (admins only)',
-      requestBody: { required: true, ...json(requestSchema(publishCouponSchema)) },
-      responses: { '201': { description: 'The coupon was published' }, '400': problem('The request is invalid') },
-    },
-  },
-  '/api/coupons/{code}': {
-    get: {
-      summary: 'View a coupon',
-      parameters: [pathParam('code')],
-      responses: { '200': { description: 'The coupon' }, '404': problem('No such coupon') },
-    },
-  },
-  '/api/admin/customers': {
-    get: {
-      summary: 'Browse the customers who have placed orders, A to Z (admins only)',
-      responses: { '200': { description: 'The customers', ...json(responseSchema(customersResponseSchema)) } },
-    },
-  },
-  '/api/account/profile': {
-    get: {
-      summary: "View the profile",
-      responses: { '200': { description: 'The profile', ...json(responseSchema(profileResponseSchema)) } },
-    },
-    put: {
-      summary: "Update the profile",
-      requestBody: { required: true, ...json(requestSchema(updateProfileSchema)) },
-      responses: { '200': { description: 'The updated profile', ...json(responseSchema(profileResponseSchema)) }, '400': problem('The request is invalid') },
     },
   },
 };

@@ -4,14 +4,8 @@
     "backendApiUrl": "http://localhost:8311"
   },
   "externalSystems": {
-    "erp": {
-      "url": "http://localhost:9311/erp"
-    },
-    "clock": {
-      "url": "none"
-    },
-    "tax": {
-      "url": "http://localhost:9311/tax"
+    "jsonPlaceholder": {
+      "url": "https://jsonplaceholder.typicode.com"
     }
   }
 }

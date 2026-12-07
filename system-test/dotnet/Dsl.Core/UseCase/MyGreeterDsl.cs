@@ -29,34 +29,5 @@ public class MyGreeterDsl : IAsyncDisposable
 
     public GoToMyGreeter GoToMyGreeter() => new(_driver, _context);
 
-    public PlaceOrder PlaceOrder() => new(_driver, _context);
-
-    public CancelOrder CancelOrder() => new(_driver, _context);
-
-    public DeliverOrder DeliverOrder() => new(_driver, _context);
-
-    public ViewOrder ViewOrder() => new(_driver, _context);
-
-    public BrowseOrderHistory BrowseOrderHistory() => new(_driver, _context);
-
-    public PublishCoupon PublishCoupon() => new(_driver, _context);
-
-    public BrowseCoupons BrowseCoupons() => new(_driver, _context);
-
-    public ViewProfile ViewProfile() => new(_driver, _context);
-
-    public UpdateProfile UpdateProfile() => new(_driver, _context);
-
-    public BrowseCatalog BrowseCatalog() => new(_driver, _context);
-
-    public ViewProduct ViewProduct() => new(_driver, _context);
-
-    public ManageCart ManageCart() => new(_driver, _context);
-
-    public CheckOut CheckOut() => new(_driver, _context);
-
-    public CheckAccessibility CheckAccessibility() => new(_driver, _context);
+    public Greet Greet() => new(_driver, _context);
 }
-
-
-

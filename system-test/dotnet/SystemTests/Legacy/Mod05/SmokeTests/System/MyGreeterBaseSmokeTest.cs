@@ -19,7 +19,7 @@ public abstract class MyGreeterBaseSmokeTest : BaseDriverTest
     [Fact]
     public async Task ShouldBeAbleToGoToMyGreeter()
     {
-        var result = await _shopDriver!.GoToMyGreeterAsync(new GoToMyGreeterRequest());
+        var result = await _myGreeterDriver!.GoToMyGreeterAsync(new GoToMyGreeterRequest());
         result.ShouldBeSuccess();
     }
 }

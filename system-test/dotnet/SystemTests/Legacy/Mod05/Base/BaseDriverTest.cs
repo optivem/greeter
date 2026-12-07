@@ -1,11 +1,9 @@
 using SystemTests.TestInfrastructure.Configuration;
 using Dsl.Core;
-using Driver.Port.External.Erp;
 using Driver.Port;
-using Driver.Adapter.External.Erp;
+using Driver.Adapter.External.JsonPlaceholder;
 using Driver.Adapter.Api;
 using Driver.Adapter.Ui;
-using Driver.Adapter.External.Tax;
 using Xunit;
 
 namespace SystemTests.Legacy.Mod05.Base;
@@ -13,9 +11,8 @@ namespace SystemTests.Legacy.Mod05.Base;
 public abstract class BaseDriverTest : BaseConfigurableTest, IAsyncLifetime
 {
     protected readonly Dsl.Core.Configuration _configuration;
-    protected IMyGreeterDriver? _shopDriver;
-    protected ErpRealDriver? _erpDriver;
-    protected TaxRealDriver? _taxDriver;
+    protected IMyGreeterDriver? _myGreeterDriver;
+    protected JsonPlaceholderRealDriver? _jsonPlaceholderDriver;
 
     protected BaseDriverTest()
     {
@@ -29,38 +26,23 @@ public abstract class BaseDriverTest : BaseConfigurableTest, IAsyncLifetime
 
     protected void SetUpMyGreeterApiDriver()
     {
-        _shopDriver = new MyGreeterApiDriver(_configuration.MyGreeterApiBaseUrl);
+        _myGreeterDriver = new MyGreeterApiDriver(_configuration.MyGreeterApiBaseUrl);
     }
 
     protected async Task SetUpMyGreeterUiDriverAsync()
     {
-        _shopDriver = await MyGreeterUiDriver.CreateAsync(_configuration.MyGreeterUiBaseUrl);
+        _myGreeterDriver = await MyGreeterUiDriver.CreateAsync(_configuration.MyGreeterUiBaseUrl);
     }
 
     protected void SetUpExternalDrivers()
     {
-        _erpDriver = new ErpRealDriver(_configuration.ErpBaseUrl);
-        _taxDriver = new TaxRealDriver(_configuration.TaxBaseUrl);
+        _jsonPlaceholderDriver = new JsonPlaceholderRealDriver(_configuration.JsonPlaceholderBaseUrl);
     }
 
     public virtual async Task DisposeAsync()
     {
-        if (_shopDriver != null)
-            await _shopDriver.DisposeAsync();
-        _erpDriver?.Dispose();
-        _taxDriver?.Dispose();
+        if (_myGreeterDriver != null)
+            await _myGreeterDriver.DisposeAsync();
+        _jsonPlaceholderDriver?.Dispose();
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

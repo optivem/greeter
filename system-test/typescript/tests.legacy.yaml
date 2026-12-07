@@ -48,7 +48,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod03-e2e.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod04-smoke
     name: mod04 - Smoke (real)
     command: npx --no-install playwright test --project=smoke-test tests/legacy/mod04/smoke
@@ -67,7 +67,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod04-e2e.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod05-smoke
     name: mod05 - Smoke (real)
     command: npx --no-install playwright test --project=smoke-test tests/legacy/mod05/smoke
@@ -86,7 +86,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod05-e2e.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod06-smoke
     name: mod06 - Smoke (real)
     command: npx --no-install playwright test --project=smoke-test tests/legacy/mod06/smoke
@@ -106,7 +106,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod06-e2e-api.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod06-e2e-ui
     name: mod06 - E2E - UI
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod06/e2e
@@ -116,7 +116,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod06-e2e-ui.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod07-smoke
     name: mod07 - Smoke (real)
     command: npx --no-install playwright test --project=smoke-test tests/legacy/mod07/smoke
@@ -136,7 +136,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod07-e2e-api.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod07-e2e-ui
     name: mod07 - E2E - UI
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod07/e2e
@@ -146,7 +146,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod07-e2e-ui.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod08-smoke
     name: mod08 - Smoke (real)
     command: npx --no-install playwright test --project=smoke-test tests/legacy/mod08/smoke
@@ -166,7 +166,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod08-e2e-api.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod08-e2e-ui
     name: mod08 - E2E - UI
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod08/e2e
@@ -177,7 +177,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod08-e2e-ui.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod09-smoke-stub
     name: mod09 - Smoke (stub)
     command: npx --no-install playwright test --project=smoke-test tests/legacy/mod09/smoke
@@ -207,7 +207,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod10-acceptance-api.json
-    sampleTest: orderNumberShouldStartWithORD
+    sampleTest: shouldGreetTheDefaultUser
   - id: mod10-acceptance-ui
     name: mod10 - Acceptance (stub) - UI
     command: npx --no-install playwright test --project=acceptance-test --grep-invert '@isolated' tests/legacy/mod10/acceptance
@@ -218,7 +218,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod10-acceptance-ui.json
-    sampleTest: orderNumberShouldStartWithORD
+    sampleTest: shouldGreetTheDefaultUser
   - id: mod10-acceptance-isolated-api
     name: mod10 - Acceptance Isolated (stub) - API
     command: npx --no-install playwright test --project=acceptance-test --workers=1 --grep '@isolated' tests/legacy/mod10/acceptance
@@ -228,7 +228,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod10-acceptance-isolated-api.json
-    sampleTest: shouldRecordPlacementTimestamp
+    sampleTest: shouldRejectGreetingWhenJsonPlaceholderIsUnavailable
   - id: mod10-acceptance-isolated-ui
     name: mod10 - Acceptance Isolated (stub) - UI
     command: npx --no-install playwright test --project=acceptance-test --workers=1 --grep '@isolated' tests/legacy/mod10/acceptance
@@ -239,7 +239,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod10-acceptance-isolated-ui.json
-    sampleTest: shouldRecordPlacementTimestamp
+    sampleTest: shouldRejectGreetingWhenJsonPlaceholderIsUnavailable
   - id: mod11-contract-stub
     name: mod11 - Contract (stub)
     command: npx --no-install playwright test --project=external-system-contract-test --workers=1 --grep-invert '@isolated' 'tests/legacy/mod11/contract/.*-stub-.*\.spec\.ts'
@@ -249,7 +249,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod11-contract-stub.json
-    sampleTest: shouldBeAbleToGetTime
+    sampleTest: shouldBeAbleToGetUser
   - id: mod11-contract-stub-isolated
     name: mod11 - Contract Isolated (stub)
     command: npx --no-install playwright test --project=external-system-contract-test --workers=1 --grep '@isolated' 'tests/legacy/mod11/contract/.*-stub-.*\.spec\.ts'
@@ -259,7 +259,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod11-contract-stub-isolated.json
-    sampleTest: shouldBeAbleToGetTime
+    sampleTest: shouldBeUnavailableWhenConfiguredUnavailable
   - id: mod11-contract-real
     name: mod11 - Contract (real)
     command: npx --no-install playwright test --project=external-system-contract-test --workers=1 'tests/legacy/mod11/contract/.*-real-.*\.spec\.ts'
@@ -269,7 +269,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod11-contract-real.json
-    sampleTest: shouldBeAbleToGetTime
+    sampleTest: shouldBeAbleToGetUser
   - id: mod11-e2e-api
     name: mod11 - E2E - API
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod11/e2e
@@ -279,7 +279,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod11-e2e-api.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: mod11-e2e-ui
     name: mod11 - E2E - UI
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod11/e2e
@@ -290,4 +290,4 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod11-e2e-ui.json
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser

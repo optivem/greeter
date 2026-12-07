@@ -15,8 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="Shared\Dsl.Core.Shared.csproj" />
-    <ProjectReference Include="UseCase\External\Clock\Clock.csproj" />
-    <ProjectReference Include="UseCase\External\Erp\Erp.csproj" />
+    <ProjectReference Include="UseCase\External\JsonPlaceholder\JsonPlaceholder.csproj" />
     <ProjectReference Include="UseCase\UseCase.csproj" />
 
     <ProjectReference Include="..\Dsl.Port\Dsl.Port.csproj" />
@@ -26,8 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="UseCase\External\Clock\**\*.cs" />
-    <Compile Remove="UseCase\External\Erp\**\*.cs" />
+    <Compile Remove="UseCase\External\JsonPlaceholder\**\*.cs" />
     <Compile Remove="UseCase\MyGreeterDsl.cs" />
     <Compile Remove="UseCase\Commons\**\*.cs" />
     <Compile Remove="UseCase\UseCases\**\*.cs" />

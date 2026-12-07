@@ -14,13 +14,7 @@ export interface TestConfig {
     backendApiUrl: string;
   };
   externalSystems: {
-    erp: {
-      url: string;
-    };
-    clock: {
-      url: string;
-    };
-    tax: {
+    jsonPlaceholder: {
       url: string;
     };
   };
@@ -51,9 +45,7 @@ export function loadConfiguration(overrides?: ConfigOverrides): TestConfig {
   const suffix = '_' + externalSystemMode.toUpperCase();
   config.myGreeter.frontendUrl = getEnvVarOrDefault('MYGREETER_UI_BASE_URL' + suffix, config.myGreeter.frontendUrl);
   config.myGreeter.backendApiUrl = getEnvVarOrDefault('MYGREETER_API_BASE_URL' + suffix, config.myGreeter.backendApiUrl);
-  config.externalSystems.erp.url = getEnvVarOrDefault('ERP_API_BASE_URL' + suffix, config.externalSystems.erp.url);
-  config.externalSystems.clock.url = getEnvVarOrDefault('CLOCK_API_BASE_URL' + suffix, config.externalSystems.clock.url);
-  config.externalSystems.tax.url = getEnvVarOrDefault('TAX_API_BASE_URL' + suffix, config.externalSystems.tax.url);
+  config.externalSystems.jsonPlaceholder.url = getEnvVarOrDefault('JSONPLACEHOLDER_API_BASE_URL' + suffix, config.externalSystems.jsonPlaceholder.url);
 
   return config;
 }

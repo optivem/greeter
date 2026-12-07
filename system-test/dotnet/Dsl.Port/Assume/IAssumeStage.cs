@@ -6,10 +6,5 @@ public interface IAssumeStage
 {
     IAssumeRunning MyGreeter();
 
-    IAssumeRunning Erp();
-
-    IAssumeRunning Tax();
-
-    IAssumeRunning Clock();
-
+    IAssumeRunning JsonPlaceholder();
 }

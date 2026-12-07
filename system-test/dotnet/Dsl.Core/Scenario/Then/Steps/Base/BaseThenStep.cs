@@ -1,32 +1,37 @@
-using Dsl.Core.Shared;
+using System.Runtime.CompilerServices;
 
-namespace Dsl.Core.Scenario.Then;
+namespace Dsl.Core.Scenario.Then.Steps;
 
-public abstract class BaseThenAnd<TSuccessResponse, TSuccessVerification, TOrderAssertion>
-    where TSuccessVerification : ResponseVerification<TSuccessResponse>
-    where TOrderAssertion : BaseThenResultOrder<TSuccessResponse, TSuccessVerification, TOrderAssertion>
+/// <summary>
+/// Deferred lookup against an external system: records assertions, then on await runs the prelude (setup or the
+/// verification of the step before), and runs the assertions in order.
+/// Enables fluent syntax: await Scenario(...).Then().User("1").HasName("...").JsonPlaceholder().IsUnavailable();
+/// </summary>
+public abstract class BaseThenLookup
 {
-    protected readonly ThenStage<TSuccessResponse, TSuccessVerification> _thenClause;
+    protected readonly UseCaseDsl _app;
+    private readonly Func<Task> _prelude;
+    private readonly List<Func<Task>> _verifications = [];
 
-    protected BaseThenAnd(ThenStage<TSuccessResponse, TSuccessVerification> thenClause)
+    protected BaseThenLookup(UseCaseDsl app, Func<Task> prelude)
     {
-        _thenClause = thenClause;
+        _app = app;
+        _prelude = prelude;
     }
 
-    protected abstract TOrderAssertion CreateOrderAssertion(Func<Task<string>> orderNumberFactory);
-
-    public TOrderAssertion Order(string orderNumber)
+    protected void AddVerification(Func<Task> verification)
     {
-        return CreateOrderAssertion(() => Task.FromResult(orderNumber));
+        _verifications.Add(verification);
     }
 
-    public TOrderAssertion Order()
+    public TaskAwaiter GetAwaiter() => Execute().GetAwaiter();
+
+    protected async Task Execute()
     {
-        return CreateOrderAssertion(async () =>
+        await _prelude();
+        foreach (var verification in _verifications)
         {
-            var result = await _thenClause.GetExecutionResult();
-            return result.OrderNumber ?? throw new InvalidOperationException("Cannot verify order: no order number available from the executed operation");
-        });
+            await verification();
+        }
     }
 }
-

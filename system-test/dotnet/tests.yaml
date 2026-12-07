@@ -66,7 +66,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/smoke-stub.xml
-    sampleTest: ShouldBeAbleToGoToMyGreeter
+    sampleTest: ShouldBeAbleToGoToJsonPlaceholder
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: smoke-real
@@ -75,7 +75,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/smoke-real.xml
-    sampleTest: ShouldBeAbleToGoToMyGreeter
+    sampleTest: ShouldBeAbleToGoToJsonPlaceholder
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: acceptance-parallel-api
@@ -84,14 +84,14 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/parallel-api.trx
-    sampleTest: ShouldBeAbleToPlaceOrderForValidInput
+    sampleTest: ShouldGreetTheDefaultUser
   - id: acceptance-parallel-ui
     name: latest - Acceptance Parallel (stub) - UI
     command: dotnet test --filter 'FullyQualifiedName~.Latest.AcceptanceTests&Category!=isolated' -e CHANNEL=UI -e CHANNEL_MODE=static --logger 'trx;LogFileName=parallel-ui.trx' --logger 'junit;LogFilePath=TestResults/junit/acceptance-parallel-ui.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/parallel-ui.trx
-    sampleTest: ShouldBeAbleToPlaceOrderForValidInput
+    sampleTest: ShouldGreetTheDefaultUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: acceptance-isolated-api
@@ -100,14 +100,14 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/isolated-api.trx
-    sampleTest: ShouldRecordPlacementTimestamp
+    sampleTest: ShouldRejectGreetingWhenJsonPlaceholderIsUnavailable
   - id: acceptance-isolated-ui
     name: latest - Acceptance Isolated (stub) - UI
     command: dotnet test --filter 'FullyQualifiedName~.Latest.AcceptanceTests&Category=isolated' -e CHANNEL=UI -e CHANNEL_MODE=static --logger 'trx;LogFileName=isolated-ui.trx' --logger 'junit;LogFilePath=TestResults/junit/acceptance-isolated-ui.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/isolated-ui.trx
-    sampleTest: ShouldRecordPlacementTimestamp
+    sampleTest: ShouldRejectGreetingWhenJsonPlaceholderIsUnavailable
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: contract-stub
@@ -116,28 +116,28 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/contract-stub.xml
-    sampleTest: ShouldBeAbleToGetTime
+    sampleTest: ShouldBeAbleToGetUser
   - id: contract-stub-isolated
     name: latest - Contract Isolated (stub)
     command: dotnet test --filter 'FullyQualifiedName~.Latest.ExternalSystemContractTests&FullyQualifiedName~Stub&Category=isolated' --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/contract-stub-isolated.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/contract-stub-isolated.xml
-    sampleTest: ShouldBeAbleToGetConfiguredTime
+    sampleTest: ShouldBeUnavailableWhenConfiguredUnavailable
   - id: contract-real
     name: latest - Contract (real)
     command: dotnet test --filter 'FullyQualifiedName~.Latest.ExternalSystemContractTests&FullyQualifiedName~Real' --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/contract-real.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/contract-real.xml
-    sampleTest: ShouldBeAbleToGetTime
+    sampleTest: ShouldBeAbleToGetUser
   - id: e2e-api
     name: latest - E2E (real) - API
     command: dotnet test --filter 'FullyQualifiedName~.Latest.E2eTests' -e CHANNEL=API --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/e2e-api.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/e2e-api.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: e2e-ui
@@ -146,6 +146,6 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/e2e-ui.xml
-    sampleTest: ShouldPlaceOrder
+    sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install

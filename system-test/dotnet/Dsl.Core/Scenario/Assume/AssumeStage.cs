@@ -23,27 +23,11 @@ public class AssumeStage : IAssumeStage
         }, this);
     }
 
-    public IAssumeRunning Erp()
+    public IAssumeRunning JsonPlaceholder()
     {
         return new AssumeRunningAction(async () =>
         {
-            (await _app.Erp().GoToErp().Execute()).ShouldSucceed();
-        }, this);
-    }
-
-    public IAssumeRunning Tax()
-    {
-        return new AssumeRunningAction(async () =>
-        {
-            (await _app.Tax().GoToTax().Execute()).ShouldSucceed();
-        }, this);
-    }
-
-    public IAssumeRunning Clock()
-    {
-        return new AssumeRunningAction(async () =>
-        {
-            (await _app.Clock().GoToClock().Execute()).ShouldSucceed();
+            (await _app.JsonPlaceholder().GoToJsonPlaceholder().Execute()).ShouldSucceed();
         }, this);
     }
 

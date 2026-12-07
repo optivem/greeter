@@ -16,7 +16,7 @@ public class MyGreeterSmokeTest : BaseChannelDriverTest
     {
         await SetChannelAsync(channel);
 
-        var result = await _shopDriver!.GoToMyGreeterAsync(new GoToMyGreeterRequest());
+        var result = await _myGreeterDriver!.GoToMyGreeterAsync(new GoToMyGreeterRequest());
         result.ShouldBeSuccess();
     }
 }

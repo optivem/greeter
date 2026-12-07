@@ -41,5 +41,3 @@ public abstract class BaseWhen<TSuccessResponse, TSuccessVerification>
 
     protected Channel Channel => _scenario.Channel!;
 }
-
-

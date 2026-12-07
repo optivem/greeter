@@ -1,0 +1,64 @@
+/*
+ * Greeter page styles, built on the Market tokens in market.css: the page shell, the greeting panel and the
+ * notification (driver hooks: .notification.success / .error, .error-message, .field-error).
+ */
+
+body {
+    min-height: 100vh;
+}
+
+.market-panel {
+    background: var(--market-surface);
+    border-radius: var(--market-radius-xl);
+}
+
+.greeter-header {
+    background: var(--market-surface);
+    border-bottom: 1px solid var(--market-border);
+}
+
+.greeter-logo {
+    color: var(--market-ink);
+    font-size: 1.5rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.greeter-logo-mark {
+    color: var(--market-accent);
+}
+
+.greeter-footer {
+    color: var(--market-text-muted);
+}
+
+.notification {
+    display: block;
+    padding: var(--market-space-3) var(--market-space-4);
+    margin-top: var(--market-space-1);
+    margin-bottom: var(--market-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--market-radius-lg);
+    font-weight: var(--market-font-weight-medium);
+}
+
+.notification.success {
+    background: var(--market-success-bg);
+    color: var(--market-success);
+    border-color: #a7f3d0;
+}
+
+.notification.error {
+    background: var(--market-danger-bg);
+    color: var(--market-danger);
+    border-color: var(--market-danger-border);
+}
+
+.notification .error-message {
+    margin-bottom: var(--market-space-1);
+}
+
+.notification .field-error {
+    margin-top: var(--market-space-1);
+    font-weight: var(--market-font-weight-normal);
+}

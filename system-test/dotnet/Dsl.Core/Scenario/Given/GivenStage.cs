@@ -4,9 +4,6 @@ using Dsl.Port.Given;
 using Dsl.Port.Given.Steps;
 using Dsl.Port.Then;
 using Dsl.Port.When;
-using Driver.Adapter;
-using Driver.Port;
-using Dsl.Core.Scenario.Given;
 using Optivem.Testing;
 
 namespace Dsl.Core.Scenario.Given
@@ -15,146 +12,39 @@ namespace Dsl.Core.Scenario.Given
     {
         private readonly UseCaseDsl _app;
         private readonly ScenarioDsl _scenario;
-        private readonly List<GivenProduct> _products;
-        private readonly List<GivenProducts> _productLists;
-        private readonly List<GivenOrder> _orders;
-        private readonly List<GivenCountry> _countries;
-        private readonly List<GivenCoupon> _coupons;
-        private readonly List<GivenProfile> _profiles = [];
+        private readonly List<GivenUser> _users = [];
         private readonly DefaultGivens _defaults;
-        private GivenClock? _clock;
-        private GivenErp? _erp;
-        private GivenPromotion _promotion;
+        private GivenJsonPlaceholder? _jsonPlaceholder;
 
         public GivenStage(Channel? channel, UseCaseDsl app, ScenarioDsl scenario)
             : base(channel)
         {
             _app = app;
             _scenario = scenario;
-            _products = new List<GivenProduct>();
-            _productLists = new List<GivenProducts>();
-            _orders = new List<GivenOrder>();
-            _countries = new List<GivenCountry>();
-            _coupons = new List<GivenCoupon>();
-            _clock = null;
-            _promotion = new GivenPromotion(this);
-            _defaults = new DefaultGivens(app, channel);
+            _defaults = new DefaultGivens(app);
         }
 
-        public GivenErp Erp()
+        public GivenUser User()
         {
-            _erp = new GivenErp(this);
-            return _erp;
+            _defaults.MarkUser();
+            var user = new GivenUser(this);
+            _users.Add(user);
+            return user;
         }
 
-        IGivenErp IGivenStage.Erp() => Erp();
+        IGivenUser IGivenStage.User() => User();
 
-        public GivenProduct Product()
+        public GivenJsonPlaceholder JsonPlaceholder()
         {
-            _defaults.MarkProduct();
-            var productBuilder = new GivenProduct(this);
-            _products.Add(productBuilder);
-            return productBuilder;
+            _jsonPlaceholder = new GivenJsonPlaceholder(this);
+            return _jsonPlaceholder;
         }
 
-        IGivenProduct IGivenStage.Product() => Product();
-
-        /// <summary>Stages the ERP product list; it replaces the default product, so a list scenario sees only what it stages.</summary>
-        public GivenProducts Products()
-        {
-            _defaults.MarkProduct();
-            var productList = new GivenProducts(this);
-            _productLists.Add(productList);
-            return productList;
-        }
-
-        IGivenProducts IGivenStage.Products() => Products();
-
-        public GivenOrder Order()
-        {
-            _defaults.MarkOrder();
-            var orderBuilder = new GivenOrder(this);
-            _orders.Add(orderBuilder);
-            return orderBuilder;
-        }
-
-        IGivenOrder IGivenStage.Order() => Order();
-
-        public GivenClock Clock()
-        {
-            _defaults.MarkClock();
-            _clock = new GivenClock(this);
-            return _clock;
-        }
-
-        IGivenClock IGivenStage.Clock() => Clock();
-
-        public GivenCountry Country()
-        {
-            _defaults.MarkTaxRate();
-            var countryBuilder = new GivenCountry(this);
-            _countries.Add(countryBuilder);
-            return countryBuilder;
-        }
-
-        IGivenCountry IGivenStage.Country() => Country();
-
-        public GivenPromotion Promotion()
-        {
-            _promotion = new GivenPromotion(this);
-            return _promotion;
-        }
-
-        IGivenPromotion IGivenStage.Promotion() => Promotion();
-
-        public GivenCoupon Coupon()
-        {
-            _defaults.MarkCoupon();
-            var couponBuilder = new GivenCoupon(this);
-            _coupons.Add(couponBuilder);
-            return couponBuilder;
-        }
-
-        IGivenCoupon IGivenStage.Coupon() => Coupon();
-
-        public GivenProfile Profile()
-        {
-            var profileBuilder = new GivenProfile(this);
-            _profiles.Add(profileBuilder);
-            return profileBuilder;
-        }
-
-        IGivenProfile IGivenStage.Profile() => Profile();
+        IGivenJsonPlaceholder IGivenStage.JsonPlaceholder() => JsonPlaceholder();
 
         public WhenStage When()
         {
-            return new WhenStage(Channel, _app, _scenario, _defaults, SetupGiven,
-                new StagedProducts(ChangeProductPriceAsync, WithdrawProductAsync));
-        }
-
-        private async Task WithdrawProductAsync(string skuAlias)
-        {
-            if (_productLists.Count == 0)
-            {
-                await StagedProducts.None.WithdrawAsync(skuAlias);
-            }
-            foreach (var productList in _productLists)
-            {
-                await productList.ExecuteWithoutAsync(_app, skuAlias);
-            }
-            (await _app.Erp().ReturnsProductNotFound().Sku(skuAlias).Execute()).ShouldSucceed();
-        }
-
-        private async Task ChangeProductPriceAsync(string skuAlias, string unitPrice)
-        {
-            if (_productLists.Count == 0)
-            {
-                await StagedProducts.None.ChangePriceAsync(skuAlias, unitPrice);
-            }
-            foreach (var productList in _productLists)
-            {
-                await productList.ExecuteWithPriceAsync(_app, skuAlias, unitPrice);
-            }
+            return new WhenStage(Channel, _app, _scenario, _defaults, SetupGiven);
         }
 
         IWhenStage IGivenStage.When() => When();
@@ -168,83 +58,14 @@ namespace Dsl.Core.Scenario.Given
 
         private async Task SetupGiven()
         {
-            await SetupClock();
-            await SetupPromotion();
-            await SetupErp();
-            await SetupTax();
-            await SetupMyGreeter();
-        }
-
-        private async Task SetupPromotion()
-        {
-            await _promotion.Execute(_app);
-            _defaults.MarkPromotion();
-        }
-
-        private async Task SetupClock()
-        {
-            if (_clock != null)
+            foreach (var user in _users)
             {
-                await _clock.Execute(_app);
-            }
-        }
-
-        private async Task SetupErp()
-        {
-            foreach (var product in _products)
-            {
-                await product.Execute(_app);
+                await user.Execute(_app);
             }
 
-            foreach (var productList in _productLists)
+            if (_jsonPlaceholder != null)
             {
-                await productList.Execute(_app);
-            }
-
-            if (_erp != null)
-            {
-                await _erp.Execute(_app);
-            }
-        }
-
-        private async Task SetupTax()
-        {
-            foreach (var country in _countries)
-            {
-                await country.Execute(_app);
-            }
-        }
-
-        private async Task SetupMyGreeter()
-        {
-            await SetupCoupons();
-            await SetupOrders();
-            await SetupProfiles();
-        }
-
-        private async Task SetupProfiles()
-        {
-            foreach (var profile in _profiles)
-            {
-                await profile.Execute(_app);
-            }
-        }
-
-        private async Task SetupCoupons()
-        {
-            await _defaults.EnsureAsync(whenStepRuns: false);
-
-            foreach (var coupon in _coupons)
-            {
-                await coupon.Execute(_app);
-            }
-        }
-
-        private async Task SetupOrders()
-        {
-            foreach (var order in _orders)
-            {
-                await order.Execute(_app);
+                await _jsonPlaceholder.Execute(_app);
             }
         }
     }

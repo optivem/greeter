@@ -1,9 +1,7 @@
 import { expect } from '@playwright/test';
 import type { AppContext } from '../app-context.js';
-import type { AssumeStage as IAssumeStage } from '../../../port/assume/assume-stage.js';
-import type { AssumeRunning as IAssumeRunning } from '../../../port/assume/steps/assume-running.js';
 
-export class AssumeStage implements IAssumeStage {
+export class AssumeStage {
   constructor(private readonly app: AppContext) {}
 
   myGreeter(): AssumeRunning {
@@ -13,29 +11,15 @@ export class AssumeStage implements IAssumeStage {
     });
   }
 
-  erp(): AssumeRunning {
+  jsonPlaceholder(): AssumeRunning {
     return new AssumeRunning(this, async () => {
-      const result = await this.app.erpDriver.goToErp();
-      expect(result.success, JSON.stringify(result)).toBe(true);
-    });
-  }
-
-  clock(): AssumeRunning {
-    return new AssumeRunning(this, async () => {
-      const result = await this.app.clockDriver.goToClock();
-      expect(result.success, JSON.stringify(result)).toBe(true);
-    });
-  }
-
-  tax(): AssumeRunning {
-    return new AssumeRunning(this, async () => {
-      const result = await this.app.taxDriver.goToTax();
+      const result = await this.app.jsonPlaceholderDriver.goToJsonPlaceholder();
       expect(result.success, JSON.stringify(result)).toBe(true);
     });
   }
 }
 
-export class AssumeRunning implements IAssumeRunning {
+export class AssumeRunning {
   constructor(
     private readonly stage: AssumeStage,
     private readonly checkFn: () => Promise<void>,

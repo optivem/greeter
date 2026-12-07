@@ -1,7 +1,6 @@
 using Dsl.Core.Scenario.Then.Steps;
 using Dsl.Port.Then;
 using Dsl.Port.Then.Steps;
-using Optivem.Testing;
 
 namespace Dsl.Core.Scenario.Then;
 
@@ -18,29 +17,14 @@ public class ThenStageBase : IThenStage
         _setupCompleted = false;
     }
 
-    public IThenClock Clock()
+    public IThenJsonPlaceholder JsonPlaceholder()
     {
-        return new Steps.ThenClock(_app, EnsureSetup);
+        return new Steps.ThenJsonPlaceholder(_app, EnsureSetup);
     }
 
-    public IThenErp Erp()
+    public IThenUser User(string userId)
     {
-        return new Steps.ThenErp(_app, EnsureSetup);
-    }
-
-    public IThenProduct Product(string skuAlias)
-    {
-        return new Steps.ThenProduct(_app, skuAlias, EnsureSetup);
-    }
-
-    public IThenProducts Products()
-    {
-        return new Steps.ThenProducts(_app, EnsureSetup);
-    }
-
-    public IThenCountry Country(string countryAlias)
-    {
-        return new Steps.ThenCountry(_app, countryAlias, EnsureSetup);
+        return new Steps.ThenUser(_app, userId, EnsureSetup);
     }
 
     protected async Task EnsureSetup()

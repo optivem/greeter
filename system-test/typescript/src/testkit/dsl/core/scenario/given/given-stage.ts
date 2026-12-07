@@ -1,86 +1,27 @@
-import { DEFAULTS } from '../defaults.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
 import type { AppContext } from '../app-context.js';
-import type { ScenarioContext, ProductConfig, CouponConfig, CountryConfig, OrderConfig, ProfileConfig } from '../scenario-context.js';
+import type { ScenarioContext } from '../scenario-context.js';
 import { WhenStage } from '../when/when-stage.js';
 import { ThenContractStage } from '../then/then-contract.js';
-import { DefaultGivens } from './default-givens.js';
-import { GivenClock } from './given-clock.js';
-import { GivenErp } from './given-erp.js';
-import { GivenProduct } from './given-product.js';
-import { GivenProducts } from './given-products.js';
-import { GivenPromotion } from './given-promotion.js';
-import { GivenCoupon } from './given-coupon.js';
-import { GivenCountry } from './given-country.js';
-import { GivenOrder } from './given-order.js';
-import { GivenProfile } from './given-profile.js';
-import type { GivenStage as IGivenStage } from '../../../port/given/given-stage.js';
+import { GivenUser } from './given-user.js';
+import { GivenJsonPlaceholder } from './given-json-placeholder.js';
 import { assertNotAwaited } from '../assert-not-awaited.js';
 
-export class GivenStage implements IGivenStage {
+export class GivenStage {
   constructor(
     private readonly app: AppContext,
     private readonly ctx: ScenarioContext,
     private readonly useCaseContext: UseCaseContext,
   ) {}
 
-  clock(): GivenClock {
-    this.ctx.clockConfig = { time: DEFAULTS.CLOCK_TIME };
-    return new GivenClock(this, this.ctx.clockConfig);
+  user(): GivenUser {
+    const config = GivenUser.defaultConfig();
+    this.ctx.userConfigs.push(config);
+    return new GivenUser(this, config);
   }
 
-  erp(): GivenErp {
-    return new GivenErp(this, this.ctx);
-  }
-
-  product(): GivenProduct {
-    const config: ProductConfig = DefaultGivens.product();
-    this.ctx.productConfigs.push(config);
-    this.ctx.hasExplicitProduct = true;
-    return new GivenProduct(this, config);
-  }
-
-  /** Stages the ERP product list; it replaces the default product, so a list scenario sees only what it stages. */
-  products(): GivenProducts {
-    const products: ProductConfig[] = [];
-    this.ctx.productListConfigs.push(products);
-    this.ctx.hasExplicitProduct = true;
-    return new GivenProducts(this, products);
-  }
-
-  promotion(): GivenPromotion {
-    this.ctx.hasExplicitPromotion = true;
-    return new GivenPromotion(this, this.ctx.promotionConfig);
-  }
-
-  coupon(): GivenCoupon {
-    const config: CouponConfig = DefaultGivens.coupon();
-    this.ctx.couponConfigs.push(config);
-    return new GivenCoupon(this, config);
-  }
-
-  country(): GivenCountry {
-    const config: CountryConfig = DefaultGivens.country();
-    this.ctx.countryConfigs.push(config);
-    return new GivenCountry(this, config);
-  }
-
-  order(): GivenOrder {
-    const config: OrderConfig = {
-      sku: DEFAULTS.SKU,
-      quantity: DEFAULTS.QUANTITY,
-      country: DEFAULTS.COUNTRY,
-      couponCode: null,
-      status: DEFAULTS.ORDER_STATUS,
-    };
-    this.ctx.orderConfigs.push(config);
-    return new GivenOrder(this, config);
-  }
-
-  profile(): GivenProfile {
-    const config: ProfileConfig = DefaultGivens.profile();
-    this.ctx.profileConfigs.push(config);
-    return new GivenProfile(this, config);
+  jsonPlaceholder(): GivenJsonPlaceholder {
+    return new GivenJsonPlaceholder(this, this.ctx);
   }
 
   and(): this {
@@ -94,6 +35,6 @@ export class GivenStage implements IGivenStage {
   then(): ThenContractStage;
   then(...args: unknown[]): ThenContractStage {
     assertNotAwaited(args);
-    return new ThenContractStage(this.app, this.ctx, this.useCaseContext);
+    return new ThenContractStage(this.app, this.ctx);
   }
 }

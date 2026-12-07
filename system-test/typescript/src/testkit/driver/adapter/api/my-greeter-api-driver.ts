@@ -2,39 +2,15 @@ import type { Result } from '../../../common/result.js';
 import { success, failure } from '../../../common/result.js';
 import type { GoToMyGreeterRequest } from '../../port/dtos/GoToMyGreeterRequest.js';
 import type { GoToMyGreeterResponse } from '../../port/dtos/GoToMyGreeterResponse.js';
-import type { PlaceOrderRequest } from '../../port/dtos/PlaceOrderRequest.js';
-import type { PlaceOrderResponse } from '../../port/dtos/PlaceOrderResponse.js';
-import type { CancelOrderRequest } from '../../port/dtos/CancelOrderRequest.js';
-import type { CancelOrderResponse } from '../../port/dtos/CancelOrderResponse.js';
-import type { DeliverOrderRequest } from '../../port/dtos/DeliverOrderRequest.js';
-import type { DeliverOrderResponse } from '../../port/dtos/DeliverOrderResponse.js';
-import type { ViewOrderRequest } from '../../port/dtos/ViewOrderRequest.js';
-import type { ViewOrderResponse } from '../../port/dtos/ViewOrderResponse.js';
+import type { GreetRequest } from '../../port/dtos/GreetRequest.js';
+import type { GreetResponse } from '../../port/dtos/GreetResponse.js';
 import type { SystemError } from '../../port/dtos/errors/SystemError.js';
-import type { BrowseOrderHistoryRequest } from '../../port/dtos/BrowseOrderHistoryRequest.js';
-import type { BrowseOrderHistoryResponse } from '../../port/dtos/BrowseOrderHistoryResponse.js';
-import type { PublishCouponRequest } from '../../port/dtos/PublishCouponRequest.js';
-import type { PublishCouponResponse } from '../../port/dtos/PublishCouponResponse.js';
-import type { BrowseCouponsRequest } from '../../port/dtos/BrowseCouponsRequest.js';
-import type { BrowseCouponsResponse } from '../../port/dtos/BrowseCouponsResponse.js';
-import type { ViewProfileRequest } from '../../port/dtos/ViewProfileRequest.js';
-import type { ViewProfileResponse } from '../../port/dtos/ViewProfileResponse.js';
-import type { UpdateProfileRequest } from '../../port/dtos/UpdateProfileRequest.js';
-import type { BrowseCatalogRequest } from '../../port/dtos/BrowseCatalogRequest.js';
-import type { BrowseCatalogResponse } from '../../port/dtos/BrowseCatalogResponse.js';
-import type { ViewProductRequest } from '../../port/dtos/ViewProductRequest.js';
-import type { ViewProductResponse } from '../../port/dtos/ViewProductResponse.js';
-import type { ManageCartRequest } from '../../port/dtos/ManageCartRequest.js';
-import type { ManageCartResponse } from '../../port/dtos/ManageCartResponse.js';
-import type { CheckOutRequest } from '../../port/dtos/CheckOutRequest.js';
-import type { CheckOutResponse } from '../../port/dtos/CheckOutResponse.js';
-import type { CheckAccessibilityRequest } from '../../port/dtos/CheckAccessibilityRequest.js';
-import type { CheckAccessibilityResponse } from '../../port/dtos/CheckAccessibilityResponse.js';
 import type { MyGreeterDriver } from '../../port/my-greeter-driver.js';
 import { MyGreeterApiClient } from './client/MyGreeterApiClient.js';
 
 export class MyGreeterApiDriver implements MyGreeterDriver {
   private readonly client: MyGreeterApiClient;
+
   constructor(baseUrl: string) {
     this.client = new MyGreeterApiClient(baseUrl);
   }
@@ -45,109 +21,11 @@ export class MyGreeterApiDriver implements MyGreeterDriver {
     return failure(result.error);
   }
 
-  async placeOrder(request: PlaceOrderRequest): Promise<Result<PlaceOrderResponse, SystemError>> {
-    return this.client.orders().placeOrder(request);
-  }
-
-  async cancelOrder(request: CancelOrderRequest): Promise<Result<CancelOrderResponse, SystemError>> {
-    const result = await this.client.orders().cancelOrder(request.orderNumber);
-    if (result.success) return success({});
-    return failure(result.error);
-  }
-
-  async deliverOrder(request: DeliverOrderRequest): Promise<Result<DeliverOrderResponse, SystemError>> {
-    const result = await this.client.orders().deliverOrder(request.orderNumber);
-    if (result.success) return success({});
-    return failure(result.error);
-  }
-
-  async viewOrder(request: ViewOrderRequest): Promise<Result<ViewOrderResponse, SystemError>> {
-    return this.client.orders().viewOrder(request.orderNumber);
-  }
-
-  async browseOrderHistory(request: BrowseOrderHistoryRequest): Promise<Result<BrowseOrderHistoryResponse, SystemError>> {
-    requireNotSet('followUp', request.followUp);
-    return this.client
-      .orders()
-      .browseOrderHistory(request.orderNumber, request.page, request.size);
-  }
-
-  async publishCoupon(request: PublishCouponRequest): Promise<Result<PublishCouponResponse, SystemError>> {
-    const result = await this.client.coupons().publishCoupon(request);
-    if (result.success) return success({});
-    return failure(result.error);
-  }
-
-  async browseCoupons(request: BrowseCouponsRequest): Promise<Result<BrowseCouponsResponse, SystemError>> {
-    return this.client.coupons().browseCoupons(request.page, request.size);
-  }
-
-  async viewProfile(_request: ViewProfileRequest): Promise<Result<ViewProfileResponse, SystemError>> {
-    return this.client.profile().viewProfile();
-  }
-
-  async updateProfile(request: UpdateProfileRequest): Promise<Result<ViewProfileResponse, SystemError>> {
-    return this.client.profile().updateProfile(request);
-  }
-
-  /** The catalog is public. */
-  async browseCatalog(request: BrowseCatalogRequest): Promise<Result<BrowseCatalogResponse, SystemError>> {
-    requireNotSet('headerCategory', request.headerCategory);
-    requireNotSet('search', request.search);
-    requireNotSet('category', request.category);
-    requireNotSet('brands', request.brands);
-    requireNotSet('sort', request.sort);
-    requireNotSet('followUp', request.followUp);
-
-    const result = await this.client.products().browseProducts();
-    if (!result.success) return failure(result.error);
-    return success({ products: result.value, productCount: result.value.length });
-  }
-
-  async viewProduct(request: ViewProductRequest): Promise<Result<ViewProductResponse, SystemError>> {
-    requireNotSet('fromCatalog', request.fromCatalog);
-    requireNotSet('cartSku', request.cartSku);
-    requireNotSet('quantity', request.quantity);
-    requireNotSet('quantityStep', request.quantityStep);
-    requireNotSet('addToCart', request.addToCart);
-    requireNotSet('followUp', request.followUp);
-
-    const result = await this.client.products().viewProduct(request.sku);
-    if (!result.success) return failure(result.error);
-    const product = result.value;
-    return success({
-      sku: product.sku,
-      title: product.title,
-      brand: product.brand,
-      category: product.category,
-      description: product.description,
-      price: product.price,
-    });
-  }
-
-  /** The cart lives in the browser (session, cookie or local storage): there is no cart API. */
-  manageCart(_request: ManageCartRequest): Promise<Result<ManageCartResponse, SystemError>> {
-    return Promise.reject(new Error('The API channel has no cart; run this scenario on the UI channel only'));
-  }
-
-  /** The cart lives in the browser, so there is no checkout API either. */
-  checkOut(_request: CheckOutRequest): Promise<Result<CheckOutResponse, SystemError>> {
-    return Promise.reject(new Error('The API channel has no cart to check out; run this scenario on the UI channel only'));
-  }
-
-  /** The API serves data, not pages: accessibility is a UI-channel check. */
-  checkAccessibility(_request: CheckAccessibilityRequest): Promise<Result<CheckAccessibilityResponse, SystemError>> {
-    return Promise.reject(new Error('The API channel has no pages to check for accessibility; run this scenario on the UI channel only'));
+  greet(request: GreetRequest): Promise<Result<GreetResponse, SystemError>> {
+    return this.client.greetings().greet(request.userId);
   }
 
   async close(): Promise<void> {
     // No resources to release: the API client uses fetch per-call.
-  }
-}
-
-/** The API serves the unfiltered catalog; filtering, search and sort happen in the UI. */
-function requireNotSet(input: string, value: unknown): void {
-  if (value !== undefined && value !== null) {
-    throw new Error(`The API channel cannot send '${input}'; run this scenario on the UI channel only`);
   }
 }

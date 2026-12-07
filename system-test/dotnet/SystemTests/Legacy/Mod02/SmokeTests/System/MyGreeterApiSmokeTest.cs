@@ -19,7 +19,7 @@ public class MyGreeterApiSmokeTest : BaseRawTest
         var uri = new Uri(_configuration.MyGreeterApiBaseUrl + HealthEndpoint);
         var request = new HttpRequestMessage(HttpMethod.Get, uri);
 
-        var response = await _shopApiHttpClient!.SendAsync(request);
+        var response = await _myGreeterApiHttpClient!.SendAsync(request);
 
         Assert.Equal(200, (int)response.StatusCode);
     }
