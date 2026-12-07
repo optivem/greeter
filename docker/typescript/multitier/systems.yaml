@@ -32,11 +32,8 @@ systems:
         url: http://localhost:8312/health
         containerName: backend
     externalSystems:
-      - name: ERP API (Stub)
-        url: http://localhost:9312/erp/health
-        containerName: external-system-stubs
-      - name: Clock API (Stub)
-        url: http://localhost:9312/clock/health
+      - name: JSONPlaceholder API (Stub)
+        url: http://localhost:9312/jsonplaceholder/health
         containerName: external-system-stubs
   - label: real
     description: External System Test Instances
@@ -49,10 +46,3 @@ systems:
       - name: Backend API
         url: http://localhost:8311/health
         containerName: backend
-    externalSystems:
-      - name: ERP API (Real)
-        url: http://localhost:9311/erp/health
-        containerName: external-system-simulators
-      - name: Clock API (Real)
-        url: http://localhost:9311/clock/health
-        containerName: external-system-simulators
