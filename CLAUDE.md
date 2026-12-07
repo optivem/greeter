@@ -28,7 +28,7 @@ Coverage is enforced, not assumed: before compiling anything, the script enumera
 
 If you only touched a single project, you can run that project's compile command directly instead of the full sweep:
 
-- **Java** (monolith/multitier): `./gradlew build` in the project directory. For `system-test/java` the gate is `./gradlew testClasses` plus the `--sample` run below: its `./gradlew build` runs the whole system suite against a booted stack.
+- **Java** (monolith/multitier): `./gradlew build` in the project directory. For `system-test/java` the gate is `./gradlew testClasses` (its `./gradlew build` runs the whole system suite against a booted stack); add the optional `--sample` run below.
 - **TypeScript** (monolith / multitier backend / frontend-react): `npm run typecheck` in the project directory — this is what CI runs. Never substitute `npx tsc --noEmit`: in frontend-react the script is `tsc -b` (project references, stricter test config), and `tsc --noEmit` passes code that CI rejects.
 - **.NET** (monolith/multitier): `dotnet build && dotnet test` in the project directory, or in its `Tests` project (`system/monolith/dotnet/Tests`, `system/multitier/backend-dotnet/Tests`). `dotnet build` only compiles; it does not run the unit tests. `./compile-all.sh` compiles only (through `gh optivem compile`) and does not run `dotnet test`, so run it yourself for .NET changes.
 
@@ -36,17 +36,24 @@ Note that `./gradlew build` runs the unit tests, not just the compile — that t
 
 ### System Test Verification
 
-After compilation passes, run system tests with `--sample` for each affected language before committing. From the repo root, substituting `<language>` ∈ {java, dotnet, typescript}:
+After compilation passes, check that the stack boots for each affected language: every health check must come up ready. From the repo root, substituting `<language>` ∈ {java, dotnet, typescript} and `<arch>` ∈ {monolith, multitier}:
 
 ```pwsh
-$env:GH_OPTIVEM_CONFIG = "gh-optivem-monolith-<language>.yaml"
+$env:GH_OPTIVEM_CONFIG = "gh-optivem-<arch>-<language>.yaml"
 gh optivem system start
-gh optivem system-test setup
-gh optivem system-test run --sample
 gh optivem system stop
 ```
 
-This runs one sample test per suite across all test categories (smoke, acceptance, contract, e2e) to catch regressions without running the full suite. All sample tests must pass before committing.
+This catches docker wiring, env var and health-probe mistakes that compile and component tests miss.
+
+**`--sample` is optional.** It runs one test per system-test suite (smoke, acceptance, contract, e2e) against the booted stack. Run it when you changed `system-test/**`, since those tests only execute against a stack; otherwise skip it. Between `start` and `stop`:
+
+```pwsh
+gh optivem system-test setup
+gh optivem system-test run --sample
+```
+
+The full system-test suites run in CI's acceptance stage either way.
 
 For full-suite runs across all three languages (latest + legacy), use `./test-all.sh` from the repo root — see [CONTRIBUTING.md](CONTRIBUTING.md#running-system-tests).
 
