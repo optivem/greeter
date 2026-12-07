@@ -21,6 +21,10 @@ SYNC_PATHS=(
 # greeter-specific files that are never deleted nor overwritten.
 KEEP_PATHS=(
   terraform/README.md
+  # Extension points (shop's terraform/README.md -> Extension points): shop never ships these.
+  # The hooks sit outside SYNC_PATHS, so the sync never touches them; listed so they are not added there by mistake.
+  setup-gcp.local.sh
+  teardown-gcp.local.sh
 )
 
 die() { echo "ERROR: $*" >&2; exit 1; }
