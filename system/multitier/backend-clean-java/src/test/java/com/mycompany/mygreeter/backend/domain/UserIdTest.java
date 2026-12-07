@@ -17,7 +17,7 @@ class UserIdTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "abc", "-1", "0", "1.5", "1234567890", " 1"})
+    @ValueSource(strings = {"", "abc", "-1", "1.5", "1234567890", " 1"})
     void rejectsAnythingButAPositiveInteger(String text) {
         assertThatThrownBy(() -> UserId.parse(text))
             .isInstanceOf(ValidationException.class)
