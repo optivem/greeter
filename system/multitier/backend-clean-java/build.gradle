@@ -1,5 +1,5 @@
 // Clean-architecture variant of system/multitier/backend-java. Same HTTP contract, same DB schema,
-// same component-test suite — only the inside differs. Not deployed and not system-tested: no
+// same behaviour — only the inside differs. Not deployed and not system-tested: no
 // VERSION, no Dockerfile, no SonarCloud project, no release tags. See README.md.
 plugins {
 	id 'java'
@@ -44,21 +44,11 @@ sourceSets {
 		runtimeClasspath += sourceSets.main.output + sourceSets.testSupport.output
 	}
 	contractTest {
-		// componentTest.output because the Pact verifier reuses BaseComponentTest's harness.
 		compileClasspath += sourceSets.componentTest.output + sourceSets.testSupport.output + sourceSets.main.output
 		runtimeClasspath += sourceSets.componentTest.output + sourceSets.testSupport.output + sourceSets.main.output
 	}
 	integrationTest {
 		// testSupport.output so integration `latest/` tests can import the shared stub DSL in support/.
-		compileClasspath += sourceSets.main.output + sourceSets.testSupport.output
-		runtimeClasspath += sourceSets.main.output + sourceSets.testSupport.output
-	}
-	// Theme-2 measurement harness. Not a test layer: nothing in it asserts, so it can never redden
-	// the build. It boots the real application against a Testcontainers Postgres loaded with
-	// system/db/seed/demo-volume.sql and times what the application does today, so the theme-2
-	// before/after numbers are measured rather than asserted. testSupport.output for
-	// TestcontainersConfiguration.
-	benchmark {
 		compileClasspath += sourceSets.main.output + sourceSets.testSupport.output
 		runtimeClasspath += sourceSets.main.output + sourceSets.testSupport.output
 	}
@@ -73,8 +63,6 @@ configurations {
 	contractTestRuntimeOnly.extendsFrom componentTestRuntimeOnly
 	integrationTestImplementation.extendsFrom testSupportImplementation
 	integrationTestRuntimeOnly.extendsFrom testSupportRuntimeOnly
-	benchmarkImplementation.extendsFrom testSupportImplementation
-	benchmarkRuntimeOnly.extendsFrom testSupportRuntimeOnly
 }
 
 repositories {
@@ -88,11 +76,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
-	// Boot 4 defaults to Jackson 3; this keeps the Jackson 2 ObjectMapper (MoneyJsonModule, gateways,
-	// ProblemDetail handlers) on the HTTP converters until the code moves to Jackson 3.
+	// Boot 4 defaults to Jackson 3; this keeps the Jackson 2 ObjectMapper (gateways, ProblemDetail handlers) on the HTTP converters until the code moves to Jackson 3.
 	implementation 'org.springframework.boot:spring-boot-jackson2'
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
-	// Resilience on the outbound ERP/Clock/Tax calls (timeout, retry, circuit breaker); see GatewayHttpClient.
+	// Resilience on the outbound JSONPlaceholder calls (timeout, retry, circuit breaker); see GatewayHttpClient.
 	// Core modules rather than the Spring Boot starter: the policy is applied in code, so it also holds
 	// for a gateway built outside a Spring context. Not managed by the Spring Boot BOM.
 	implementation 'io.github.resilience4j:resilience4j-retry:2.4.0'
@@ -134,9 +121,6 @@ dependencies {
 	// component, contract, and integration layers via the testSupportImplementation extendsFrom chain.
 	testSupportImplementation 'org.wiremock:wiremock-standalone:3.13.2'
 
-	// Pact contract layer only (inherits the testSupport + test deps above). No broker and no
-	// account: @PactFolder reads the consumer's pact out of the repo-owned shop/contracts/ folder.
-	componentTestImplementation 'au.com.dius.pact.provider:junit5spring:4.7.7'
 }
 
 tasks.named('test') {
@@ -175,7 +159,7 @@ tasks.register('componentTest', Test) {
 }
 
 tasks.register('contractTest', Test) {
-	description = 'Runs Pact provider-verification contract tests (requires Docker). Opt-in; not part of `build`.'
+	description = 'Runs contract tests of the JSONPlaceholder adapter (requires Docker). Opt-in; not part of `build`.'
 	group = 'verification'
 	testClassesDirs = sourceSets.contractTest.output.classesDirs
 	classpath = sourceSets.contractTest.runtimeClasspath
@@ -190,52 +174,6 @@ tasks.register('integrationTest', Test) {
 	classpath = sourceSets.integrationTest.runtimeClasspath
 	useJUnitPlatform()
 	shouldRunAfter tasks.named('test')
-}
-
-// The theme-2 measurement harness. Opt-in and never part of `build` or `check`: it takes minutes,
-// needs Docker, and its output is numbers rather than a verdict.
-//
-//   ./gradlew benchmark
-//
-// Writes build/benchmark/theme2-baseline.md and echoes the same table to the console. The curated
-// write-up of a run lives in docs/theme2-measurements.md — this task is what makes the
-// after-numbers comparable to the before-numbers, because both are taken by the same code over the
-// same deterministic seed.
-tasks.register('benchmark', Test) {
-	description = 'Measures what the application does today for each theme-2 capability (requires Docker). Opt-in; not part of `build`.'
-	group = 'verification'
-	testClassesDirs = sourceSets.benchmark.output.classesDirs
-	classpath = sourceSets.benchmark.runtimeClasspath
-	useJUnitPlatform()
-	// A measurement is never up to date: the point is to take it again.
-	outputs.upToDateWhen { false }
-	// Fixed heap so the retained-heap column means the same thing on every machine, and large
-	// enough to hold 100k hydrated Orders plus the JPA entities they were mapped from.
-	maxHeapSize = '2g'
-	// The harness prints its own report; Gradle's per-test logging would interleave with it.
-	testLogging {
-		events 'failed'
-		showStandardStreams = true
-	}
-}
-
-// Builds the external-system simulator image that the `*RealParityContractTest` classes run via
-// Testcontainers. Kept a plain `docker build` rather than Testcontainers' ImageFromDockerfile
-// because the simulator's Dockerfile uses BuildKit-only syntax (`RUN --mount=type=cache`) and
-// ImageFromDockerfile drives docker-java's classic builder, which rejects it. Deliberately NOT a
-// dependsOn of `contractTest`: the provider-verification and stub-side contract suites don't need
-// the image and shouldn't pay for the build — the commit-stage workflow names this task explicitly
-// alongside the real-parity run.
-//
-// Unlike backend-java's copy of this task, the "../../.." depth here is not coupled to gh-optivem's
-// scaffolder: this variant is never scaffolded, so the path is just shop's own monorepo depth
-// (system/multitier/backend-clean-java -> shop root).
-tasks.register('externalSimulatorImage', Exec) {
-	description = 'Builds the external-system simulator Docker image used by the real-mode parity contract tests.'
-	group = 'verification'
-	workingDir = file("${rootDir}/../../..")
-	commandLine 'docker', 'build', '-t', 'mygreeter/external-system-simulators:contract-test', '-f', 'external-systems/simulators/Dockerfile', 'external-systems'
-	environment 'DOCKER_BUILDKIT', '1'
 }
 
 // Lints every source set, including the opt-in ones kept off `build`. CI calls this instead of

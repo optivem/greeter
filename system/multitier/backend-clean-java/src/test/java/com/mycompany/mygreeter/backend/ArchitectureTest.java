@@ -5,7 +5,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleNameEndingWith;
 
-import com.mycompany.mygreeter.backend.domain.entities.Order;
+import com.mycompany.mygreeter.backend.domain.entities.Greeting;
 import com.mycompany.mygreeter.backend.usecases.UseCase;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -19,20 +19,10 @@ class ArchitectureTest {
 
     private static final String DOMAIN = "..domain..";
     private static final String USECASES = "..usecases..";
-    // The five packages that hold a use case. On the read side a package also holds its query port
-    // and the projections that port returns -- everything about reading orders is in one place.
-    // The projections are named for the response they are (BrowseOrderHistoryItemResponse), so the
-    // Request/Response exclusions below already cover them; only the ports need excluding by kind.
-    // Page and PageSpec are read-side vocabulary belonging to no use case, so they sit in
-    // ..usecases.queries.common.. and are deliberately not listed here.
+    // The package that holds a use case, with its request and response.
     private static final String[] USECASE_PACKAGES = {
-            "..usecases.commands.coupon..",
-            "..usecases.commands.order..",
-            "..usecases.queries.coupon..",
-            "..usecases.queries.order..",
-            "..usecases.queries.report..",
+            "..usecases.commands.greeting..",
     };
-    private static final String QUERIES = "..usecases.queries..";
     private static final String PRESENTATION = "..presentation..";
     private static final String INFRASTRUCTURE = "..infrastructure..";
 
@@ -102,34 +92,16 @@ class ArchitectureTest {
             .should().resideInAnyPackage(USECASE_PACKAGES)
             .because("a request or response belongs to one use case, so it lives beside it");
 
-    // Light CQRS, made executable, and the reason the read side is a package rather than a list of
-    // class names: membership is now the folder a file sits in. A pure query -- one whose response
-    // holds no field the database
-    // does not already hold -- answers with stored columns, so it never builds the domain model and
-    // therefore can never fail on a write-side invariant. Before this rule, BrowseCoupons imported
-    // Coupon and CouponRepository and one row with a zero discount rate failed the whole list.
-    @ArchTest
-    static final ArchRule READ_USECASES_DO_NOT_TOUCH_THE_DOMAIN = noClasses()
-            .that().resideInAPackage(QUERIES)
-            .should().dependOnClassesThat().resideInAPackage(DOMAIN)
-            .because("a pure query reports what is stored; it does not re-run the rules that wrote it");
-
     @ArchTest
     static final ArchRule JACKSON_IS_CONFINED_TO_THE_OUTSIDE = noClasses()
             .that().resideInAnyPackage(DOMAIN, USECASES)
             .should().dependOnClassesThat().resideInAPackage("com.fasterxml.jackson..")
             .because("serialization is an outer-ring concern");
 
-    // OrderJpaRepository.updateStatus writes one column, because status is the only field an existing
-    // Order can differ from its stored row in. That is a comment over there and an assumption here,
-    // and nothing else would notice it breaking: give Order a second mutable field and the code still
-    // compiles, the tests still pass, and every write of that field is silently dropped. This rule is
-    // what notices. If it fails, the fix is not to relax it -- it is to widen the UPDATE to match.
     @ArchTest
-    static final ArchRule STATUS_IS_THE_ONLY_MUTABLE_FIELD_ON_ORDER = fields()
-            .that().areDeclaredIn(Order.class)
+    static final ArchRule A_GREETING_IS_IMMUTABLE = fields()
+            .that().areDeclaredIn(Greeting.class)
             .and().areNotStatic()
-            .and().haveNameNotMatching("status")
             .should().beFinal()
-            .because("updating an order is updating its status, and the UPDATE statement says so");
+            .because("a greeting records something that happened; it is never edited afterwards");
 }

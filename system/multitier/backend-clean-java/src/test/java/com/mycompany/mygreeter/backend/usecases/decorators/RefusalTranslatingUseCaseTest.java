@@ -5,7 +5,7 @@ import com.mycompany.mygreeter.backend.usecases.UseCaseError;
 
 import com.mycompany.mygreeter.backend.common.Result;
 import com.mycompany.mygreeter.backend.domain.exceptions.ValidationException;
-import com.mycompany.mygreeter.backend.domain.gateways.ErpGatewayException;
+import com.mycompany.mygreeter.backend.domain.gateways.UserDirectoryException;
 import com.mycompany.mygreeter.backend.domain.rules.RuleViolation;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +25,7 @@ class RefusalTranslatingUseCaseTest {
 
     @Test
     void passesAReturnedErrorThroughUntouched() {
-        var expected = new UseCaseError.NotFound("Order", "ORD-404");
+        var expected = new UseCaseError.NotFound("User with id", "404");
         var useCase = translating(request -> Result.err(expected));
 
         assertThat(useCase.execute("in").error()).isSameAs(expected);
@@ -69,11 +69,11 @@ class RefusalTranslatingUseCaseTest {
     @Test
     void letsAGatewayFailureTravelOn() {
         var useCase = translating(request -> {
-            throw new ErpGatewayException("ERP did not answer");
+            throw new UserDirectoryException("JSONPlaceholder did not answer");
         });
 
         assertThatThrownBy(() -> useCase.execute("in"))
-                .isInstanceOf(ErpGatewayException.class);
+                .isInstanceOf(UserDirectoryException.class);
     }
 
     private static UseCase<String, String> translating(UseCase<String, String> delegate) {

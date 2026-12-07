@@ -12,13 +12,8 @@ spring:
 allowed:
   origins: http://localhost
 
-external:
-  system-mode: real
-
-erp:
-  url: http://localhost:9999/erp
-clock:
-  url: http://localhost:9999/clock
+jsonplaceholder:
+  url: http://localhost:9999/jsonplaceholder
 
 error:
   types:

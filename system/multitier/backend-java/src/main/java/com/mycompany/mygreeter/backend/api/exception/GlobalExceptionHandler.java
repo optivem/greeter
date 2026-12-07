@@ -1,9 +1,8 @@
 package com.mycompany.mygreeter.backend.api.exception;
 
-import com.mycompany.mygreeter.backend.core.exceptions.ErpUnavailableException;
-import com.mycompany.mygreeter.backend.core.exceptions.NotExistValidationException;
+import com.mycompany.mygreeter.backend.core.exceptions.JsonPlaceholderUnavailableException;
+import com.mycompany.mygreeter.backend.core.exceptions.UnknownUserException;
 import com.mycompany.mygreeter.backend.core.exceptions.ValidationException;
-import com.mycompany.mygreeter.backend.core.validation.TypeValidationMessageExtractor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,10 +10,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -24,16 +19,15 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String GENERAL_ERROR_DETAIL = "An unexpected error occurred. Please try again later.";
-    private static final String ERP_UNAVAILABLE_DETAIL = "Product information can't be retrieved right now";
+    private static final String USER_DIRECTORY_UNAVAILABLE_DETAIL = "User information can't be retrieved right now";
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-    private static final Pattern CLASS_NAME_PATTERN = Pattern.compile("(com\\.mycompany\\.mygreeter\\.backend\\.core\\.dtos\\.[^\\[\\]\"\\s\\)]+)");
 
     private static final String VALIDATION_DETAIL = "The request contains one or more validation errors";
     private static final String VALIDATION_TITLE = "Validation Error";
@@ -48,26 +42,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Value("${error.types.resource-not-found}")
     private String resourceNotFoundTypeUri;
 
-    @Value("${error.types.bad-request}")
-    private String badRequestTypeUri;
-
-    @Value("${error.types.conflict}")
-    private String conflictTypeUri;
-
     @Value("${error.types.internal-server-error}")
     private String internalServerErrorTypeUri;
 
     @Value("${error.types.service-unavailable}")
     private String serviceUnavailableTypeUri;
 
-    // How long the ERP circuit breaker stays open; the 503 tells the client to retry after it.
+    // How long the JSONPlaceholder circuit breaker stays open; the 503 tells the client to retry after it.
     @Value("${resilience.circuit-breaker.wait-in-open-state:10s}")
     private Duration retryAfter;
 
     @ExceptionHandler(ValidationException.class)
     public ResponseEntity<ProblemDetail> handleValidationException(ValidationException ex) {
         if (ex.getFieldName() != null) {
-            var problemDetail = ProblemDetail.forStatusAndDetail(
+            ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     VALIDATION_DETAIL
             );
@@ -75,8 +63,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             problemDetail.setTitle(VALIDATION_TITLE);
             problemDetail.setProperty(PROP_TIMESTAMP, Instant.now());
 
-            var errors = new ArrayList<Map<String, Object>>();
-            var errorDetail = new HashMap<String, Object>();
+            List<Map<String, Object>> errors = new ArrayList<>();
+            Map<String, Object> errorDetail = new HashMap<>();
             errorDetail.put(PROP_FIELD, ex.getFieldName());
             errorDetail.put(PROP_MESSAGE, ex.getMessage());
             errors.add(errorDetail);
@@ -84,7 +72,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(problemDetail);
         } else {
-            var problemDetail = ProblemDetail.forStatusAndDetail(
+            ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     ex.getMessage()
             );
@@ -96,9 +84,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         }
     }
 
-    @ExceptionHandler(NotExistValidationException.class)
-    public ResponseEntity<ProblemDetail> handleNotExistValidationException(NotExistValidationException ex) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
+    @ExceptionHandler(UnknownUserException.class)
+    public ResponseEntity<ProblemDetail> handleUnknownUser(UnknownUserException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND,
                 ex.getMessage()
         );
@@ -109,15 +97,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problemDetail);
     }
 
-    @ExceptionHandler(ErpUnavailableException.class)
-    public ResponseEntity<ProblemDetail> handleErpUnavailable(ErpUnavailableException ex) {
-        // The ERP failure details (URL, status, body) are logged server-side only; the client is
-        // told product information is temporarily unavailable.
-        log.error("ERP unavailable", ex);
+    @ExceptionHandler(JsonPlaceholderUnavailableException.class)
+    public ResponseEntity<ProblemDetail> handleJsonPlaceholderUnavailable(JsonPlaceholderUnavailableException ex) {
+        // The JSONPlaceholder failure details (URL, status, body) are logged server-side only; the client is
+        // told user information is temporarily unavailable.
+        log.error("JSONPlaceholder unavailable", ex);
 
         var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.SERVICE_UNAVAILABLE,
-                ERP_UNAVAILABLE_DETAIL
+                USER_DIRECTORY_UNAVAILABLE_DETAIL
         );
         problemDetail.setType(URI.create(serviceUnavailableTypeUri));
         problemDetail.setTitle("Service Unavailable");
@@ -133,137 +121,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return String.valueOf(Math.max(1, (retryAfter.toMillis() + 999) / 1000));
     }
 
-    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
-    public ResponseEntity<ProblemDetail> handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT,
-                "The resource was modified concurrently, please retry"
-        );
-        problemDetail.setType(URI.create(conflictTypeUri));
-        problemDetail.setTitle("Conflict");
-        problemDetail.setProperty(PROP_TIMESTAMP, Instant.now());
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(problemDetail);
-    }
-
-    @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
-                                                                   org.springframework.http.HttpHeaders headers,
-                                                                   org.springframework.http.HttpStatusCode status,
-                                                                   org.springframework.web.context.request.WebRequest request) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.UNPROCESSABLE_CONTENT,
-                VALIDATION_DETAIL
-        );
-        problemDetail.setType(URI.create(validationErrorTypeUri));
-        problemDetail.setTitle(VALIDATION_TITLE);
-        problemDetail.setProperty(PROP_TIMESTAMP, Instant.now());
-
-        var errors = new ArrayList<Map<String, Object>>();
-        ex.getBindingResult().getAllErrors().forEach(error -> {
-            var errorDetail = new HashMap<String, Object>();
-            errorDetail.put(PROP_FIELD, ((FieldError) error).getField());
-            errorDetail.put(PROP_MESSAGE, error.getDefaultMessage());
-            errorDetail.put("code", error.getCode());
-            errorDetail.put("rejectedValue", ((FieldError) error).getRejectedValue());
-            errors.add(errorDetail);
-        });
-        problemDetail.setProperty(PROP_ERRORS, errors);
-
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body((Object) problemDetail);
-    }
-
-    @Override
-    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex,
-                                                                   org.springframework.http.HttpHeaders headers,
-                                                                   org.springframework.http.HttpStatusCode status,
-                                                                   org.springframework.web.context.request.WebRequest request) {
-        log.error("HttpMessageNotReadableException: {}", ex.getMessage(), ex);
-
-        var problemDetail = tryParseFieldError(ex.getMessage());
-        if (problemDetail != null) {
-            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body((Object) problemDetail);
-        }
-
-        if (ex.getCause() != null) {
-            problemDetail = tryParseFieldError(ex.getCause().getMessage());
-            if (problemDetail != null) {
-                return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body((Object) problemDetail);
-            }
-        }
-
-        problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                "Invalid request format"
-        );
-        problemDetail.setType(URI.create(badRequestTypeUri));
-        problemDetail.setTitle("Bad Request");
-        problemDetail.setProperty(PROP_TIMESTAMP, Instant.now());
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body((Object) problemDetail);
-    }
-
-    private ProblemDetail tryParseFieldError(String message) {
-        if (message == null) {
-            return null;
-        }
-
-        var dtoClass = extractDtoClass(message);
-        if (dtoClass == null) {
-            return null;
-        }
-
-        var fieldErrorPatterns = TypeValidationMessageExtractor.extractFieldMessages(dtoClass);
-        var lowerMessage = message.toLowerCase();
-
-        return fieldErrorPatterns.entrySet().stream()
-                .filter(entry -> lowerMessage.contains(entry.getKey()))
-                .findFirst()
-                .map(entry -> {
-                    var fieldName = entry.getKey();
-                    var fieldMessage = entry.getValue();
-
-                    var pd = ProblemDetail.forStatusAndDetail(
-                            HttpStatus.UNPROCESSABLE_CONTENT,
-                            VALIDATION_DETAIL
-                    );
-                    pd.setType(URI.create(validationErrorTypeUri));
-                    pd.setTitle(VALIDATION_TITLE);
-                    pd.setProperty(PROP_TIMESTAMP, Instant.now());
-
-                    var errors = new ArrayList<Map<String, Object>>();
-                    var errorDetail = new HashMap<String, Object>();
-                    errorDetail.put(PROP_FIELD, fieldName);
-                    errorDetail.put(PROP_MESSAGE, fieldMessage);
-                    errorDetail.put("code", "TYPE_MISMATCH");
-                    errors.add(errorDetail);
-                    pd.setProperty(PROP_ERRORS, errors);
-
-                    return pd;
-                })
-                .orElse(null);
-    }
-
-    private Class<?> extractDtoClass(String message) {
-        var matcher = CLASS_NAME_PATTERN.matcher(message);
-        if (matcher.find()) {
-            var className = matcher.group(1);
-            try {
-                return Class.forName(className);
-            } catch (ClassNotFoundException e) {
-                log.debug("Could not load class: {}", className);
-            }
-        }
-        return null;
-    }
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleGeneralException(Exception ex) {
         // The exception is logged server-side only. Its message (and its root cause's) can carry
         // internals such as SQL or connection details, so the client gets a generic detail instead.
         log.error("Unexpected error occurred", ex);
 
-        var problemDetail = ProblemDetail.forStatusAndDetail(
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 GENERAL_ERROR_DETAIL
         );

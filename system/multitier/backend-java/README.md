@@ -4,15 +4,13 @@ This is the backend API service for the MyGreeter, built with Java Spring Boot.
 
 ## Features
 
-- RESTful API endpoints
-- Echo endpoint for health checks
-- Todo endpoint that proxies to external API
+- RESTful API endpoint that greets a user by id (looks the name up in JSONPlaceholder, records the greeting in Postgres)
 - CORS enabled for frontend communication
 
 ## Endpoints
 
-- `GET /api/echo` - Returns "Echo" for health check
-- `GET /api/todos/{id}` - Fetches a todo item by ID
+- `GET /api/greetings/{userId}` - Returns `{"message": "Hello, <name>!"}`
+- `GET /health`, `GET /api/status/backend` - Health and status
 
 
 ## Instructions

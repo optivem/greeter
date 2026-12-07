@@ -1,3 +1,6 @@
+allowed:
+  origins: http://localhost
+
 spring:
   jpa:
     hibernate:
@@ -9,21 +12,8 @@ spring:
     enabled: true
     locations: filesystem:../../db/migrations
 
-allowed:
-  origins: http://localhost
-
-external:
-  system-mode: real
-
-erp:
-  url: http://localhost:9999/erp
-clock:
-  url: http://localhost:9999/clock
-
-auth:
-  issuer-uri: http://localhost:8191/realms/shop
-  jwk-set-uri: http://localhost:8191/realms/shop/protocol/openid-connect/certs
-  audience: greeter-backend
+jsonplaceholder:
+  url: http://localhost:9999/jsonplaceholder
 
 error:
   types:

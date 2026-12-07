@@ -50,7 +50,7 @@ public class UseCaseResponder {
     private ResponseEntity<Object> notFound(UseCaseError.NotFound error) {
         var problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND,
-                error.entityType() + " " + error.id() + " does not exist."
+                error.entityType() + " " + error.id() + " does not exist"
         );
         problemDetail.setType(URI.create(resourceNotFoundTypeUri));
         problemDetail.setTitle("Resource Not Found");

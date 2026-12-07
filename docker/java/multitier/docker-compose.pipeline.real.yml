@@ -26,18 +26,14 @@ services:
       - POSTGRES_DB_USER=${POSTGRES_DB_USER:-app}
       - POSTGRES_DB_PASSWORD=${POSTGRES_DB_PASSWORD:-app}
       - ALLOWED_ORIGINS=http://localhost:3111,http://frontend:3000
-      - ERP_API_URL=http://external-system-simulators:9000/erp
-      - CLOCK_API_URL=http://external-system-simulators:9000/clock
-      - TAX_API_URL=http://external-system-simulators:9000/tax
-      - EXTERNAL_SYSTEM_MODE=real
+      # JSONPlaceholder is a public test instance: no simulator, the system calls it directly.
+      - JSONPLACEHOLDER_API_URL=https://jsonplaceholder.typicode.com
       - OTEL_SERVICE_NAME=greeter-java-multitier-backend
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
     depends_on:
       db-migrate:
         condition: service_completed_successfully
-      external-system-simulators:
-        condition: service_healthy
     networks:
       - app-network
 
@@ -67,15 +63,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    networks:
-      - app-network
-
-  external-system-simulators:
-    build:
-      context: ../../../external-systems
-      dockerfile: simulators/Dockerfile
-    ports:
-      - "9111:9000"
     networks:
       - app-network
 
