@@ -17,6 +17,6 @@ suites:
   - id: component
     name: Component
     command: npm run test:component
-    sampleTest: "NewOrder — client-side validation"
+    sampleTest: "shows the greeting for user 1"
 suiteGroups:
   all: [unit, integration, component]
