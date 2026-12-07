@@ -20,6 +20,10 @@ A catalog of project templates organized by two independent dimensions: **system
 
 Daily cleanup (23:00 UTC) of superseded deployments, prerelease git tags, GitHub releases, and Docker image tags.
 
+## Cloud setup files
+
+`setup-gcp.sh`, `teardown-gcp.sh`, `setup-custom-domains.sh`, `teardown-everything.sh` and `terraform/` (except `terraform/README.md`) are owned by [optivem/shop](https://github.com/optivem/shop); greeter only receives them. Never edit them here: fix them in shop, then run `scripts/sync-cloud-setup-from-shop.sh [path-to-shop-checkout]` to delete greeter's copies and re-copy them (from shop `main` when no checkout is given).
+
 ## Claude Code on the web (cloud sessions)
 
 A Claude Code cloud session (claude.ai/code) runs in a container whose network is limited to package registries plus the hosts its environment allows. The three languages need different setup:
