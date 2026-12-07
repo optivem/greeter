@@ -1,0 +1,253 @@
+name: multitier-backend-java-commit-stage
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+        - 'system/multitier/backend-java/**'
+        - '!system/multitier/backend-java/VERSION'
+        - '.github/workflows/multitier-backend-java-commit-stage.yml'
+        - '.github/actions/compile/**'
+        - '.github/actions/lint/**'
+        - '.github/actions/unit/**'
+        - '.github/actions/component/**'
+        - '.github/actions/sonar-scan/**'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+        - 'system/multitier/backend-java/**'
+        - '!system/multitier/backend-java/VERSION'
+        - '.github/workflows/multitier-backend-java-commit-stage.yml'
+        - '.github/actions/compile/**'
+        - '.github/actions/lint/**'
+        - '.github/actions/unit/**'
+        - '.github/actions/component/**'
+        - '.github/actions/sonar-scan/**'
+  workflow_dispatch:
+    inputs:
+      commit-sha:
+        description: 'Git SHA to build (leave empty for HEAD)'
+        required: false
+        type: string
+
+permissions: {}
+
+# Dispatched runs (from the meta prerelease pipeline) build a specific, SHA-pinned
+# commit and must never be evicted by an unrelated push to the same ref — that is
+# what broke run 29336276564. Keying the group on event_name (plus the dispatched
+# SHA) gives pushes and dispatches separate lanes; pushes still supersede each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}-${{ github.event_name }}-${{ inputs.commit-sha || '' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Ensure Environment Variables Defined
+        uses: optivem/actions/validate-env-vars-defined@v1
+        with:
+          names: |
+            DOCKERHUB_USERNAME
+            DOCKERHUB_TOKEN
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  run:
+    needs: check
+    runs-on: ubuntu-latest
+    # A hung suite (e.g. intermittent Pact native hang) must fail fast instead of burning GitHub's 6h job limit.
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      GH_OPTIVEM_CONFIG: gh-optivem-multitier-java.yaml
+    outputs:
+      image-digest-url: ${{ steps.digest-url.outputs.digest-url }}
+    steps:
+      # === Checkout Code ===
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT_SHA }}
+          fetch-depth: 0
+
+      # <> Should Publish Docker Image? <>
+      - name: Check Commit on Main
+        id: check-on-main
+        uses: optivem/actions/check-sha-on-branch@v1
+        with:
+          commit-sha: ${{ env.COMMIT_SHA }}
+
+      # === Compile Code ===
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          java-version: 21
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Pre-warm Gradle Wrapper (retry transient CDN flakes)
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 5
+          max_attempts: 3
+          command: cd system/multitier/backend-java && ./gradlew --version
+
+      - name: Install gh-optivem CLI Extension
+        uses: optivem/actions/install-gh-optivem@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Compile production + component-test source sets up front (the component's
+      # compileCommands in component-tests.yaml) so a compile error fails fast before the
+      # gating suites.
+      - name: Compile Code
+        uses: ./.github/actions/compile
+        with:
+          project: system/multitier/backend-java
+
+      # === Run Test Pyramid (gates the image) ===
+      # Suites are selected from system/multitier/backend-java/component-tests.yaml via the
+      # gh-optivem CLI, so the suite→command mapping has a single source of truth. They run
+      # in pyramid order ahead of Build/Push, so a red suite blocks the Docker image.
+      # The compile, unit, component and lint commands live in .github/actions/<concern>, shared
+      # with the `local` job in _prerelease-pipeline.yml, so the two stages cannot drift. The
+      # compile action runs the component's setupCommands first; one setup covers every suite.
+
+      - name: Run Unit Tests
+        uses: ./.github/actions/unit
+        with:
+          project: system/multitier/backend-java
+
+      - name: Run Component-Level Suites
+        uses: ./.github/actions/component
+        with:
+          project: system/multitier/backend-java
+
+      # === Run Linter ===
+      - name: Run Linter
+        uses: ./.github/actions/lint
+        with:
+          project: system/multitier/backend-java
+
+      # === Run Static Code Analysis ===
+      # Reuses main classes from "Compile Code" + the unit-test jacoco report: "Run Unit Tests"
+      # runs ./gradlew test via the CLI (finalizedBy jacocoTestReport); the later suites do not
+      # regenerate it, so coverage stays unit-only.
+      # A SonarCloud outage (HTTP 5xx after every retry) skips analysis with a job-summary
+      # warning instead of failing the stage; any other failure still fails it. See
+      # .github/actions/sonar-scan.
+      - name: Run Code Analysis
+        uses: ./.github/actions/sonar-scan
+        with:
+          label: Run Code Analysis
+          working-directory: system/multitier/backend-java
+          command: ./gradlew sonar --info -Dsonar.scanner.skipJreProvisioning=true
+
+      # Route Docker Hub pulls through mirror.gcr.io (the shared Docker Hub account answers 429); before any login.
+      - name: Configure Docker Registry Mirror
+        uses: optivem/actions/docker-registry-mirror@v1
+
+      # === Build Docker Image ===
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # The base images are pinned by digest in the Dockerfile (Dependabot renovates them),
+      # so pull exactly those refs instead of repeating them here.
+      - name: Pre-pull base images
+        uses: optivem/actions/retry@v1
+        with:
+          command: bash -c 'set -e; for ref in $(grep "^FROM " system/multitier/backend-java/Dockerfile | cut -d " " -f 2 | sort -u); do docker pull "$ref"; done'
+
+      - name: Read Base Component Version
+        id: read-version
+        uses: optivem/actions/read-base-version@v1
+        with:
+          file: system/multitier/backend-java/VERSION
+
+      - name: Compose Dev Version
+        if: steps.check-on-main.outputs.on-branch == 'true'
+        id: dev-version
+        uses: optivem/actions/compose-prerelease-version@v1
+        with:
+          base-version: ${{ steps.read-version.outputs.base-version }}
+          suffix: dev
+          build-number: ${{ github.run_number }}
+          prefix: multitier-backend-java
+
+      - name: Extract Docker Metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: index,manifest
+        with:
+          images: ghcr.io/${{ github.repository }}/multitier-backend-java
+          # Stamp the commit actually built (not the dispatch ref) so acceptance can trust it.
+          labels: org.opencontainers.image.revision=${{ env.COMMIT_SHA }}
+          annotations: org.opencontainers.image.revision=${{ env.COMMIT_SHA }}
+          tags: |
+            type=raw,value=sha-${{ env.COMMIT_SHA }}
+            type=raw,value=latest
+            type=raw,value=${{ steps.dev-version.outputs.version }},enable=${{ steps.check-on-main.outputs.on-branch == 'true' }}
+
+      # === Publish Docker Image ===
+      - name: Log in to GHCR
+        if: steps.check-on-main.outputs.on-branch == 'true'
+        uses: optivem/actions/docker-login@v1
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Build and Push Docker Image
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: system/multitier/backend-java
+          file: system/multitier/backend-java/Dockerfile
+          push: ${{ steps.check-on-main.outputs.on-branch == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Compose Digest URL
+        if: steps.check-on-main.outputs.on-branch == 'true'
+        id: digest-url
+        uses: optivem/actions/compose-digest-url@v1
+        with:
+          base-image-url: ghcr.io/${{ github.repository }}/multitier-backend-java
+          digest: ${{ steps.push.outputs.digest }}
+
+  summary:
+    needs: [check, run]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+    - name: Format Artifacts
+      id: format-artifacts
+      uses: optivem/actions/format-artifact-list@v1
+      with:
+        artifacts: ${{ needs.run.outputs.image-digest-url }}
+
+    - name: Summarize Stage
+      uses: optivem/actions/render-stage-summary@v1
+      with:
+        stage-name: 'Commit Stage'
+        stage-result: ${{ needs.run.result }}
+        stage-success-content: |
+          🔗 **Artifacts:**
+          ${{ steps.format-artifacts.outputs.formatted }}

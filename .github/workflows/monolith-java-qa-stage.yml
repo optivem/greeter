@@ -1,0 +1,36 @@
+name: monolith-java-qa-stage
+
+# QA stage: deploys a release candidate created by the cloud acceptance stage
+# (monolith-java-acceptance-stage.yml) to QA on Cloud Run and records the deployment to the
+# monolith-java-qa environment, where monolith-java-qa-signoff.yml picks it up. To deploy with
+# Docker Compose instead, see the commented block in _qa-stage.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Prerelease version to deploy (e.g., monolith-java-v1.0.0-rc.1). Leave empty to deploy the latest available RC.'
+        required: false
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: monolith-java-qa-stage
+
+jobs:
+  qa-stage:
+    permissions:
+      actions: write
+      contents: read
+      id-token: write
+      packages: read
+    uses: ./.github/workflows/_qa-stage.yml
+    secrets: inherit
+    with:
+      architecture: monolith
+      language: java
+      test-language: java
+      images: '{"system":"monolith-system-java"}'
+      version: ${{ inputs.version }}

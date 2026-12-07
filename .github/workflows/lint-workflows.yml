@@ -1,0 +1,41 @@
+name: lint-workflows
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - '.github/actionlint.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - '.github/actionlint.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-workflows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install actionlint
+        uses: nick-fields/retry@v4
+        with:
+          max_attempts: 4
+          timeout_minutes: 1
+          retry_wait_seconds: 5
+          polling_interval_seconds: 0
+          command: |
+            set -euo pipefail
+            bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+            ./actionlint --version
+
+      - name: Lint workflow files
+        run: ./actionlint -color

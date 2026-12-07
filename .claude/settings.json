@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X POST repos/optivem/greeter/actions/runs/*/pending_deployments *)"
+    ]
+  }
+}

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::#page-content}, true)}">
+<head>
+    <title>Coupon Management · MyShop</title>
+</head>
+<body>
+<div id="page-content">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Coupon Management</li>
+        </ol>
+    </nav>
+
+    <div id="notifications"></div>
+
+    <h1 class="admin-coupons-title">Coupons</h1>
+
+    <section class="market-panel coupon-panel mb-4" aria-labelledby="coupon-form-heading">
+        <div class="coupon-panel-header">
+            <div>
+                <h2 id="coupon-form-heading" class="coupon-panel-title">Create New Coupon</h2>
+                <p class="coupon-panel-subtitle">Customers enter the code at checkout to get the discount.</p>
+            </div>
+        </div>
+        <div class="coupon-panel-body">
+            <form id="createCouponForm" class="coupon-form">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="code" class="form-label market-label">Coupon Code:</label>
+                        <input type="text" class="form-control coupon-code-input" id="code"
+                               aria-label="Coupon Code" placeholder="e.g., SUMMER2026">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="discountRate" class="form-label market-label">Discount Rate (0-1):</label>
+                        <input type="number" class="form-control" id="discountRate"
+                               aria-label="Discount Rate" step="0.01" placeholder="e.g., 0.2 for 20% off">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="validFrom" class="form-label market-label">Valid From (Optional):</label>
+                        <input type="datetime-local" class="form-control" id="validFrom"
+                               aria-label="Valid From">
+                        <small class="form-text text-muted">Leave empty for immediate validity</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="validTo" class="form-label market-label">Valid To (Optional):</label>
+                        <input type="datetime-local" class="form-control" id="validTo"
+                               aria-label="Valid To">
+                        <small class="form-text text-muted">Leave empty for no expiration</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="usageLimit" class="form-label market-label">Usage Limit (Optional):</label>
+                        <input type="number" class="form-control" id="usageLimit"
+                               aria-label="Usage Limit" placeholder="Leave empty for unlimited">
+                    </div>
+                    <div class="col-md-6 mb-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100 coupon-submit" id="submitBtn"
+                                aria-label="Create Coupon">Create Coupon</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="market-panel coupon-panel" aria-labelledby="coupon-table-heading">
+        <div class="coupon-panel-header">
+            <h2 id="coupon-table-heading" class="coupon-panel-title">Existing Coupons</h2>
+            <button type="button" class="btn btn-outline-secondary coupon-refresh" id="refreshBtn"
+                    aria-label="Refresh Coupon List"><svg th:replace="~{fragments/icons :: icon('refresh-cw', 16, null, 2)}"></svg>Refresh</button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 coupon-table" aria-label="Coupons Table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Discount Rate</th>
+                        <th>Valid From</th>
+                        <th>Valid To</th>
+                        <th>Usage Limit</th>
+                        <th>Used Count</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="couponsTableBody">
+                    <tr id="loadingRow">
+                        <td colspan="7" class="text-center py-3">Loading coupons...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <script th:inline="javascript">
+        // The Clock's time when the page rendered (ISO-8601), or null when the Clock couldn't be reached.
+        var clockNow = /*[[${clockNow}]]*/ null;
+        var notificationCounter = 0;
+
+        function showNotification(type, message, fields) {
+            notificationCounter++;
+            var nid = notificationCounter;
+            var notifications = document.getElementById('notifications');
+            var html = '<div class="notification ' + type + '" role="alert" data-notification-id="' + nid + '">';
+            if (type === 'error') {
+                html += '<div class="error-message">' + message + '</div>';
+                if (fields && fields.length > 0) {
+                    fields.forEach(function(err) {
+                        var fieldPart = err.field ? err.field + ': ' : '';
+                        html += '<div class="field-error">' + fieldPart + err.message + '</div>';
+                    });
+                }
+            } else {
+                html += message;
+            }
+            html += '</div>';
+            notifications.innerHTML = html;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'Immediate';
+            return new Date(dateStr).toLocaleString('en-US', { timeZone: 'UTC' });
+        }
+
+        function formatValidTo(dateStr) {
+            if (!dateStr) return 'Never';
+            return new Date(dateStr).toLocaleString('en-US', { timeZone: 'UTC' });
+        }
+
+        function formatUsageLimit(value) {
+            if (value === null || value === 2147483647) return 'Unlimited';
+            return value;
+        }
+
+        /** Worked out as the React frontend does, but against the Clock's time rather than the browser's. */
+        function couponStatus(coupon) {
+            var now = clockNow ? new Date(clockNow) : new Date();
+            if (coupon.validFrom && now < new Date(coupon.validFrom)) return 'Not Yet Valid';
+            if (coupon.validTo && now > new Date(coupon.validTo)) return 'Expired';
+            if (coupon.usageLimit !== null && coupon.usageLimit !== undefined && coupon.usedCount >= coupon.usageLimit) return 'Limit Reached';
+            return 'Active';
+        }
+
+        function statusClass(status) {
+            if (status === 'Active') return 'coupon-status-active';
+            if (status === 'Not Yet Valid') return 'coupon-status-scheduled';
+            return 'coupon-status-inactive';
+        }
+
+        async function loadCoupons() {
+            var tbody = document.getElementById('couponsTableBody');
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3">Loading coupons...</td></tr>';
+
+            try {
+                var response = await fetch('/api/coupons');
+                if (!response.ok) throw new Error('Failed to load coupons');
+
+                var data = await response.json();
+                var coupons = data.coupons;
+
+                if (coupons.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3 text-muted">No coupons found</td></tr>';
+                    return;
+                }
+
+                var html = '';
+                coupons.forEach(function(coupon) {
+                    html += '<tr>';
+                    html += '<td>' + coupon.code + '</td>';
+                    html += '<td>' + (Number(coupon.discountRate) * 100).toFixed(2) + '%</td>';
+                    html += '<td>' + formatDate(coupon.validFrom) + '</td>';
+                    html += '<td>' + formatValidTo(coupon.validTo) + '</td>';
+                    html += '<td>' + formatUsageLimit(coupon.usageLimit) + '</td>';
+                    html += '<td>' + coupon.usedCount + '</td>';
+                    var status = couponStatus(coupon);
+                    html += '<td><span class="badge coupon-status ' + statusClass(status) + '">' + status + '</span></td>';
+                    html += '</tr>';
+                });
+                tbody.innerHTML = html;
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3 text-danger">Error loading coupons</td></tr>';
+            }
+        }
+
+        loadCoupons();
+
+        document.getElementById('refreshBtn').addEventListener('click', loadCoupons);
+
+        document.getElementById('createCouponForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            var btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+
+            var code = document.getElementById('code').value;
+            var discountRateValue = document.getElementById('discountRate').value;
+            var discountRate = discountRateValue.trim() ? discountRateValue.trim() : null;
+            var validFrom = document.getElementById('validFrom').value;
+            var validTo = document.getElementById('validTo').value;
+            var usageLimit = document.getElementById('usageLimit').value;
+
+            var request = {
+                code: code,
+                discountRate: discountRate
+            };
+
+            if (validFrom && validFrom.trim()) {
+                request.validFrom = new Date(validFrom + 'Z').toISOString();
+            }
+            if (validTo && validTo.trim()) {
+                request.validTo = new Date(validTo + 'Z').toISOString();
+            }
+            if (usageLimit && usageLimit.trim()) {
+                request.usageLimit = parseInt(usageLimit);
+            }
+
+            try {
+                var response = await fetch('/api/coupons', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(request)
+                });
+
+                if (response.ok) {
+                    showNotification('success', "Coupon '" + code + "' created successfully!");
+                    document.getElementById('createCouponForm').reset();
+                    setTimeout(loadCoupons, 100);
+                } else {
+                    var data = await response.json();
+                    showNotification('error', data.detail || 'Failed to create coupon', data.errors);
+                }
+            } catch (err) {
+                showNotification('error', 'Network error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Coupon';
+            }
+        });
+    </script>
+</div>
+</body>
+</html>

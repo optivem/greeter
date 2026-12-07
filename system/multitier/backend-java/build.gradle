@@ -1,0 +1,242 @@
+plugins {
+	id 'java'
+	id 'checkstyle'
+	id 'jacoco'
+	id 'info.solidsoft.pitest' version '1.19.0'
+	id 'org.sonarqube' version '7.5.0.8588'
+	id 'org.springframework.boot' version '4.2.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+checkstyle {
+	toolVersion = '10.21.4'
+	configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
+}
+
+group = 'com.mycompany.myshop.backend'
+version = '0.0.1-SNAPSHOT'
+description = 'MyShop - Backend'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+// Opt-in test layers, kept off the default `test`/`build` so the template's build stays fast and Docker-light.
+sourceSets {
+	// Shared stub drivers/DSLs (support/), consumed by every opt-in test layer. Its own source set
+	// so contract/integration tests depend only on the helpers, not on the whole componentTest suite.
+	testSupport {
+		compileClasspath += sourceSets.main.output
+		runtimeClasspath += sourceSets.main.output
+	}
+	componentTest {
+		compileClasspath += sourceSets.main.output + sourceSets.testSupport.output
+		runtimeClasspath += sourceSets.main.output + sourceSets.testSupport.output
+	}
+	contractTest {
+		// componentTest.output because the Pact verifier reuses BaseComponentTest's harness.
+		compileClasspath += sourceSets.componentTest.output + sourceSets.testSupport.output + sourceSets.main.output
+		runtimeClasspath += sourceSets.componentTest.output + sourceSets.testSupport.output + sourceSets.main.output
+	}
+	integrationTest {
+		// testSupport.output so integration `latest/` tests can import the shared stub DSL in support/.
+		compileClasspath += sourceSets.main.output + sourceSets.testSupport.output
+		runtimeClasspath += sourceSets.main.output + sourceSets.testSupport.output
+	}
+}
+
+configurations {
+	testSupportImplementation.extendsFrom testImplementation
+	testSupportRuntimeOnly.extendsFrom testRuntimeOnly
+	componentTestImplementation.extendsFrom testSupportImplementation
+	componentTestRuntimeOnly.extendsFrom testSupportRuntimeOnly
+	contractTestImplementation.extendsFrom componentTestImplementation
+	contractTestRuntimeOnly.extendsFrom componentTestRuntimeOnly
+	integrationTestImplementation.extendsFrom testSupportImplementation
+	integrationTestRuntimeOnly.extendsFrom testSupportRuntimeOnly
+}
+
+repositories {
+	mavenCentral()
+	// Fallback mirror in case Maven Central has a transient outage (502/503).
+	maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	// Boot 4 defaults to Jackson 3; this keeps the Jackson 2 ObjectMapper (MoneyJsonModule, gateways,
+	// ProblemDetail handlers) on the HTTP converters until the code moves to Jackson 3.
+	implementation 'org.springframework.boot:spring-boot-jackson2'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
+	// Resilience on the outbound ERP/Clock/Tax calls (timeout, retry, circuit breaker); see GatewayHttpClient.
+	// Core modules rather than the Spring Boot starter: the policy is applied in code, so it also holds
+	// for a gateway built outside a Spring context. Not managed by the Spring Boot BOM.
+	implementation 'io.github.resilience4j:resilience4j-retry:2.4.0'
+	implementation 'io.github.resilience4j:resilience4j-circuitbreaker:2.4.0'
+	// Observability: Micrometer Tracing bridged to OpenTelemetry (inbound + outbound HTTP spans, W3C
+	// traceparent, trace_id/span_id in logs) and OTLP export for traces + metrics. Versions come from
+	// the Spring Boot BOM. Export is off unless OTEL_EXPORTER_OTLP_ENDPOINT is set.
+	implementation 'io.micrometer:micrometer-tracing-bridge-otel'
+	implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
+	implementation 'io.micrometer:micrometer-registry-otlp'
+	implementation 'io.micrometer:micrometer-java11'
+	// Bridges Logback to the OTel SDK so logs reach the collector too; attached only when export is on
+	// (OtlpLogExportConfig). Not managed by the Spring Boot BOM, so the instrumentation BOM pins it at
+	// the release built against Boot's OpenTelemetry SDK (1.68.0).
+	implementation platform('io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom-alpha:2.34.0-alpha')
+	implementation 'io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0'
+
+	runtimeOnly 'org.postgresql:postgresql'
+
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+	testImplementation 'org.springframework.boot:spring-boot-resttestclient'
+	testImplementation 'org.springframework.boot:spring-boot-restclient'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+	testImplementation 'org.testcontainers:testcontainers-postgresql'
+	testImplementation 'org.springframework.boot:spring-boot-starter-flyway'
+	testImplementation 'org.flywaydb:flyway-database-postgresql'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// Shared stub helpers (support/) need WireMock; declared once here and inherited by the
+	// component, contract, and integration layers via the testSupportImplementation extendsFrom chain.
+	testSupportImplementation 'org.wiremock:wiremock-standalone:3.13.2'
+
+	// Pact contract layer only (inherits the testSupport + test deps above).
+	componentTestImplementation 'au.com.dius.pact.provider:junit5spring:4.7.7'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	finalizedBy jacocoTestReport
+}
+
+tasks.withType(Test).configureEach {
+	// Default Gradle mechanisms so test names + counts show in the console
+	// (Gradle is otherwise silent on success). Applies to test + componentTest.
+	testLogging {
+		events 'passed', 'skipped', 'failed'
+		exceptionFormat = 'full'
+	}
+	addTestListener(new TestListener() {
+		void beforeSuite(TestDescriptor suite) { }
+		void beforeTest(TestDescriptor testDescriptor) { }
+		void afterTest(TestDescriptor testDescriptor, TestResult result) { }
+		void afterSuite(TestDescriptor desc, TestResult result) {
+			if (desc.parent == null) {  // root suite only
+				println "Test results: ${result.testCount} tests, " +
+					"${result.successfulTestCount} passed, " +
+					"${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
+			}
+		}
+	})
+}
+
+tasks.register('componentTest', Test) {
+	description = 'Runs in-process component tests (requires Docker). Opt-in; not part of `build`.'
+	group = 'verification'
+	testClassesDirs = sourceSets.componentTest.output.classesDirs
+	classpath = sourceSets.componentTest.runtimeClasspath
+	useJUnitPlatform()
+	shouldRunAfter tasks.named('test')
+}
+
+// Mutation gate for the gh-optivem inner loop (`gh optivem component-test mutation`). Opt-in; not part of
+// `build`. The component tests are the killing suite. PIT_TARGET_CLASSES (comma-separated FQCNs) scopes the
+// run to the classes a ticket changed; unset means the whole backend (the nightly full baseline).
+pitest {
+	pitestVersion = '1.17.4'
+	junit5PluginVersion = '1.2.1'
+	mainSourceSets = [sourceSets.main]
+	testSourceSets = [sourceSets.componentTest]
+	targetClasses = providers.environmentVariable('PIT_TARGET_CLASSES')
+		.map { it.split(',').collect { c -> c.trim() }.findAll { c -> !c.isEmpty() }.toSet() }
+		.orElse(['com.mycompany.myshop.backend.*'] as Set)
+	targetTests = ['com.mycompany.myshop.backend.component.*']
+	outputFormats = ['XML']
+	timestampedReports = false
+	threads = 2
+	useClasspathFile = true  // the componentTest classpath exceeds the Windows command-line limit
+	failWhenNoMutations = false
+}
+
+tasks.register('contractTest', Test) {
+	description = 'Runs Pact provider-verification contract tests (requires Docker). Opt-in; not part of `build`.'
+	group = 'verification'
+	testClassesDirs = sourceSets.contractTest.output.classesDirs
+	classpath = sourceSets.contractTest.runtimeClasspath
+	useJUnitPlatform()
+	shouldRunAfter tasks.named('componentTest')
+}
+
+tasks.register('integrationTest', Test) {
+	description = 'Runs narrow-integration tests against real Postgres via Testcontainers (requires Docker). Opt-in; not part of `build`.'
+	group = 'verification'
+	testClassesDirs = sourceSets.integrationTest.output.classesDirs
+	classpath = sourceSets.integrationTest.runtimeClasspath
+	useJUnitPlatform()
+	shouldRunAfter tasks.named('test')
+}
+
+// Builds the external-system simulator image that the `*RealParityContractTest` classes run via
+// Testcontainers. Kept a plain `docker build` rather than Testcontainers' ImageFromDockerfile
+// because the simulator's Dockerfile uses BuildKit-only syntax (`RUN --mount=type=cache`) and
+// ImageFromDockerfile drives docker-java's classic builder, which rejects it. Deliberately NOT a
+// dependsOn of `contractTest`: the other contract suites (provider-verification, external-contract)
+// don't need the image and shouldn't pay for the build — the `external-contract-real` suite in
+// component-tests.yaml names this task explicitly alongside `contractTest`.
+tasks.register('externalSimulatorImage', Exec) {
+	description = 'Builds the external-system simulator Docker image used by the real-mode parity contract tests.'
+	group = 'verification'
+	// Depth-coupled to gh-optivem's scaffolder: the "../../.." here is shop's own
+	// monorepo depth (system/multitier/backend-java -> shop root). gh-optivem's
+	// simulatorContextPathReplacements rewrites this literal to "..", matching the
+	// scaffold's flattened backend/ layout. If this depth changes, mirror the
+	// rewrite in gh-optivem's internal/scaffolding/steps/apply_template.go.
+	workingDir = file("${rootDir}/../../..")
+	commandLine 'docker', 'build', '-t', 'myshop/external-system-simulators:contract-test', '-f', 'external-systems/simulators/Dockerfile', 'external-systems'
+	environment 'DOCKER_BUILDKIT', '1'
+}
+
+// Lints every source set, including the opt-in ones kept off `build`. CI calls this instead of
+// naming individual checkstyle tasks, so a new source set is linted the moment it is added —
+// scaffolded projects run the full `check`, and anything shop skips here fails downstream instead.
+tasks.register('checkstyleAll') {
+	description = 'Runs checkstyle on all source sets (main, test, and the opt-in test layers).'
+	group = 'verification'
+	dependsOn tasks.withType(Checkstyle)
+}
+
+jacocoTestReport {
+	dependsOn test
+	reports {
+		xml.required = true
+	}
+}
+
+sonar {
+	properties {
+		property 'sonar.projectKey', 'optivem_greeter-multitier-backend-java'
+		property 'sonar.projectName', 'greeter-multitier-backend-java'
+		property 'sonar.organization', 'optivem'
+		property 'sonar.coverage.jacoco.xmlReportPaths', "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
+		property 'sonar.issue.ignore.multicriteria', 'e1,e2'
+		property 'sonar.issue.ignore.multicriteria.e1.ruleKey', 'java:S2699'
+		property 'sonar.issue.ignore.multicriteria.e1.resourceKey', 'src/test/**'
+		property 'sonar.issue.ignore.multicriteria.e2.ruleKey', 'java:S2638'
+		property 'sonar.issue.ignore.multicriteria.e2.resourceKey', '**/*ExceptionHandler*'
+	}
+}

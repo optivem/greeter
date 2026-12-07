@@ -1,0 +1,41 @@
+name: multitier-dotnet-acceptance-stage
+
+run-name: >-
+  multitier-dotnet-acceptance-stage${{ inputs.commit-sha && format(' [sha:{0}]', inputs.commit-sha) || ' [latest-image]' }}
+
+# Cloud acceptance stage: the real acceptance stage, in a production-like environment (Cloud Run).
+# It owns the release candidate (multitier-dotnet-v<x.y.z>-rc.N) that QA consumes. Dispatch it
+# manually on a commit that passed the Docker Compose gates
+# (multitier-dotnet-acceptance-stage-docker-compose[-legacy].yml).
+
+on:
+  # Manual only, to keep cloud costs at zero; uncomment to run it automatically.
+  # schedule:
+  #   - cron: '0 * * * *'  # Run every hour
+  workflow_dispatch:
+    inputs:
+      commit-sha:
+        description: 'Git SHA to test (leave empty for latest image)'
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: multitier-dotnet-acceptance-stage
+
+jobs:
+  acceptance-stage:
+    permissions:
+      actions: write
+      contents: read
+      id-token: write
+      packages: write
+    uses: ./.github/workflows/_acceptance-stage.yml
+    secrets: inherit
+    with:
+      architecture: multitier
+      language: dotnet
+      test-language: dotnet
+      images: '{"frontend":"multitier-frontend-react","backend":"multitier-backend-dotnet"}'
+      commit-sha: ${{ inputs.commit-sha }}

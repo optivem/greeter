@@ -1,0 +1,44 @@
+name: multitier-java-prod-stage
+
+# Production stage: deploys the latest QA-approved release candidate to production on Cloud Run
+# and publishes the release, then bumps the patch versions. To deploy with Docker Compose
+# instead, see the commented block in _prod-stage.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Prerelease version to deploy (e.g., multitier-java-v1.0.0-rc.1). Leave empty to deploy the latest QA-approved RC.'
+        required: false
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: multitier-java-prod-stage
+
+jobs:
+  prod-stage:
+    permissions:
+      actions: write
+      contents: write
+      id-token: write
+      packages: write
+    uses: ./.github/workflows/_prod-stage.yml
+    secrets: inherit
+    with:
+      architecture: multitier
+      language: java
+      test-language: java
+      images: '{"frontend":"multitier-frontend-react","backend":"multitier-backend-java"}'
+      version: ${{ inputs.version }}
+
+  # Lives here, not in _prod-stage.yml, because a `uses:` path cannot be built from inputs.
+  bump-patch-version:
+    needs: prod-stage
+    if: ${{ !failure() && !cancelled() && needs.prod-stage.result == 'success' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/multitier-java-bump-patch-version.yml
+    secrets: inherit

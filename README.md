@@ -1,5 +1,263 @@
-# This repository has been archived
+# MyShop
 
-This repository is no longer maintained. Please visit the starter repository instead:
+[![Latest release](https://img.shields.io/github/v/release/optivem/greeter?label=release)](https://github.com/optivem/greeter/releases/latest)
 
-👉 **[optivem/shop](https://github.com/optivem/shop)**
+A catalog of project templates organized by two independent dimensions: **system** (the application) and **system-test** (the test harness). Each template is self-contained and copy-paste-ready.
+
+**Interviewing or reviewing this repo?** Start with the [guided tour](docs/tour.md).
+
+## Verification
+
+[![meta-prerelease-stage](https://github.com/optivem/greeter/actions/workflows/meta-prerelease-stage.yml/badge.svg)](https://github.com/optivem/greeter/actions/workflows/meta-prerelease-stage.yml)
+[![meta-release-stage](https://github.com/optivem/greeter/actions/workflows/meta-release-stage.yml/badge.svg?event=push)](https://github.com/optivem/greeter/actions/workflows/meta-release-stage.yml)
+
+**meta-prerelease-stage** — runs the prerelease pipeline (local → commit → Docker Compose acceptance gates) across all languages and architectures; tags the SHA as `meta-v<VERSION>-rc.<N>` on success. Does not release to production. Flavor RCs come only from the manually dispatched cloud acceptance stages (see [Acceptance Stage](docs/pipeline/acceptance-stage.md)).
+**meta-release-stage** — takes a meta-rc tag, orchestrates production releases across all 6 flavor prod-stages, tags `meta-v<VERSION>`, and bumps the root meta VERSION via `bump-patch-version-meta`. Each flavor's prod-stage bumps its own per-system VERSION (`system/<arch>/<lang>/VERSION`) post-release. This is the single canonical release path.
+
+## Cleanup
+
+[![cleanup](https://github.com/optivem/greeter/actions/workflows/cleanup.yml/badge.svg?event=schedule)](https://github.com/optivem/greeter/actions/workflows/cleanup.yml)
+
+Daily cleanup (23:00 UTC) of superseded deployments, prerelease git tags, GitHub releases, and Docker image tags.
+
+## Claude Code on the web (cloud sessions)
+
+A Claude Code cloud session (claude.ai/code) runs in a container whose network is limited to package registries plus the hosts its environment allows. The three languages need different setup:
+
+| Language | Works out of the box? | What to set up |
+|---|---|---|
+| Java | Yes | Nothing. The image ships JDK 21, Gradle and Maven, and Maven Central is an allowed package registry, so `./gradlew build` works. |
+| TypeScript | Yes | Nothing. The image ships Node 22, and npm is an allowed package registry, so `npm ci && npm run typecheck` works. |
+| .NET | No | The image has no .NET SDK, and the SDK download host is not a package registry. Allow it, then install the SDK (below). NuGet restores need no extra host. |
+
+**.NET setup**: in the environment's settings (claude.ai/code, the environment's network access), add the allowed hosts `dot.net` and `builds.dotnet.microsoft.com`. Then add this line to the environment's setup script, so every new session gets the SDK:
+
+```bash
+curl -fsSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 11.0 --install-dir /usr/local/dotnet && ln -sf /usr/local/dotnet/dotnet /usr/local/bin/dotnet || true
+```
+
+**System tests (all languages)**: the image ships Docker, but its daemon isn't running at start; run `dockerd > /tmp/dockerd.log 2>&1 &` once per session. Docker Hub images pull out of the box. Keycloak's image comes from quay.io, so also allow `quay.io`, `cdn01.quay.io`, `cdn02.quay.io` and `cdn03.quay.io`; without them the stack can't start and the system tests (`./test-all.sh`, `system-test run --sample`) run only locally or in CI. The `gh optivem` extension isn't preinstalled either.
+
+The full environment then looks like this: allowed hosts `dot.net`, `builds.dotnet.microsoft.com`, `quay.io`, `cdn01.quay.io`, `cdn02.quay.io`, `cdn03.quay.io` (package registries stay allowed), and the setup script ends with the .NET line above.
+
+## Test Users
+
+Local Docker, acceptance and QA sign in through Keycloak, which is seeded from [`docker/keycloak/shop-realm.json`](docker/keycloak/shop-realm.json) with these demo test accounts (not real credentials):
+
+| Username | Password | Role |
+|---|---|---|
+| `customer1` | `customer1-test-password` | `CUSTOMER` |
+| `customer2` | `customer2-test-password` | `CUSTOMER` |
+| `admin1` | `admin1-test-password` | `ADMIN` |
+
+If you change them, change them in `shop-realm.json`. The system tests sign in as `customer1` and `customer2`, but never as `admin1`: each test that needs an admin creates its own in Keycloak and deletes it afterwards. `admin1` stays in the realm so that people can sign in as an admin by hand (local demos, QA).
+
+Local Docker, acceptance and QA also let a visitor **sign up** (UC-013 Create Customer): the header's "Sign up" link opens Keycloak's registration form, which asks for a shipping country (US, DE or GB). Every new account gets the realm's default role, which holds `CUSTOMER`, so the system tests take it away from each admin they create. Keycloak's *Verify Profile* action is off, so accounts without a country (the seeded users, the ones the tests create) still sign in without a profile form. The cloud acceptance and QA realms already exist and a realm import never updates them, so `deploy-keycloak` applies sign-up to them ([`reconcile-sign-up.sh`](.github/actions/deploy-keycloak/reconcile-sign-up.sh)).
+
+Production (https://shop.optivem.com, realm `shop-prod`) has **none** of these users: [`prod-realm.jq`](docker/keycloak/prod-realm.jq) strips them and [`prod-realm-check.jq`](docker/keycloak/prod-realm-check.jq) fails the image build if any come back. Self-registration is off (decided 2026-11-24: the production Keycloak is shared, so public sign-up there is a separate decision), and new production accounts get no `CUSTOMER` role by default; production accounts are created by hand in the Keycloak admin console. `prod-realm-check.jq` fails the build if either changes.
+
+## Architecture
+
+### Monolith
+
+```mermaid
+graph LR
+    User -->|UI / API| Monolith
+    Monolith -->|REST| ERP
+    Monolith -->|REST| Clock
+```
+
+### Multitier
+
+```mermaid
+graph LR
+    User -->|UI| Frontend
+    User -->|API| Backend
+    Frontend -->|REST| Backend
+    Backend -->|REST| ERP
+    Backend -->|REST| Clock
+```
+
+## Use Cases
+
+All use cases, with their narratives, business rules and acceptance criteria, are indexed in [Use Cases](docs/shared/specs/use-cases/README.md).
+
+```mermaid
+graph LR
+    Customer([Customer])
+    ERP([ERP])
+    Clock([Clock])
+
+    Customer --> PlaceOrder(Place Order)
+    Customer --> ViewOrder(View Order)
+    Customer --> BrowseOrders(Browse Orders)
+    Customer --> CancelOrder(Cancel Order)
+
+    PlaceOrder --> ERP
+    PlaceOrder --> Clock
+```
+
+### Use case dependencies
+
+An acceptance test of one use case often runs others: to set the scenario up (Given) or to check its outcome (Then). The tree reads leaves first: no Given of Create Admin or Create Customer runs another use case, and every arrow points from a use case to the use cases whose tests run it. Solid arrows are Givens, dotted arrows are Thens. Arrows implied by others are left out (Create Admin → Place Order goes through Publish Coupon), and so are a use case's runs of itself. Each use case's narrative lists its full **Dependencies**, including the external systems it stubs; see [how they are derived](docs/shared/specs/use-cases/README.md#dependencies).
+
+```mermaid
+graph LR
+    CreateAdmin(UC-014 Create Admin)
+    CreateCustomer(UC-013 Create Customer)
+    PublishCoupon(UC-004 Publish Coupon)
+    PlaceOrder(UC-001 Place Order)
+    ViewOrder(UC-002 View Order)
+    CancelOrder(UC-003 Cancel Order)
+    DeliverOrder(UC-012 Deliver Order)
+    BrowseCoupons(UC-005 Browse Coupons)
+    ViewAllOrders(UC-011 View All Orders)
+    ManageProfile(UC-010 Manage Profile)
+    CheckOut(UC-009 Check Out)
+
+    CreateAdmin --> PublishCoupon
+    CreateCustomer --> ManageProfile
+    CreateCustomer --> ViewOrder
+    CreateCustomer --> ViewAllOrders
+    PublishCoupon --> PlaceOrder
+    PublishCoupon --> CheckOut
+    PlaceOrder --> ViewOrder
+    PlaceOrder --> CancelOrder
+    PlaceOrder --> DeliverOrder
+    PlaceOrder --> BrowseCoupons
+    PlaceOrder --> ViewAllOrders
+    CancelOrder <--> DeliverOrder
+    CancelOrder --> ViewOrder
+    DeliverOrder --> ViewOrder
+    ManageProfile --> CheckOut
+
+    ViewOrder -.-> PlaceOrder
+    ViewOrder -.-> CancelOrder
+    ViewOrder -.-> DeliverOrder
+    ViewOrder -.-> CheckOut
+    ViewOrder -.-> ManageProfile
+    ViewOrder -.-> CreateCustomer
+    BrowseCoupons -.-> PlaceOrder
+    BrowseCoupons -.-> PublishCoupon
+    BrowseCoupons -.-> CheckOut
+```
+
+Browse Catalog (UC-006), View Product (UC-007) and Manage Cart (UC-008) run no other use case; their tests stub only the ERP.
+
+## UX
+
+The four UIs share one storefront UX spec: [Storefront UX](docs/design/shared/storefront-ux.md). It covers routes, page wireframes, visual tokens, and the selector contract the system-test UI drivers depend on.
+
+## System Templates
+
+Pick based on your architecture and language:
+
+### Monolith
+
+| Language | Directory | Framework | Port | SonarCloud |
+|---|---|---|---|---|
+| Java | `system/monolith/java/` | Spring Boot + Thymeleaf (SSR) | 8080 | [greeter-monolith-java](https://sonarcloud.io/project/overview?id=optivem_greeter-monolith-java) |
+| .NET | `system/monolith/dotnet/` | ASP.NET Core Razor Pages | 8080 | [greeter-monolith-dotnet](https://sonarcloud.io/project/overview?id=optivem_greeter-monolith-dotnet) |
+| TypeScript | `system/monolith/typescript/` | Next.js (SSR) | 3000 | [greeter-monolith-typescript](https://sonarcloud.io/project/overview?id=optivem_greeter-monolith-typescript) |
+
+### Multitier
+
+#### Frontend
+
+| Language | Directory | Framework | Port | SonarCloud |
+|---|---|---|---|---|
+| TypeScript | `system/multitier/frontend-react/` | React + Nginx | 8080 | [greeter-multitier-frontend-react](https://sonarcloud.io/project/overview?id=optivem_greeter-multitier-frontend-react) |
+
+#### Backend
+
+| Language | Directory | Framework | Port | SonarCloud |
+|---|---|---|---|---|
+| Java | `system/multitier/backend-java/` | Spring Boot API | 8081 | [greeter-multitier-backend-java](https://sonarcloud.io/project/overview?id=optivem_greeter-multitier-backend-java) |
+| .NET | `system/multitier/backend-dotnet/` | ASP.NET Core API | 8081 | [greeter-multitier-backend-dotnet](https://sonarcloud.io/project/overview?id=optivem_greeter-multitier-backend-dotnet) |
+| TypeScript | `system/multitier/backend-typescript/` | NestJS API | 8081 | [greeter-multitier-backend-typescript](https://sonarcloud.io/project/overview?id=optivem_greeter-multitier-backend-typescript) |
+
+## System-Test Templates
+
+Pick based on your preferred test language (independent of system language):
+
+| Language | Directory | Framework |
+|---|---|---|
+| Java | `system-test/java/` | JUnit 5 + Playwright |
+| .NET | `system-test/dotnet/` | xUnit + Playwright |
+| TypeScript | `system-test/typescript/` | Jest + Playwright |
+
+Each system-test includes docker-compose files for both architectures in `local` and `pipeline` variants (e.g. `docker-compose.local.monolith.real.yml`, `docker-compose.pipeline.multitier.stub.yml`). Remove the files for the architecture you don't need.
+
+## CI/CD Pipelines
+
+The `.github/workflows/` directory contains runnable pipelines for all 6 matched-language combinations (system + system-test):
+
+### Monolith Java
+
+[![monolith-commit-stage](https://github.com/optivem/greeter/actions/workflows/monolith-java-commit-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-java-commit-stage.yml)
+[![acceptance-stage](https://github.com/optivem/greeter/actions/workflows/monolith-java-acceptance-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-java-acceptance-stage.yml)
+[![acceptance-stage-docker-compose](https://github.com/optivem/greeter/actions/workflows/monolith-java-acceptance-stage-docker-compose.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-java-acceptance-stage-docker-compose.yml)
+[![acceptance-stage-docker-compose-legacy](https://github.com/optivem/greeter/actions/workflows/monolith-java-acceptance-stage-docker-compose-legacy.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-java-acceptance-stage-docker-compose-legacy.yml)
+[![qa-stage](https://github.com/optivem/greeter/actions/workflows/monolith-java-qa-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-java-qa-stage.yml)
+[![qa-signoff](https://github.com/optivem/greeter/actions/workflows/monolith-java-qa-signoff.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-java-qa-signoff.yml)
+[![prod-stage](https://github.com/optivem/greeter/actions/workflows/monolith-java-prod-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-java-prod-stage.yml)
+
+### Monolith .NET
+
+[![monolith-commit-stage](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-commit-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-commit-stage.yml)
+[![acceptance-stage](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-acceptance-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-acceptance-stage.yml)
+[![acceptance-stage-docker-compose](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-acceptance-stage-docker-compose.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-acceptance-stage-docker-compose.yml)
+[![acceptance-stage-docker-compose-legacy](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-acceptance-stage-docker-compose-legacy.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-acceptance-stage-docker-compose-legacy.yml)
+[![qa-stage](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-qa-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-qa-stage.yml)
+[![qa-signoff](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-qa-signoff.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-qa-signoff.yml)
+[![prod-stage](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-prod-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-dotnet-prod-stage.yml)
+
+### Monolith TypeScript
+
+[![monolith-commit-stage](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-commit-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-commit-stage.yml)
+[![acceptance-stage](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-acceptance-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-acceptance-stage.yml)
+[![acceptance-stage-docker-compose](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-acceptance-stage-docker-compose.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-acceptance-stage-docker-compose.yml)
+[![acceptance-stage-docker-compose-legacy](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-acceptance-stage-docker-compose-legacy.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-acceptance-stage-docker-compose-legacy.yml)
+[![qa-stage](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-qa-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-qa-stage.yml)
+[![qa-signoff](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-qa-signoff.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-qa-signoff.yml)
+[![prod-stage](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-prod-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/monolith-typescript-prod-stage.yml)
+
+### Multitier Java
+
+[![backend-commit-stage](https://github.com/optivem/greeter/actions/workflows/multitier-backend-java-commit-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-backend-java-commit-stage.yml)
+[![frontend-commit-stage](https://github.com/optivem/greeter/actions/workflows/multitier-frontend-react-commit-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-frontend-react-commit-stage.yml)
+[![acceptance-stage](https://github.com/optivem/greeter/actions/workflows/multitier-java-acceptance-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-java-acceptance-stage.yml)
+[![acceptance-stage-docker-compose](https://github.com/optivem/greeter/actions/workflows/multitier-java-acceptance-stage-docker-compose.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-java-acceptance-stage-docker-compose.yml)
+[![acceptance-stage-docker-compose-legacy](https://github.com/optivem/greeter/actions/workflows/multitier-java-acceptance-stage-docker-compose-legacy.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-java-acceptance-stage-docker-compose-legacy.yml)
+[![qa-stage](https://github.com/optivem/greeter/actions/workflows/multitier-java-qa-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-java-qa-stage.yml)
+[![qa-signoff](https://github.com/optivem/greeter/actions/workflows/multitier-java-qa-signoff.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-java-qa-signoff.yml)
+[![prod-stage](https://github.com/optivem/greeter/actions/workflows/multitier-java-prod-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-java-prod-stage.yml)
+
+### Multitier .NET
+
+[![backend-commit-stage](https://github.com/optivem/greeter/actions/workflows/multitier-backend-dotnet-commit-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-backend-dotnet-commit-stage.yml)
+[![frontend-commit-stage](https://github.com/optivem/greeter/actions/workflows/multitier-frontend-react-commit-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-frontend-react-commit-stage.yml)
+[![acceptance-stage](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-acceptance-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-acceptance-stage.yml)
+[![acceptance-stage-docker-compose](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-acceptance-stage-docker-compose.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-acceptance-stage-docker-compose.yml)
+[![acceptance-stage-docker-compose-legacy](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-acceptance-stage-docker-compose-legacy.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-acceptance-stage-docker-compose-legacy.yml)
+[![qa-stage](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-qa-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-qa-stage.yml)
+[![qa-signoff](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-qa-signoff.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-qa-signoff.yml)
+[![prod-stage](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-prod-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-dotnet-prod-stage.yml)
+
+### Multitier TypeScript
+
+[![backend-commit-stage](https://github.com/optivem/greeter/actions/workflows/multitier-backend-typescript-commit-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-backend-typescript-commit-stage.yml)
+[![frontend-commit-stage](https://github.com/optivem/greeter/actions/workflows/multitier-frontend-react-commit-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-frontend-react-commit-stage.yml)
+[![acceptance-stage](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-acceptance-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-acceptance-stage.yml)
+[![acceptance-stage-docker-compose](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-acceptance-stage-docker-compose.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-acceptance-stage-docker-compose.yml)
+[![acceptance-stage-docker-compose-legacy](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-acceptance-stage-docker-compose-legacy.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-acceptance-stage-docker-compose-legacy.yml)
+[![qa-stage](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-qa-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-qa-stage.yml)
+[![qa-signoff](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-qa-signoff.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-qa-signoff.yml)
+[![prod-stage](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-prod-stage.yml/badge.svg?branch=main)](https://github.com/optivem/greeter/actions/workflows/multitier-typescript-prod-stage.yml)
+
+- **Commit stages** trigger automatically on push via path filters
+- **Docker Compose acceptance gates** (`acceptance-stage-docker-compose`, `-legacy`) run in every prerelease pipeline run, on the GitHub runner. They are free and tag nothing
+- **Cloud acceptance stage** (`acceptance-stage`, Cloud Run) is manual; run it on a commit that passed both gates. It is the only workflow that creates release candidates
+- **QA, QA sign-off and production stages** are manual and deploy to Cloud Run; each has a commented-out Docker Compose alternative, which is only a zero-cost stand-in
+
+Details: [Commit Stage](docs/pipeline/commit-stage.md), [Acceptance Stage](docs/pipeline/acceptance-stage.md) (including why legacy is a separate, deletable workflow), [QA and Production Stages](docs/pipeline/qa-and-prod-stages.md), the [Environments](docs/environments.md) (acceptance, E2E, QA, production) and their URLs, the cloud setup and [cost model](terraform/README.md#cost), the opt-in [edge rate limiting](docs/operations/edge-rate-limiting.md) (login limits are Keycloak's brute-force detection), and the operations runbooks: [deploy](docs/operations/deploy.md), [rollback](docs/operations/rollback.md), [DB restore](docs/operations/db-restore.md), [dependency outage](docs/operations/dependency-outage.md), [SLOs and alerts](docs/operations/slos.md).

@@ -1,0 +1,28 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Python
+__pycache__/
+*.pyc
+
+# Playwright
+playwright-report/
+test-results/
+junit-results/
+
+# Claude
+.claude/settings.local.json
+.claude/*.lock
+
+# Scratch
+.tmp/
+
+# ATDD driver runtime artefacts
+classify.log
+.gh-optivem/

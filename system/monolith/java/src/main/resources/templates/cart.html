@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::#page-content}, false)}">
+<head>
+    <title>Cart · MyShop</title>
+</head>
+<body>
+<!-- `/cart` (storefront-ux §4.3, UC-008): the cart lines at current catalog prices, quantity changes, removal and the subtotal. -->
+<div id="page-content">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Cart</li>
+        </ol>
+    </nav>
+
+    <th:block th:if="${!#lists.isEmpty(lines)}">
+        <ol th:replace="~{fragments/checkout-progress :: progress('Cart')}"></ol>
+    </th:block>
+    <h1 class="h2 mb-4">
+        Shopping cart
+        <span th:if="${!#lists.isEmpty(lines)}" class="cart-line-count" aria-label="Cart Line Count"
+              th:text="${'(' + #lists.size(lines) + (#lists.size(lines) == 1 ? ' item)' : ' items)')}">(0 items)</span>
+    </h1>
+
+    <div th:if="${#lists.isEmpty(lines)}" class="market-empty text-center py-5 px-3">
+        <svg th:replace="~{fragments/icons :: icon('shopping-cart', 40, 'mb-3 text-body-secondary', 2)}"></svg>
+        <p class="lead">Your cart is empty.</p>
+        <a href="/" class="btn btn-primary">Start shopping</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(lines) and unavailable}" class="alert alert-danger" role="alert"
+         th:text="${unavailableMessage}">Products are temporarily unavailable.</div>
+
+    <div th:if="${!#lists.isEmpty(lines) and !unavailable}" class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <div class="market-panel px-3 px-md-4 py-2">
+                <table class="table align-middle mb-0 cart-table" aria-label="Cart Lines">
+                    <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col" class="text-end">Line total</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="line, iteration : ${lines}" th:attr="aria-label=${'Cart Line ' + line.sku()}">
+                        <td class="cart-cell-product">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="cart-thumb">
+                                    <div th:replace="~{fragments/product-image :: image(${line.product() != null ? line.product().imageUrl : null}, '', ${line.product() != null ? line.product().brand : line.sku()}, 'square', true)}"></div>
+                                </div>
+                                <div>
+                                    <th:block th:if="${line.product() != null}">
+                                        <a th:href="${'/products/' + #uris.escapePathSegment(line.sku())}" class="cart-line-title"
+                                           th:attr="data-testid=${'cart-line-title-' + line.sku()}" th:text="${line.product().title}">Title</a>
+                                        <div class="cart-line-meta">
+                                            <th:block th:text="${'SKU ' + line.sku() + ' ·'}">SKU ·</th:block>
+                                            <span class="price" th:attr="aria-label=${'Unit Price ' + line.sku()}"
+                                                  th:text="${money.format(line.product().price)}">$0.00</span>
+                                            each
+                                        </div>
+                                    </th:block>
+                                    <th:block th:if="${line.product() == null}">
+                                        <span class="cart-line-title" th:attr="data-testid=${'cart-line-title-' + line.sku()}"
+                                              th:text="${line.sku()}">SKU</span>
+                                        <div class="cart-line-meta">
+                                            <span class="text-danger">No longer available</span> ·
+                                            <span th:attr="aria-label=${'Unit Price ' + line.sku()}">-</span>
+                                        </div>
+                                    </th:block>
+                                    <button type="submit" class="btn btn-link cart-remove"
+                                            th:attr="form=${'remove-' + iteration.index},aria-label=${'Remove ' + line.sku()}"><svg th:replace="~{fragments/icons :: icon('trash', 14, 'me-1', 2)}"></svg>Remove</button>
+                                </div>
+                            </div>
+                            <form th:id="${'remove-' + iteration.index}" method="post" th:action="@{/cart/remove}" class="d-none">
+                                <input type="hidden" name="sku" th:value="${line.sku()}">
+                            </form>
+                        </td>
+                        <td class="cart-cell-quantity">
+                            <!-- [-][ n ][+]: the buttons move by 1 within 1..99; a typed quantity is committed on change or Enter. -->
+                            <div class="input-group quantity-stepper">
+                                <button type="submit" class="btn btn-outline-secondary"
+                                        th:attr="form=${'decrease-' + iteration.index},aria-label=${'Decrease Quantity for ' + line.sku()}"><svg th:replace="~{fragments/icons :: icon('minus', 16, null, 2)}"></svg></button>
+                                <input type="text" inputmode="numeric" name="quantity" class="form-control text-center cart-quantity"
+                                       th:attr="form=${'quantity-' + iteration.index},aria-label=${'Quantity for ' + line.sku()}"
+                                       th:value="${line.quantity()}">
+                                <button type="submit" class="btn btn-outline-secondary"
+                                        th:attr="form=${'increase-' + iteration.index},aria-label=${'Increase Quantity for ' + line.sku()}"><svg th:replace="~{fragments/icons :: icon('plus', 16, null, 2)}"></svg></button>
+                            </div>
+                            <form th:id="${'quantity-' + iteration.index}" method="post" th:action="@{/cart/update}" class="d-none">
+                                <input type="hidden" name="sku" th:value="${line.sku()}">
+                            </form>
+                            <form th:id="${'decrease-' + iteration.index}" method="post" th:action="@{/cart/update}" class="d-none">
+                                <input type="hidden" name="sku" th:value="${line.sku()}">
+                                <input type="hidden" name="quantity" th:value="${line.decreased()}">
+                            </form>
+                            <form th:id="${'increase-' + iteration.index}" method="post" th:action="@{/cart/update}" class="d-none">
+                                <input type="hidden" name="sku" th:value="${line.sku()}">
+                                <input type="hidden" name="quantity" th:value="${line.increased()}">
+                            </form>
+                        </td>
+                        <td class="cart-cell-total text-end price" th:attr="aria-label=${'Line Total ' + line.sku()}"
+                            th:text="${money.format(line.lineTotal())}">$0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="market-panel p-4 d-flex flex-column gap-3">
+                <h2 class="h5 mb-0">Order summary</h2>
+                <div class="d-flex justify-content-between cart-summary-row">
+                    <span>Subtotal</span>
+                    <span class="price fw-bold" aria-label="Cart Subtotal" th:text="${money.format(subtotal)}">$0.00</span>
+                </div>
+                <p class="text-body-secondary small mb-0">Tax and discounts are calculated at checkout.</p>
+                <a href="/checkout" class="btn btn-cta btn-lg w-100" aria-label="Proceed to Checkout">Proceed to checkout</a>
+                <a href="/" class="cart-continue">Continue shopping</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // A typed quantity is committed when it changes (blur) or on Enter; the server keeps the old one if it is invalid.
+        document.querySelectorAll('.cart-quantity').forEach(function (input) {
+            input.addEventListener('change', function () {
+                var form = input.form;
+                if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

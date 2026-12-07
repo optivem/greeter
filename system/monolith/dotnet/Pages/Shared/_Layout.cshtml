@@ -1,0 +1,195 @@
+@using MyCompany.MyShop.Monolith.Pages.Storefront
+@inject StoreChrome Chrome
+@{
+    var storeUser = Chrome.User;
+    var cartCount = Chrome.CartCount;
+    var categories = await Chrome.CategoriesAsync();
+    var notice = Chrome.TakeNotice();
+    var title = ViewData["Title"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(string.IsNullOrEmpty(title) ? "MyShop" : title + " · MyShop")</title>
+    @* Bootstrap 5.3 re-themed by the Market tokens (market.css) with Manrope self-hosted from Fontsource: the same look as frontend-react.
+       The vendored libraries under wwwroot/lib keep no dist/ folder: copy tools skip dist/ as build output. *@
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/fontsource-manrope/wght.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/market.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/storefront.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
+    <script>
+        // Same-origin state-changing fetch() calls carry the CSRF token the server sets in the XSRF-TOKEN cookie.
+        (function () {
+            var originalFetch = window.fetch;
+            window.fetch = function (input, init) {
+                init = init || {};
+                var method = (init.method || 'GET').toUpperCase();
+                if (method !== 'GET' && method !== 'HEAD') {
+                    var match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+                    if (match) {
+                        init.headers = new Headers(init.headers || {});
+                        init.headers.set('X-XSRF-TOKEN', decodeURIComponent(match[1]));
+                    }
+                }
+                return originalFetch.call(this, input, init);
+            };
+        })();
+    </script>
+</head>
+<body>
+<div class="store d-flex flex-column min-vh-100">
+    @* The header on every page (storefront-ux §3): utility strip, logo, search (with a category scope), cart, sign-in
+       state, and the category / account nav row. No element is rendered twice, so each driver selector matches once. *@
+    <header class="store-header">
+        <div class="store-utility">
+            <div class="container store-utility-row">
+                <span class="store-utility-item">@Icons.Svg("truck", 14) Free shipping over $1,000</span>
+                <span class="store-utility-item">@Icons.Svg("rotate-ccw", 14) 30-day returns</span>
+                <span class="store-utility-note">Demo store</span>
+            </div>
+        </div>
+        <div class="store-header-top">
+            <div class="container d-flex flex-wrap align-items-center py-3 store-header-row">
+                <a class="store-logo" href="/">My<span class="store-logo-mark">Shop</span></a>
+                <form class="store-search" method="get" action="/" role="search">
+                    @if (categories.Count > 0)
+                    {
+                        <select name="category" class="store-search-scope" aria-label="Search category">
+                            <option value="">All</option>
+                            @foreach (var category in categories)
+                            {
+                                <option value="@category">@category</option>
+                            }
+                        </select>
+                    }
+                    <input type="search" name="q" class="store-search-input" placeholder="What are you looking for?"
+                           aria-label="Search Products" value="@(ViewData[StoreChrome.SearchQueryKey] as string)">
+                    <button type="submit" class="store-search-button" aria-label="Search">@Icons.Svg("search", 20, null, 2.2)</button>
+                </form>
+                <div class="store-header-actions d-flex align-items-center gap-3">
+                    @if (storeUser != null)
+                    {
+                        <form method="post" action="/logout" class="d-flex align-items-center gap-3">
+                            <span class="store-header-link store-user">
+                                <span class="store-header-hint">Hello</span>
+                                <a href="/account" data-testid="username" title="My account">@storeUser.Username</a>
+                            </span>
+                            <button type="submit" class="btn btn-outline-secondary btn-sm store-logout">Logout</button>
+                            @Html.AntiForgeryToken()
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="store-header-link store-sign-in" href="@Chrome.SignInHref" data-testid="sign-in">
+                            <span class="store-header-hint">Hello</span>
+                            <span>Sign in</span>
+                        </a>
+                        <a class="store-header-link store-sign-up" href="@Chrome.SignUpHref" data-testid="sign-up">
+                            <span class="store-header-hint">New customer?</span>
+                            <span>Sign up</span>
+                        </a>
+                    }
+                    <a class="store-header-link store-cart" href="/cart">
+                        <span class="store-cart-icon">
+                            @Icons.Svg("shopping-cart", 26, strokeWidth: 1.8)
+                            <span aria-live="polite">@if (cartCount > 0)
+                                {<span class="badge rounded-pill store-cart-badge" aria-label="Cart Item Count">@cartCount</span>}</span>
+                        </span>
+                        <span class="store-cart-label">Cart</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <nav class="store-header-nav" aria-label="Store navigation">
+            <div class="container store-nav-row">
+                <div class="store-nav-group">
+                    <a class="store-nav-link" href="/">All products</a>
+                    @foreach (var category in categories)
+                    {
+                        <a class="store-nav-link" href="@StoreChrome.CategoryHref(category)">@category</a>
+                    }
+                </div>
+                @if (storeUser != null)
+                {
+                    <div class="store-nav-group store-nav-account">
+                        @if (storeUser.CanPlaceOrder)
+                        {
+                            <a class="store-nav-link" href="/new-order">Quick order</a>
+                        }
+                        <a class="store-nav-link" href="/order-history">@(storeUser.Admin ? "All orders" : "My orders")</a>
+                        @if (storeUser.Admin)
+                        {
+                            <a class="store-nav-link" href="/admin-coupons">Admin</a>
+                        }
+                    </div>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="container store-main flex-grow-1">
+        @* The storefront's notification banner, with the same markup as the order pages' own notifications. *@
+        @if (notice != null)
+        {
+            <div class="notification @notice.Type" role="alert" data-notification-id="@notice.Id">
+                @if (notice.IsError)
+                {
+                    <div class="error-message">@notice.Message</div>
+                    @foreach (var fieldError in notice.FieldErrors)
+                    {
+                        <div class="field-error">@fieldError</div>
+                    }
+                }
+                else
+                {
+                    @notice.Message
+                }
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    @* Static footer: Shop, Help, the demo-store note and the photo credits (storefront-ux §3). Credit the photographer of every
+       photo the shop shows: the promo photos in wwwroot/images/promo/ (docs/design/home-redesign/images/SOURCES.md) and the ERP
+       product photos (external-systems/erp-images/SOURCES.md). One entry per photographer; keep in sync with the React footer. *@
+    <footer class="store-footer mt-5">
+        <div class="container py-4">
+            <div class="row g-4">
+                <div class="col-6 col-md-4">
+                    <h2 class="store-footer-heading">Shop</h2>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="/">All products</a></li>
+                        @foreach (var category in categories)
+                        {
+                            <li><a href="@StoreChrome.CategoryHref(category)">@category</a></li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-6 col-md-4">
+                    <h2 class="store-footer-heading">Help</h2>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="#shipping">Shipping</a></li>
+                        <li><a href="#returns">Returns</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <p class="store-footer-brand mb-1">My<span class="store-logo-mark">Shop</span></p>
+                    <p class="mb-0">© Valentina Jemuović, Optivem</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script src="~/lib/jquery/jquery.min.js" asp-append-version="true"></script>
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

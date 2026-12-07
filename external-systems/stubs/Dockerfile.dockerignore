@@ -1,0 +1,9 @@
+# The build context is external-systems/ (see the Dockerfile); send only what the image uses.
+*
+!stubs
+stubs/Dockerfile*
+# Demo data for hand-driven stub stacks (load-demo-mappings.sh), never loaded by the image.
+stubs/demo-mappings
+stubs/*.sh
+!erp-images
+erp-images/SOURCES.md

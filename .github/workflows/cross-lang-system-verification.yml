@@ -1,0 +1,327 @@
+name: cross-lang-system-verification
+
+# Verifies behavior parity across system languages: each test-lang's suite
+# is run against every other system-lang's SUT (Java tests vs .NET system,
+# .NET tests vs TypeScript system, etc.). Same-lang-vs-same-system combos
+# are excluded — they are already covered by the per-(arch, lang)
+# acceptance stages.
+#
+# Reusable workflow only — invoked from `_meta-prerelease-pipeline.yml`
+# (sibling of the `pipeline` job, both `needs: commit`). No standalone
+# triggers: cross-lang resolves `sha-<sha>` images from GHCR that only
+# exist after the per-lang commit stages have run, so a schedule or
+# manual dispatch run could only succeed by accident.
+#
+# Inside the pipeline cross-lang IS a release gate — `tag-meta-rc` only
+# fires when both `pipeline` and `cross-lang` settle successfully.
+
+on:
+  workflow_call:
+    inputs:
+      commit-sha:
+        description: 'Git SHA to test — must point at a SHA whose commit-stage images exist in GHCR.'
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: cross-lang-system-verification
+  cancel-in-progress: false
+
+env:
+  COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
+
+jobs:
+  verify:
+    name: ${{ matrix.test-lang }} tests vs ${{ matrix.arch }} ${{ matrix.system-lang }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      # Independent regression signals — one failing combo must not mask the others.
+      fail-fast: false
+      matrix:
+        arch: [monolith, multitier]
+        test-lang: [java, dotnet, typescript]
+        system-lang: [java, dotnet, typescript]
+        exclude:
+          # Same-lang combos are covered by <arch>-<lang>-acceptance-stage-docker-compose.yml.
+          - { test-lang: java,       system-lang: java }
+          - { test-lang: dotnet,     system-lang: dotnet }
+          - { test-lang: typescript, system-lang: typescript }
+        include:
+          # Per (arch, system-lang) image set + compose service names.
+          # Mirrors the per-(arch, lang)-acceptance-stage-docker-compose.yml deployments.
+          - arch: monolith
+            system-lang: java
+            sut-base-image-urls: |
+              ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}/monolith-system-java
+            sut-service-names: |
+              system
+          - arch: monolith
+            system-lang: dotnet
+            sut-base-image-urls: |
+              ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}/monolith-system-dotnet
+            sut-service-names: |
+              system
+          - arch: monolith
+            system-lang: typescript
+            sut-base-image-urls: |
+              ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}/monolith-system-typescript
+            sut-service-names: |
+              system
+          - arch: multitier
+            system-lang: java
+            sut-base-image-urls: |
+              ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}/multitier-frontend-react
+              ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}/multitier-backend-java
+            sut-service-names: |
+              frontend
+              backend
+          - arch: multitier
+            system-lang: dotnet
+            sut-base-image-urls: |
+              ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}/multitier-frontend-react
+              ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}/multitier-backend-dotnet
+            sut-service-names: |
+              frontend
+              backend
+          - arch: multitier
+            system-lang: typescript
+            sut-base-image-urls: |
+              ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}/multitier-frontend-react
+              ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}/multitier-backend-typescript
+            sut-service-names: |
+              frontend
+              backend
+    steps:
+      - name: Ensure Environment Variables Defined
+        uses: optivem/actions/validate-env-vars-defined@v1
+        with:
+          names: |
+            DOCKERHUB_USERNAME
+            DOCKERHUB_TOKEN
+            GHCR_TOKEN
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ env.COMMIT_SHA }}
+
+      - name: Setup Java
+        if: matrix.test-lang == 'java'
+        uses: actions/setup-java@v6
+        with:
+          java-version: 21
+          distribution: temurin
+
+      - name: Setup Gradle
+        if: matrix.test-lang == 'java'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Setup .NET
+        if: matrix.test-lang == 'dotnet'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Setup Node
+        if: matrix.test-lang == 'typescript'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install gh-optivem CLI extension
+        uses: optivem/actions/install-gh-optivem@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Route Docker Hub pulls through mirror.gcr.io (the shared Docker Hub account answers 429); before any login.
+      - name: Configure Docker Registry Mirror
+        uses: optivem/actions/docker-registry-mirror@v1
+
+      - name: Log in to Docker Hub
+        uses: optivem/actions/docker-login@v1
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Log in to GHCR
+        uses: optivem/actions/docker-login@v1
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Resolve Docker Image Digests
+        id: digests
+        uses: optivem/actions/resolve-docker-image-digests@v1
+        with:
+          base-image-urls: ${{ matrix.sut-base-image-urls }}
+          tag: sha-${{ env.COMMIT_SHA }}
+
+      - name: Compute Endpoint Lists from systems.yaml
+        id: endpoints
+        # systems.yaml's components + externalSystems already have {name, url}
+        # in the shape wait-for-endpoints expects. Extract per stub/real label
+        # so each compose deployment is verified against its own URL set.
+        # yq (pre-installed on ubuntu-latest) converts YAML → JSON so jq can query it.
+        run: |
+          SYSTEM_YAML=docker/${{ matrix.system-lang }}/${{ matrix.arch }}/systems.yaml
+          SYSTEM_JSON=$(yq -o=json '.' "$SYSTEM_YAML")
+          REAL_JSON=$(jq -c --arg arch "${{ matrix.arch }}" '.systems[] | select(.label == "real") | [((if $arch == "monolith" then .components[1:] else .components end) + .externalSystems)[] | {name, url}]' <<< "$SYSTEM_JSON")
+          STUB_JSON=$(jq -c --arg arch "${{ matrix.arch }}" '.systems[] | select(.label == "stub") | [((if $arch == "monolith" then .components[1:] else .components end) + .externalSystems)[] | {name, url}]' <<< "$SYSTEM_JSON")
+          {
+            echo "real<<EOF"
+            echo "$REAL_JSON"
+            echo "EOF"
+            echo "stub<<EOF"
+            echo "$STUB_JSON"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Deploy SUT (Real External Systems)
+        uses: optivem/actions/deploy-docker-compose@v1
+        with:
+          environment: cross-lang
+          version: ${{ env.COMMIT_SHA }}
+          image-urls: ${{ steps.digests.outputs.image-digest-urls }}
+          service-names: ${{ matrix.sut-service-names }}
+          compose-file: docker-compose.pipeline.real.yml
+          working-directory: docker/${{ matrix.system-lang }}/${{ matrix.arch }}
+
+      - name: Wait for SUT (Real External Systems)
+        id: wait-sut-real
+        uses: optivem/actions/wait-for-endpoints@v1
+        with:
+          endpoints: ${{ steps.endpoints.outputs.real }}
+          compose-file: docker-compose.pipeline.real.yml
+          working-directory: docker/${{ matrix.system-lang }}/${{ matrix.arch }}
+
+      - name: Deploy SUT (Stub External Systems)
+        uses: optivem/actions/deploy-docker-compose@v1
+        with:
+          environment: cross-lang
+          version: ${{ env.COMMIT_SHA }}
+          image-urls: ${{ steps.digests.outputs.image-digest-urls }}
+          service-names: ${{ matrix.sut-service-names }}
+          compose-file: docker-compose.pipeline.stub.yml
+          working-directory: docker/${{ matrix.system-lang }}/${{ matrix.arch }}
+
+      - name: Wait for SUT (Stub External Systems)
+        id: wait-sut-stub
+        uses: optivem/actions/wait-for-endpoints@v1
+        with:
+          endpoints: ${{ steps.endpoints.outputs.stub }}
+          compose-file: docker-compose.pipeline.stub.yml
+          working-directory: docker/${{ matrix.system-lang }}/${{ matrix.arch }}
+
+      - name: Export SUT URL env vars from systems.yaml
+        # Test code defaults to its own language's port set (3[1|2|3]xx). For cross-lang
+        # runs the test process must point at the SUT's port set instead. Each loader
+        # checks env vars after loading its config file; this step exports the 10
+        # mode-suffixed URLs (5 keys + Keycloak where the SUT has one, × _REAL/_STUB) extracted from the SUT's systems.yaml.
+        # Tax is not in externalSystems but is colocated with ERP — derived by URL swap.
+        run: |
+          SYSTEM_YAML=docker/${{ matrix.system-lang }}/${{ matrix.arch }}/systems.yaml
+          SYSTEM_JSON=$(yq -o=json '.' "$SYSTEM_YAML")
+          for label in real stub; do
+            SUFFIX=$(echo "$label" | tr '[:lower:]' '[:upper:]')
+            UI_URL=$(jq -r --arg lbl "$label" '.systems[] | select(.label == $lbl) | .components[0].url' <<< "$SYSTEM_JSON")
+            API_URL=$(jq -r --arg lbl "$label" '.systems[] | select(.label == $lbl) | .components[1].url' <<< "$SYSTEM_JSON" | sed 's|/health$||')
+            ERP_URL=$(jq -r --arg lbl "$label" '.systems[] | select(.label == $lbl) | .externalSystems[] | select(.name | test("ERP")) | .url' <<< "$SYSTEM_JSON" | sed 's|/health$||')
+            CLOCK_URL=$(jq -r --arg lbl "$label" '.systems[] | select(.label == $lbl) | .externalSystems[] | select(.name | test("Clock")) | .url' <<< "$SYSTEM_JSON" | sed 's|/health$||')
+            TAX_URL="${ERP_URL%/erp}/tax"
+            # SUTs with auth ship a Keycloak component; test drivers acquire tokens from it.
+            # SUTs without one leave KEYCLOAK_URL_* unset, which keeps auth opt-out.
+            KEYCLOAK_URL=$(jq -r --arg lbl "$label" '.systems[] | select(.label == $lbl) | .components[] | select(.name == "Keycloak") | .url' <<< "$SYSTEM_JSON" | sed 's|/realms/.*$||')
+            {
+              echo "MYSHOP_UI_BASE_URL_${SUFFIX}=${UI_URL}"
+              echo "MYSHOP_API_BASE_URL_${SUFFIX}=${API_URL}"
+              echo "ERP_API_BASE_URL_${SUFFIX}=${ERP_URL}"
+              echo "CLOCK_API_BASE_URL_${SUFFIX}=${CLOCK_URL}"
+              echo "TAX_API_BASE_URL_${SUFFIX}=${TAX_URL}"
+              if [ -n "$KEYCLOAK_URL" ]; then echo "KEYCLOAK_URL_${SUFFIX}=${KEYCLOAK_URL}"; fi
+            } >> "$GITHUB_ENV"
+          done
+          echo "::group::Exported URL env vars"
+          grep -E '^(MYSHOP|ERP|CLOCK|TAX|KEYCLOAK)_' "$GITHUB_ENV" || true
+          echo "::endgroup::"
+
+      # Cross-lang combos test (test-lang) suites against (system-lang)'s SUT,
+      # so neither pre-existing gh-optivem-<arch>-<test-lang>.yaml is directly
+      # usable — they point system.* at the test-lang. Take the per-test-lang
+      # config as the base (system-test.* + system-test.paths.* are correct
+      # for the test-lang already) and repoint system.* at the SUT language.
+      # yq is preinstalled on ubuntu-latest.
+      - name: Generate cross-lang gh-optivem.yaml files
+        env:
+          SYSTEM_LANG: ${{ matrix.system-lang }}
+          TEST_LANG: ${{ matrix.test-lang }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir -p .gh-optivem-cross-lang
+          for variant in latest legacy; do
+            suffix=""
+            [ "$variant" = legacy ] && suffix="-legacy"
+            base="gh-optivem-${ARCH}-${TEST_LANG}${suffix}.yaml"
+            out=".gh-optivem-cross-lang/${variant}.yaml"
+            cp "$base" "$out"
+            if [ "$ARCH" = monolith ]; then
+              yq -i '
+                .system.config = "docker/" + strenv(SYSTEM_LANG) + "/monolith/systems.yaml" |
+                .system.path = "system/monolith/" + strenv(SYSTEM_LANG) |
+                .system.lang = strenv(SYSTEM_LANG) |
+                .system."sonar-project" = "optivem_greeter-monolith-" + strenv(SYSTEM_LANG)
+              ' "$out"
+            else
+              yq -i '
+                .system.config = "docker/" + strenv(SYSTEM_LANG) + "/multitier/systems.yaml" |
+                .system.backend.path = "system/multitier/backend-" + strenv(SYSTEM_LANG) |
+                .system.backend.lang = strenv(SYSTEM_LANG) |
+                .system.backend."sonar-project" = "optivem_greeter-multitier-backend-" + strenv(SYSTEM_LANG)
+              ' "$out"
+            fi
+          done
+
+      - name: Setup ${{ matrix.test-lang }} latest test harness
+        # `gh optivem system-test setup` runs setupCommands from the matching
+        # tests.yaml (latest). The SUT lifecycle is owned by
+        # deploy-docker-compose above, so no `gh optivem system start` is
+        # needed before the suites.
+        env:
+          GH_OPTIVEM_CONFIG: .gh-optivem-cross-lang/latest.yaml
+        run: gh optivem system-test setup
+
+      - name: Run ${{ matrix.test-lang }} latest system tests vs ${{ matrix.system-lang }} SUT
+        env:
+          GH_OPTIVEM_CONFIG: .gh-optivem-cross-lang/latest.yaml
+        run: gh optivem system-test run
+
+      - name: Setup ${{ matrix.test-lang }} legacy test harness
+        # Run legacy setup when the SUT is healthy, even if latest tests failed —
+        # see the legacy-test step below for the rationale. Skip when the SUT
+        # never came up (image pull, deploy, or wait failed) — there's nothing
+        # to test against.
+        if: always() && steps.wait-sut-real.outcome == 'success' && steps.wait-sut-stub.outcome == 'success'
+        env:
+          GH_OPTIVEM_CONFIG: .gh-optivem-cross-lang/legacy.yaml
+        run: gh optivem system-test setup
+
+      - name: Run ${{ matrix.test-lang }} legacy system tests vs ${{ matrix.system-lang }} SUT
+        # Legacy suites are pinned to historical module versions. We run them against
+        # the same SUT that just hosted latest — reuses the deployment, doubles the
+        # signal per matrix entry. Decoupled from latest-suite outcome so both
+        # signals are reported independently and the matrix entry surfaces red if
+        # either is red. Gated on the SUT waits succeeding — no SUT, no point.
+        if: always() && steps.wait-sut-real.outcome == 'success' && steps.wait-sut-stub.outcome == 'success'
+        env:
+          GH_OPTIVEM_CONFIG: .gh-optivem-cross-lang/legacy.yaml
+        run: gh optivem system-test run

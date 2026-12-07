@@ -1,0 +1,82 @@
+schema-version: 1
+kind: system
+project:
+    provider: github
+    url: https://github.com/orgs/optivem/projects/20
+repo-strategy: mono-repo
+channels: [api, ui]
+sonar:
+    organization: optivem
+system:
+    architecture: multitier
+    config: docker/java/multitier/systems.yaml
+    backend:
+        path: system/multitier/backend-java
+        repo: optivem/greeter
+        lang: java
+        sonar-project: optivem_greeter-multitier-backend-java
+        inner-loop:
+            mode: test-after
+            mutation-threshold: 50
+        paths:
+            component-test: system/multitier/backend-java/src/componentTest/java/com/mycompany/myshop/backend
+    frontend:
+        path: system/multitier/frontend-react
+        repo: optivem/greeter
+        lang: typescript
+        sonar-project: optivem_greeter-multitier-frontend-react
+    db-migration-path: system/db/migrations
+system-test:
+    path: system-test/java
+    config: system-test/java/tests.yaml
+    repo: optivem/greeter
+    lang: java
+    sonar-project: optivem_greeter-tests-java
+    paths:
+        system-driver-port: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/port
+        system-driver-adapter: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter
+        system-driver-adapter-shared: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter/shared
+        common: system-test/java/src/main/java/com/mycompany/myshop/testkit/common
+        common-domain: system-test/java/src/main/java/com/mycompany/myshop/testkit/common/domain
+        external-system-driver-port: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/port/external
+        external-system-driver-adapter: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter/external
+        at-test: system-test/java/src/test/java/com/mycompany/myshop/systemtest/latest/acceptance
+        dsl-port: system-test/java/src/main/java/com/mycompany/myshop/testkit/dsl/port
+        dsl-core: system-test/java/src/main/java/com/mycompany/myshop/testkit/dsl/core
+        ct-test: system-test/java/src/test/java/com/mycompany/myshop/systemtest/latest/contract
+    system-driver-adapter-channels:
+        api: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter/api
+        ui: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter/ui
+external-systems:
+    clock:
+        real-kind: simulator
+        stub:
+            path: external-systems/stubs
+            repo: optivem/greeter
+        simulator:
+            path: external-systems/simulators
+            repo: optivem/greeter
+    # Customer directory (CRM): read-only, backed by the public JSONPlaceholder
+    # test instance (https://jsonplaceholder.typicode.com/users). No simulator:
+    # its absence is the test-instance marker. Not called by the system yet.
+    crm:
+        real-kind: test-instance
+        stub:
+            path: external-systems/stubs
+            repo: optivem/greeter
+    erp:
+        real-kind: simulator
+        stub:
+            path: external-systems/stubs
+            repo: optivem/greeter
+        simulator:
+            path: external-systems/simulators
+            repo: optivem/greeter
+    tax:
+        real-kind: simulator
+        stub:
+            path: external-systems/stubs
+            repo: optivem/greeter
+        simulator:
+            path: external-systems/simulators
+            repo: optivem/greeter
