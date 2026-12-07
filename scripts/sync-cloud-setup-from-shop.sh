@@ -18,9 +18,11 @@ SYNC_PATHS=(
   teardown-everything.sh
   terraform
 )
-# greeter-specific files that are never deleted nor overwritten.
+# greeter-specific files that are never deleted nor overwritten (bash glob patterns).
 KEEP_PATHS=(
   terraform/README.md
+  # greeter's own Terraform resources (shop's terraform/README.md -> Extension points)
+  'terraform/*.local.tf'
   # Extension points (shop's terraform/README.md -> Extension points): shop never ships these.
   # The hooks sit outside SYNC_PATHS, so the sync never touches them; listed so they are not added there by mistake.
   setup-gcp.local.sh
@@ -51,13 +53,17 @@ fi
 is_kept() {
   local p k
   p="$1"
-  for k in "${KEEP_PATHS[@]}"; do [[ "$p" == "$k" ]] && return 0; done
+  # $k unquoted: a glob pattern match
+  # shellcheck disable=SC2053
+  for k in "${KEEP_PATHS[@]}"; do [[ "$p" == $k ]] && return 0; done
   return 1
 }
 
 # Resolve the shop file list (tracked files only) before deleting anything.
 FILES=()
 while IFS= read -r -d '' f; do
+  # *.local.tf is greeter's own by convention: shop shipping one would be skipped silently, so stop instead
+  [[ "$f" == terraform/*.local.tf ]] && die "shop ships $f, but terraform/*.local.tf files are greeter's own (Extension points): rename it in shop"
   is_kept "$f" || FILES+=("$f")
 done < <(git -C "$SHOP" ls-files -z -- "${SYNC_PATHS[@]}")
 
