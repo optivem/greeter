@@ -33,16 +33,9 @@ runs:
           system/monolith/java|system/monolith/dotnet|system/monolith/typescript)
             args=()
             suites=(integration component provider-verification) ;;
-          system/multitier/backend-dotnet|system/multitier/backend-typescript)
+          system/multitier/backend-java|system/multitier/backend-dotnet|system/multitier/backend-typescript)
             args=(--component backend)
             suites=(integration component provider-verification) ;;
-          system/multitier/backend-java)
-            # external-contract-real is the Real half of the stub parity pairs. It stays blocking
-            # here, not in a later stage: it establishes that the stub is trustworthy enough for
-            # the component suite to assert against. Testcontainers supplies the simulator on a
-            # random port, so it needs no compose stack and no fixed port.
-            args=(--component backend)
-            suites=(integration component provider-verification external-contract external-contract-real) ;;
           system/multitier/frontend-react)
             # The frontend is the Pact consumer: it has no provider-verification suite.
             args=(--component frontend)

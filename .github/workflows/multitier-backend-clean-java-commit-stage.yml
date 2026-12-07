@@ -13,9 +13,8 @@
 #
 # This workflow nevertheless still calls Gradle directly rather than going through the CLI. That is
 # a deliberate current state, not an oversight: switching CI to invoke the CLI is a behaviour change
-# with its own blast radius (CLI availability on the runner, exit-code and log-format differences,
-# and the externalSimulatorImage ordering the real-mode contract step depends on). Keep the two in
-# step by hand until that switch is made on its own terms.
+# with its own blast radius (CLI availability on the runner, exit-code and log-format differences).
+# Keep the two in step by hand until that switch is made on its own terms.
 name: multitier-backend-clean-java-commit-stage
 
 on:
@@ -117,7 +116,7 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew test
 
-      # Same 13 component-test classes as backend-java. Green here means the clean-architecture
+      # The same greeting behaviour as backend-java. Green here means the clean-architecture
       # implementation satisfies the identical behavioural spec — the reason this variant exists.
       - name: Run Component Tests
         run: ./gradlew componentTest --tests 'com.mycompany.mygreeter.backend.component.*'
@@ -127,22 +126,10 @@ jobs:
       - name: Run Integration Tests
         run: ./gradlew integrationTest
 
-      # Contract, in two halves because only the second needs the simulator image built:
-      #   - provider verification (the frontend's pact from shop/contracts/) + the stub-side parity
-      #     and stub-consumability suites, which run against WireMock;
-      #   - the *RealParityContractTest classes, which run against the real external-system
-      #     simulator and are what make the stubs above trustworthy.
+      # Contract: the JSONPlaceholder user directory adapter against a WireMock stand-in.
+      # JSONPlaceholder is a public test instance, so there is no simulator image to build.
       - name: Run Contract Tests
-        run: >-
-          ./gradlew contractTest
-          --tests 'com.mycompany.mygreeter.backend.contract.internal.*'
-          --tests 'com.mycompany.mygreeter.backend.contract.external.*.*Stub*'
-
-      - name: Build External System Simulator Image
-        run: ./gradlew externalSimulatorImage
-
-      - name: Run Real-Mode Contract Tests
-        run: ./gradlew contractTest --tests 'com.mycompany.mygreeter.backend.contract.external.*.*RealParity*'
+        run: ./gradlew contractTest
 
       # === Run Linter ===
       - name: Run Linter
