@@ -11,6 +11,6 @@ urls("\($system)-multitier-\(.lang)-\($stage)-frontend") as $multitier
 | urls("\($system)-monolith-\(.lang)-\($stage)") as $monolith
 | .realm = $realm
 | .clients |= map(
-    if .clientId == "shop-frontend" then add_redirects($multitier) | .webOrigins = $multitier + .webOrigins
-    elif .clientId == "shop-monolith" then add_redirects($monolith)
+    if .clientId == "greeter-frontend" then add_redirects($multitier) | .webOrigins = $multitier + .webOrigins
+    elif .clientId == "greeter-monolith" then add_redirects($monolith)
     else . end)

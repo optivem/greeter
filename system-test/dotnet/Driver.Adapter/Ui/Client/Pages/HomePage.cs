@@ -12,7 +12,7 @@ public class HomePage : BasePage
 
 {
 
-    private const string MyShopButtonSelector = "a[href='/new-order']";
+    private const string MyGreeterButtonSelector = "a[href='/new-order']";
 
     private const string OrderHistoryButtonSelector = "a[href='/order-history']";
 
@@ -32,7 +32,7 @@ public class HomePage : BasePage
 
     {
 
-        await PageClient.ClickAsync(MyShopButtonSelector);
+        await PageClient.ClickAsync(MyGreeterButtonSelector);
 
         return new NewOrderPage(PageClient);
 

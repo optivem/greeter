@@ -7,11 +7,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using MyCompany.MyShop.Backend.Core.Entities;
-using MyCompany.MyShop.Backend.Data;
+using MyCompany.MyGreeter.Backend.Core.Entities;
+using MyCompany.MyGreeter.Backend.Data;
 using PactNet.Infrastructure.Outputters;
 using PactNet.Verifier;
-using MyCompany.MyShop.Backend.Tests.Support;
+using MyCompany.MyGreeter.Backend.Tests.Support;
 using System.Net;
 using System.Text.Json;
 using Testcontainers.PostgreSql;
@@ -21,7 +21,7 @@ using WireMock.Server;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MyCompany.MyShop.Backend.Tests.Contract;
+namespace MyCompany.MyGreeter.Backend.Tests.Contract;
 
 /// <summary>
 /// Replays the frontend consumer contract against the in-process provider, with external systems

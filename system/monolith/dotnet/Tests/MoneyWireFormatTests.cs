@@ -2,11 +2,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Monolith.Core.Entities;
-using MyCompany.MyShop.Monolith.Data;
+using MyCompany.MyGreeter.Monolith.Core.Entities;
+using MyCompany.MyGreeter.Monolith.Data;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>
 /// Pins the wire shape of money and rates: every amount is a JSON string at 2 decimal places and every

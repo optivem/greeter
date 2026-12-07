@@ -36,8 +36,8 @@ const MARKET_STYLESHEETS = [
 ];
 
 export const metadata: Metadata = {
-  title: "MyShop",
-  description: "MyShop application",
+  title: "MyGreeter",
+  description: "MyGreeter application",
 };
 
 export default async function RootLayout({

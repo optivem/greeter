@@ -6,7 +6,7 @@ using Driver.Port.Dtos;
 namespace Dsl.Core.UseCase.UseCases;
 
 /// <summary>SKUs are aliases, resolved to the values the ERP was given. Without an action, only the cart is filled.</summary>
-public class ManageCart : BaseMyShopUseCase<ManageCartResponse, ManageCartVerification>
+public class ManageCart : BaseMyGreeterUseCase<ManageCartResponse, ManageCartVerification>
 {
     private readonly List<(string SkuAlias, string Quantity)> _cartLines = [];
     private bool? _continueSession;
@@ -14,7 +14,7 @@ public class ManageCart : BaseMyShopUseCase<ManageCartResponse, ManageCartVerifi
     private string? _skuAlias;
     private string? _quantity;
 
-    public ManageCart(IMyShopDriver driver, UseCaseContext context)
+    public ManageCart(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -63,7 +63,7 @@ public class ManageCart : BaseMyShopUseCase<ManageCartResponse, ManageCartVerifi
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<ManageCartResponse, ManageCartVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<ManageCartResponse, ManageCartVerification>> Execute()
     {
         var request = new ManageCartRequest
         {
@@ -82,7 +82,7 @@ public class ManageCart : BaseMyShopUseCase<ManageCartResponse, ManageCartVerifi
 
         var result = await _driver.ManageCartAsync(request);
 
-        return new MyShopUseCaseResult<ManageCartResponse, ManageCartVerification>(
+        return new MyGreeterUseCaseResult<ManageCartResponse, ManageCartVerification>(
             result,
             _context,
             (response, ctx) => new ManageCartVerification(response, ctx));

@@ -3,7 +3,7 @@
 
 import type { CheckoutResult } from './place-checkout-orders';
 
-const KEY = 'myshop.lastCheckout';
+const KEY = 'mygreeter.lastCheckout';
 
 export function saveConfirmation(result: CheckoutResult): void {
   try {

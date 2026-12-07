@@ -21,7 +21,7 @@ public class PlaceOrderPositiveTest : BaseE2eTest
             .Execute())
             .ShouldSucceed();
 
-        var shop = await _app.MyShop(channel);
+        var shop = await _app.MyGreeter(channel);
         (await shop.PlaceOrder()
             .OrderNumber(Defaults.ORDER_NUMBER)
             .Sku(Defaults.SKU)

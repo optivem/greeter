@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { chromium, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { loadConfiguration, type TestConfig } from '../../../../config/configuration-loader.js';
 
-export interface MyShopBrowser {
+export interface MyGreeterBrowser {
   browser: Browser;
   context: BrowserContext;
   page: Page;
@@ -12,12 +12,12 @@ export function getConfiguration(): TestConfig {
   return loadConfiguration();
 }
 
-export function getMyShopApiBaseUrl(config: TestConfig = getConfiguration()): string {
-  return config.myShop.backendApiUrl;
+export function getMyGreeterApiBaseUrl(config: TestConfig = getConfiguration()): string {
+  return config.myGreeter.backendApiUrl;
 }
 
-export function getMyShopUiBaseUrl(config: TestConfig = getConfiguration()): string {
-  return config.myShop.frontendUrl;
+export function getMyGreeterUiBaseUrl(config: TestConfig = getConfiguration()): string {
+  return config.myGreeter.frontendUrl;
 }
 
 export function getErpBaseUrl(config: TestConfig = getConfiguration()): string {
@@ -33,16 +33,16 @@ export function createUniqueSku(baseSku: string): string {
   return `${baseSku}-${suffix}`;
 }
 
-export async function setUpMyShopBrowser(): Promise<MyShopBrowser> {
+export async function setUpMyGreeterBrowser(): Promise<MyGreeterBrowser> {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await context.newPage();
   return { browser, context, page };
 }
 
-export async function tearDownMyShopBrowser(myShopBrowser: MyShopBrowser | null): Promise<void> {
-  if (!myShopBrowser) return;
-  await myShopBrowser.page.close();
-  await myShopBrowser.context.close();
-  await myShopBrowser.browser.close();
+export async function tearDownMyGreeterBrowser(myGreeterBrowser: MyGreeterBrowser | null): Promise<void> {
+  if (!myGreeterBrowser) return;
+  await myGreeterBrowser.page.close();
+  await myGreeterBrowser.context.close();
+  await myGreeterBrowser.browser.close();
 }

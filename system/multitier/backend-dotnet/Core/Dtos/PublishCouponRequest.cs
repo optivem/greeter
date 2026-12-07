@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MyCompany.MyShop.Backend.Core.Dtos;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos;
 
 public class PublishCouponRequest : IValidatableObject
 {

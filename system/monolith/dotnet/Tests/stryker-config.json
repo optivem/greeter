@@ -1,8 +1,8 @@
 {
   "stryker-config": {
-    "project": "MyCompany.MyShop.Monolith.csproj",
+    "project": "MyCompany.MyGreeter.Monolith.csproj",
     "test-projects": [
-      "MyCompany.MyShop.Monolith.Tests.csproj"
+      "MyCompany.MyGreeter.Monolith.Tests.csproj"
     ],
     "reporters": [
       "html",

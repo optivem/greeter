@@ -5,11 +5,11 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Monolith.Core.Dtos;
-using MyCompany.MyShop.Monolith.Core.Services.External;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Services.External;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>
 /// The server-rendered storefront over HTTP (storefront-ux §2–§4): the public catalog, product and cart pages, the
@@ -225,7 +225,7 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/products/HP-15", response.Headers.Location!.ToString());
-        var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"), c => c.StartsWith("myshop.session=", StringComparison.Ordinal));
+        var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"), c => c.StartsWith("mygreeter.session=", StringComparison.Ordinal));
         Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
 
         var landed = await (await client.GetAsync("/products/HP-15")).Content.ReadAsStringAsync();
@@ -237,7 +237,7 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
         Assert.Contains("aria-label=\"Cart Line HP-15\"", cart);
         Assert.Contains("aria-label=\"Cart Item Count\">3<", cart);
         Assert.Contains("$2,099.97", cart);
-        Assert.DoesNotContain("myshop.session", cart);
+        Assert.DoesNotContain("mygreeter.session", cart);
     }
 
     [Fact]

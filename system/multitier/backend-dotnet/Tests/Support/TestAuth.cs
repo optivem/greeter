@@ -5,9 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using MyCompany.MyShop.Backend.Api.Security;
+using MyCompany.MyGreeter.Backend.Api.Security;
 
-namespace MyCompany.MyShop.Backend.Tests.Support;
+namespace MyCompany.MyGreeter.Backend.Tests.Support;
 
 /// <summary>
 /// Lets the real authentication pipeline (signature, issuer, audience, expiry checks, role mapping,
@@ -17,7 +17,7 @@ namespace MyCompany.MyShop.Backend.Tests.Support;
 public static class TestAuth
 {
     public const string Issuer = "http://localhost:8291/realms/shop";
-    public const string Audience = "shop-backend";
+    public const string Audience = "greeter-backend";
 
     private static readonly RsaSecurityKey SigningKey = NewKey("test-key");
 

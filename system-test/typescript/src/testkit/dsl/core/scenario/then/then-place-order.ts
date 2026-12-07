@@ -72,7 +72,7 @@ export class ThenResultStage implements PromiseLike<void> {
 
   private async _runOrderAssertions(orderNumber: string): Promise<void> {
     if (this._orderAssertions.length === 0) return;
-    const orderResult = await this.app.myShop().viewOrder({ orderNumber });
+    const orderResult = await this.app.myGreeter().viewOrder({ orderNumber });
     expect(orderResult.success).toBe(true);
     if (orderResult.success) {
       for (const fn of this._orderAssertions) fn(orderResult.value);
@@ -82,7 +82,7 @@ export class ThenResultStage implements PromiseLike<void> {
   private async _runCouponAssertions(): Promise<void> {
     for (const couponEntry of this._couponAssertions) {
       const resolvedCouponCode = this.useCaseContext.getParamValue(couponEntry.code);
-      const browseResult = await this.app.myShop().browseCoupons({});
+      const browseResult = await this.app.myGreeter().browseCoupons({});
       expect(browseResult.success).toBe(true);
       if (!browseResult.success) continue;
       const coupon = browseResult.value.coupons.find((c) => c.code === resolvedCouponCode);
@@ -112,7 +112,7 @@ export class ThenResultStage implements PromiseLike<void> {
     const resolvedCountry = shippingAddress ? undefined : this.useCaseContext.getParamValueOrLiteral(this.country);
 
     const startedAt = performance.now();
-    const result = await this.app.myShop('dynamic').placeOrder({
+    const result = await this.app.myGreeter('dynamic').placeOrder({
       sku: resolvedSku,
       quantity: this.quantity,
       country: resolvedCountry,

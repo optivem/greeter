@@ -298,7 +298,7 @@ jobs:
       SIM_REF: ${{ needs.build.outputs.simulators-image }}
       KEYCLOAK_REF: ${{ needs.build.outputs.keycloak-image }}
     steps:
-      # deploy-keycloak reconciles the shop-prod realm from files in the repo.
+      # deploy-keycloak reconciles the greeter-prod realm from files in the repo.
       - name: Checkout Commit
         uses: actions/checkout@v7
         with:
@@ -364,7 +364,7 @@ jobs:
           keycloak-domain: ${{ vars.KEYCLOAK_DOMAIN }}
           reconcile-prod-realm: 'true'
           frontend-origins: ${{ vars.PROD_DOMAIN && format('https://{0}', vars.PROD_DOMAIN) || '' }}
-          frontend-realm: shop-prod
+          frontend-realm: greeter-prod
 
       # The simulators keep their port, instance cap and flags; only the image changes.
       - name: Deploy External Systems
@@ -404,8 +404,8 @@ jobs:
         with:
           endpoints: |
             [
-              { "name": "MyShop UI", "url": "${{ env.UI_HEALTH_URL }}" },
-              { "name": "MyShop API", "url": "${{ env.API_HEALTH_URL }}" }
+              { "name": "MyGreeter UI", "url": "${{ env.UI_HEALTH_URL }}" },
+              { "name": "MyGreeter API", "url": "${{ env.API_HEALTH_URL }}" }
             ]
           max-attempts: '60'
           wait-seconds: '10'
@@ -417,7 +417,7 @@ jobs:
         with:
           endpoints: |
             [
-              { "name": "MyShop UI (${{ env.DOMAIN }})", "url": "https://${{ env.DOMAIN }}/" }
+              { "name": "MyGreeter UI (${{ env.DOMAIN }})", "url": "https://${{ env.DOMAIN }}/" }
             ]
           max-attempts: '30'
           wait-seconds: '10'

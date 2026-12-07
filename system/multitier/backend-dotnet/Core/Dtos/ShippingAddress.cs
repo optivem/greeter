@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MyCompany.MyShop.Backend.Core.Dtos;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos;
 
 /// <summary>
 /// The address an order is shipped to (and the tax country it is charged in). Null, empty and

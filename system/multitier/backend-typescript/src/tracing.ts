@@ -13,7 +13,7 @@ import { BatchLogRecordProcessor } from '@opentelemetry/sdk-logs';
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 
-const DEFAULT_SERVICE_NAME = 'myshop-backend-typescript';
+const DEFAULT_SERVICE_NAME = 'mygreeter-backend-typescript';
 
 function nonEmpty(value: string | undefined): string | undefined {
   return value !== undefined && value.trim() !== '' ? value : undefined;

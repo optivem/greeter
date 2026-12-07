@@ -40,7 +40,7 @@ export function getAuthConfig(
   return {
     keycloakUrl: keycloakUrl.replace(/\/+$/, ''),
     realm: valueOrDefault(runtime?.keycloakRealm, 'shop'),
-    clientId: valueOrDefault(runtime?.keycloakClientId, 'shop-frontend'),
+    clientId: valueOrDefault(runtime?.keycloakClientId, 'greeter-frontend'),
   };
 }
 

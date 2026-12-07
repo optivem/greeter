@@ -6,18 +6,18 @@ using Driver.Port.Dtos;
 namespace Dsl.Core.UseCase.UseCases;
 
 /// <summary>Runs axe on the page the last step left open (FT Step 4). UI channel only.</summary>
-public class CheckAccessibility : BaseMyShopUseCase<CheckAccessibilityResponse, CheckAccessibilityVerification>
+public class CheckAccessibility : BaseMyGreeterUseCase<CheckAccessibilityResponse, CheckAccessibilityVerification>
 {
-    public CheckAccessibility(IMyShopDriver driver, UseCaseContext context)
+    public CheckAccessibility(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
 
-    public override async Task<MyShopUseCaseResult<CheckAccessibilityResponse, CheckAccessibilityVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<CheckAccessibilityResponse, CheckAccessibilityVerification>> Execute()
     {
         var result = await _driver.CheckAccessibilityAsync(new CheckAccessibilityRequest());
 
-        return new MyShopUseCaseResult<CheckAccessibilityResponse, CheckAccessibilityVerification>(
+        return new MyGreeterUseCaseResult<CheckAccessibilityResponse, CheckAccessibilityVerification>(
             result,
             _context,
             (response, ctx) => new CheckAccessibilityVerification(response, ctx));

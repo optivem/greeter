@@ -7,7 +7,7 @@ namespace Dsl.Core.Scenario
     public class ExecutionResult<TSuccessResponse, TSuccessVerification>
         where TSuccessVerification : ResponseVerification<TSuccessResponse>
     {
-        internal ExecutionResult(MyShopUseCaseResult<TSuccessResponse, TSuccessVerification> result,
+        internal ExecutionResult(MyGreeterUseCaseResult<TSuccessResponse, TSuccessVerification> result,
             string? orderNumber, string? couponCode, Func<string, string>? customerUsernames = null)
         {
             _customerUsernames = customerUsernames;
@@ -24,7 +24,7 @@ namespace Dsl.Core.Scenario
 
         private readonly Func<string, string>? _customerUsernames;
 
-        public MyShopUseCaseResult<TSuccessResponse, TSuccessVerification> Result { get; }
+        public MyGreeterUseCaseResult<TSuccessResponse, TSuccessVerification> Result { get; }
 
         /// <summary>The username of the customer known in this scenario by the given alias, for assertions that name customers.</summary>
         public string CustomerUsername(string customerAlias)

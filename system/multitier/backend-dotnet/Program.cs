@@ -1,13 +1,13 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Backend.Api;
-using MyCompany.MyShop.Backend.Api.OpenApi;
-using MyCompany.MyShop.Backend.Api.Exception;
-using MyCompany.MyShop.Backend.Api.Observability;
-using MyCompany.MyShop.Backend.Api.Resilience;
-using MyCompany.MyShop.Backend.Api.Security;
-using MyCompany.MyShop.Backend.Core.Services;
-using MyCompany.MyShop.Backend.Core.Services.External;
-using MyCompany.MyShop.Backend.Data;
+using MyCompany.MyGreeter.Backend.Api;
+using MyCompany.MyGreeter.Backend.Api.OpenApi;
+using MyCompany.MyGreeter.Backend.Api.Exception;
+using MyCompany.MyGreeter.Backend.Api.Observability;
+using MyCompany.MyGreeter.Backend.Api.Resilience;
+using MyCompany.MyGreeter.Backend.Api.Security;
+using MyCompany.MyGreeter.Backend.Core.Services;
+using MyCompany.MyGreeter.Backend.Core.Services.External;
+using MyCompany.MyGreeter.Backend.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 // No "Server: Kestrel" header: it only tells a scanner what to aim at.

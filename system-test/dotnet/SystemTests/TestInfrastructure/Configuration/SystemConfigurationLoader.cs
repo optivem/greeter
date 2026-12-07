@@ -18,8 +18,8 @@ public static class SystemConfigurationLoader
         // Suffix matches externalSystemMode so stub/real suites in one tests.yaml
         // run can each get their own URL set.
         var suffix = "_" + externalSystemMode.ToString().ToUpper();
-        var shopUiBaseUrl = GetEnvVarOrDefault("MYSHOP_UI_BASE_URL" + suffix, GetValue(configuration, "MyShop:UiBaseUrl"));
-        var shopApiBaseUrl = GetEnvVarOrDefault("MYSHOP_API_BASE_URL" + suffix, GetValue(configuration, "MyShop:ApiBaseUrl"));
+        var shopUiBaseUrl = GetEnvVarOrDefault("MYGREETER_UI_BASE_URL" + suffix, GetValue(configuration, "MyGreeter:UiBaseUrl"));
+        var shopApiBaseUrl = GetEnvVarOrDefault("MYGREETER_API_BASE_URL" + suffix, GetValue(configuration, "MyGreeter:ApiBaseUrl"));
         var erpBaseUrl = GetEnvVarOrDefault("ERP_API_BASE_URL" + suffix, GetValue(configuration, "Erp:ApiBaseUrl"));
         var taxBaseUrl = GetEnvVarOrDefault("TAX_API_BASE_URL" + suffix, GetValue(configuration, "Tax:ApiBaseUrl"));
         var clockBaseUrl = GetEnvVarOrDefault("CLOCK_API_BASE_URL" + suffix, GetValue(configuration, "Clock:ApiBaseUrl"));

@@ -1,8 +1,8 @@
-# MyShop — Project Registration
+# MyGreeter — Project Registration
 
 | Field | Value |
 |-------|-------|
-| System Name | MyShop |
+| System Name | MyGreeter |
 | Repository | TODO: your repo URL |
 | Architecture | TODO: monolith or multitier |
 | Repository Strategy | TODO: monorepo or multirepo |

@@ -12,9 +12,9 @@ checkstyle {
 	configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
 }
 
-group = 'com.mycompany.myshop'
+group = 'com.mycompany.mygreeter'
 version = '0.0.1-SNAPSHOT'
-description = 'MyShop - Monolith'
+description = 'MyGreeter - Monolith'
 
 java {
 	toolchain {

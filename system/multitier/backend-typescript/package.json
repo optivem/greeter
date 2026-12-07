@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "0.0.1",
-  "description": "MyShop - Backend Service",
+  "description": "MyGreeter - Backend Service",
   "author": "Optivem",
   "private": true,
   "license": "MIT-0",

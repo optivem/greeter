@@ -1,14 +1,14 @@
 import type { AppContext, ChannelMode } from '../scenario/app-context.js';
 import { UseCaseContext } from '../shared/use-case-context.js';
 import { externalSystemModeFromEnv } from '../env.js';
-import { MyShopDsl } from './MyShopDsl.js';
+import { MyGreeterDsl } from './MyGreeterDsl.js';
 import { ClockDsl } from './external/clock/ClockDsl.js';
 import { ErpDsl } from './external/erp/ErpDsl.js';
 import { TaxDsl } from './external/tax/TaxDsl.js';
 
 export class UseCaseDsl {
   private readonly useCaseContext: UseCaseContext;
-  private _myShopDsl?: MyShopDsl;
+  private _myGreeterDsl?: MyGreeterDsl;
   private _clockDsl?: ClockDsl;
   private _erpDsl?: ErpDsl;
   private _taxDsl?: TaxDsl;
@@ -17,13 +17,13 @@ export class UseCaseDsl {
     this.useCaseContext = new UseCaseContext(externalSystemModeFromEnv());
   }
 
-  myShop(mode?: ChannelMode): MyShopDsl {
+  myGreeter(mode?: ChannelMode): MyGreeterDsl {
     if (mode) {
-      this._myShopDsl = new MyShopDsl(this.app.myShop(mode), this.useCaseContext);
+      this._myGreeterDsl = new MyGreeterDsl(this.app.myGreeter(mode), this.useCaseContext);
     } else {
-      this._myShopDsl ??= new MyShopDsl(this.app.myShop(mode), this.useCaseContext);
+      this._myGreeterDsl ??= new MyGreeterDsl(this.app.myGreeter(mode), this.useCaseContext);
     }
-    return this._myShopDsl;
+    return this._myGreeterDsl;
   }
 
   clock(): ClockDsl {

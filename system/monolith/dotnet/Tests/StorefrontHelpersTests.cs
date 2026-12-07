@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Http;
-using MyCompany.MyShop.Monolith.Core.Dtos;
-using MyCompany.MyShop.Monolith.Pages.Storefront;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Pages.Storefront;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>The storefront's display and rule helpers: money, quantity, the cart, catalog queries, addresses and return URLs.</summary>
 public class StorefrontHelpersTests

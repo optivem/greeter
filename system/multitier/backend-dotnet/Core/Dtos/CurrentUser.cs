@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Backend.Core.Dtos;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos;
 
 /// <summary>
 /// The authenticated caller: token subject, display username, whether they hold the ADMIN role, and the

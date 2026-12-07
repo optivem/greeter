@@ -25,7 +25,7 @@ public class WhenViewProfile : BaseWhen<ViewProfileResponse, ViewProfileVerifica
 
     protected override async Task<ExecutionResult<ViewProfileResponse, ViewProfileVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var viewProfile = shop.ViewProfile();
         if (_signInWhenAsked)
         {

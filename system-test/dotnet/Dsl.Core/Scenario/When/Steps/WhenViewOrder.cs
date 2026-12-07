@@ -37,7 +37,7 @@ public class ViewOrder : BaseWhen<ViewOrderResponse, ViewOrderVerification>, IWh
 
     protected override async Task<ExecutionResult<ViewOrderResponse, ViewOrderVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var viewOrder = shop.ViewOrder()
             .OrderNumber(_orderNumber);
         if (_signInWhenAsked)

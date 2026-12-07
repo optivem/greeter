@@ -1,8 +1,8 @@
 import { EncryptJWT, jwtDecrypt } from 'jose';
 import { authSettings } from './settings';
 
-export const SESSION_COOKIE = 'myshop_session';
-export const LOGIN_COOKIE = 'myshop_login';
+export const SESSION_COOKIE = 'mygreeter_session';
+export const LOGIN_COOKIE = 'mygreeter_login';
 
 const SESSION_TTL_SECONDS = 60 * 60;
 const LOGIN_TTL_SECONDS = 10 * 60;

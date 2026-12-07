@@ -1,5 +1,5 @@
 {
-  "name": "my-company-my-shop",
+  "name": "my-company-my-greeter",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {
@@ -41,9 +41,9 @@
     }
   },
   "mounts": [
-    "source=shop-gcloud-config,target=/home/vscode/.config/gcloud,type=volume",
-    "source=shop-gh-config,target=/home/vscode/.config/gh,type=volume",
-    "source=shop-claude-config,target=/home/vscode/.claude,type=volume",
+    "source=greeter-gcloud-config,target=/home/vscode/.config/gcloud,type=volume",
+    "source=greeter-gh-config,target=/home/vscode/.config/gh,type=volume",
+    "source=greeter-claude-config,target=/home/vscode/.claude,type=volume",
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.claude/commands,target=/home/vscode/.claude/commands,type=bind,readonly"
   ],
   "containerEnv": {

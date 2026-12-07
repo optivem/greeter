@@ -130,13 +130,13 @@ test('A7 - dsl/core declares no own *Request/*Response DTOs', () => {
   expect(violations, `DSL core must not declare its own *Request/*Response DTOs: ${violations.join('; ')}`).toEqual([]);
 });
 
-// A10 — every MyShopDriver operation takes a single *Request and returns Result<*Response, …> (strict).
+// A10 — every MyGreeterDriver operation takes a single *Request and returns Result<*Response, …> (strict).
 function findA10Violations(): { found: boolean; violations: string[] } {
   const violations: string[] = [];
   let found = false;
 
   for (const sf of sourceFiles) {
-    const iface = sf.getInterface('MyShopDriver');
+    const iface = sf.getInterface('MyGreeterDriver');
     if (!iface) continue;
     found = true;
 
@@ -158,8 +158,8 @@ function findA10Violations(): { found: boolean; violations: string[] } {
   return { found, violations };
 }
 
-test('A10 - every MyShopDriver method takes a *Request and returns a *Response', () => {
+test('A10 - every MyGreeterDriver method takes a *Request and returns a *Response', () => {
   const { found, violations } = findA10Violations();
-  expect(found, 'MyShopDriver interface not found').toBe(true);
-  expect(violations, `Every MyShopDriver method must take a single *Request and return Result<*Response, …>: ${violations.join('; ')}`).toEqual([]);
+  expect(found, 'MyGreeterDriver interface not found').toBe(true);
+  expect(violations, `Every MyGreeterDriver method must take a single *Request and return Result<*Response, …>: ${violations.join('; ')}`).toEqual([]);
 });

@@ -73,7 +73,7 @@ export class ThenBrowseOrderHistoryResultStage implements PromiseLike<void> {
     const resolvedOrderNumber = this.useCaseContext.getResultValue(this.orderNumber);
     const orderNumber = this.orderNumberPartOnly ? partOf(resolvedOrderNumber) : resolvedOrderNumber;
     const customer = this.customer ? this.customer() : null;
-    const result = await this.app.myShop('dynamic').browseOrderHistory({
+    const result = await this.app.myGreeter('dynamic').browseOrderHistory({
       orderNumber,
       page: this.page,
       size: this.size,

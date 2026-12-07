@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using MyCompany.MyShop.Monolith.Core.Dtos.Validation;
+using MyCompany.MyGreeter.Monolith.Core.Dtos.Validation;
 
-namespace MyCompany.MyShop.Monolith.Core.Dtos;
+namespace MyCompany.MyGreeter.Monolith.Core.Dtos;
 
 /// <summary>The caller's name and default shipping address. Null, empty and whitespace-only fields are rejected.</summary>
 public class UpdateProfileRequest

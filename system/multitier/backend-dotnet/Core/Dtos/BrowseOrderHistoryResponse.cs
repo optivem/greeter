@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
-using MyCompany.MyShop.Backend.Core.Dtos.Json;
-using MyCompany.MyShop.Backend.Core.Entities;
+using MyCompany.MyGreeter.Backend.Core.Dtos.Json;
+using MyCompany.MyGreeter.Backend.Core.Entities;
 
-namespace MyCompany.MyShop.Backend.Core.Dtos;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos;
 
 public class BrowseOrderHistoryResponse
 {

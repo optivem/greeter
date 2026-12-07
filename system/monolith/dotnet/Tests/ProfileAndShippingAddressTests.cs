@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>
 /// The HTTP half of the profile and of the shipping address on orders: the profile is the caller's own

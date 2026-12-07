@@ -198,7 +198,7 @@ public class PlaceOrder : BaseWhen<PlaceOrderResponse, PlaceOrderVerification>, 
 
     protected override async Task<ExecutionResult<PlaceOrderResponse, PlaceOrderVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var placeOrder = shop.PlaceOrder()
             .OrderNumber(_orderNumber)
             .Sku(_sku)

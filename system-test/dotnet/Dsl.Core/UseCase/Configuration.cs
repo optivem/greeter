@@ -27,8 +27,8 @@ public class Configuration
         this.channelMode = channelMode;
     }
 
-    public string MyShopUiBaseUrl => shopUiBaseUrl;
-    public string MyShopApiBaseUrl => shopApiBaseUrl;
+    public string MyGreeterUiBaseUrl => shopUiBaseUrl;
+    public string MyGreeterApiBaseUrl => shopApiBaseUrl;
     public string ErpBaseUrl => erpBaseUrl;
     public string TaxBaseUrl => taxBaseUrl;
     public string ClockBaseUrl => clockBaseUrl;

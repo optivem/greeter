@@ -1,4 +1,4 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import {
   BACK_TO_CATALOG,
   DECREASE,
@@ -8,11 +8,11 @@ import {
 import type { ViewProductResponse } from '../../../../driver/port/dtos/ViewProductResponse.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 import { ViewProductVerification } from './ViewProductVerification.js';
 
 /** SKUs are aliases, resolved to the values the ERP was given. */
-export class ViewProduct extends BaseMyShopUseCase<ViewProductResponse, ViewProductVerification> {
+export class ViewProduct extends BaseMyGreeterUseCase<ViewProductResponse, ViewProductVerification> {
   private _skuAlias = '';
   private _fromCatalog: boolean | null = null;
   private _cartSkuAlias: string | null = null;
@@ -22,7 +22,7 @@ export class ViewProduct extends BaseMyShopUseCase<ViewProductResponse, ViewProd
   private _addToCart: boolean | null = null;
   private _followUp: string | null = null;
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

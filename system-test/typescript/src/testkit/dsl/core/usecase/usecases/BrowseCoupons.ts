@@ -1,15 +1,15 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import type { BrowseCouponsResponse } from '../../../../driver/port/dtos/BrowseCouponsResponse.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 import { BrowseCouponsVerification } from './BrowseCouponsVerification.js';
 
-export class BrowseCoupons extends BaseMyShopUseCase<BrowseCouponsResponse, BrowseCouponsVerification> {
+export class BrowseCoupons extends BaseMyGreeterUseCase<BrowseCouponsResponse, BrowseCouponsVerification> {
   private _page?: string;
   private _size?: string;
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

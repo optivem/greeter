@@ -23,15 +23,15 @@ suites:
     name: Component
     # The same 13 component-test classes as backend-java: green here means the
     # clean-architecture implementation satisfies the identical behavioural spec.
-    command: .\gradlew.bat componentTest --tests 'com.mycompany.myshop.backend.component.*'
-    sampleTest: "shouldBeAbleToGoToMyShop"
+    command: .\gradlew.bat componentTest --tests 'com.mycompany.mygreeter.backend.component.*'
+    sampleTest: "shouldBeAbleToGoToMyGreeter"
     requiresDocker: true
   - id: provider-verification
     name: Provider Verification (Pact)
     # internal/ only: the counterparty is the frontend, whose consumer stub *is* the pact, so we
     # verify against a .pact file. Covers both the latest/ and legacy/ twins beneath it — see
     # docs/atdd/test-taxonomy.md.
-    command: .\gradlew.bat contractTest --tests 'com.mycompany.myshop.backend.contract.internal.*'
+    command: .\gradlew.bat contractTest --tests 'com.mycompany.mygreeter.backend.contract.internal.*'
     sampleTest: "verify"
     requiresDocker: true
   - id: external-contract

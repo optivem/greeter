@@ -28,9 +28,9 @@ runs:
           system/monolith/java|system/multitier/backend-java)
             ./gradlew checkstyleAll ;;
           system/monolith/dotnet)
-            dotnet format MyCompany.MyShop.Monolith.sln --verify-no-changes ;;
+            dotnet format MyCompany.MyGreeter.Monolith.sln --verify-no-changes ;;
           system/multitier/backend-dotnet)
-            dotnet format MyCompany.MyShop.Backend.slnx --verify-no-changes ;;
+            dotnet format MyCompany.MyGreeter.Backend.slnx --verify-no-changes ;;
           system/monolith/typescript|system/multitier/backend-typescript|system/multitier/frontend-react)
             npm run lint ;;
           *)

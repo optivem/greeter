@@ -313,8 +313,8 @@ public abstract class BaseThenResultOrder<TSuccessResponse, TSuccessVerification
         else
         {
             var shop = _checksShippingAddress
-                ? await _thenClause.App.MyShop(ChannelMode.Static, _thenClause.Channel!)
-                : await _thenClause.App.MyShop(_thenClause.Channel!);
+                ? await _thenClause.App.MyGreeter(ChannelMode.Static, _thenClause.Channel!)
+                : await _thenClause.App.MyGreeter(_thenClause.Channel!);
             var viewOrderResult = await shop.ViewOrder().OrderNumber(orderNumber).Execute();
             verification = viewOrderResult.ShouldSucceed();
         }

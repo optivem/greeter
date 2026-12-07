@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>A cart line that became an order.</summary>
 public sealed record PlacedLine(string Sku, int Quantity, string OrderNumber);
@@ -14,7 +14,7 @@ public sealed record RejectedLine(string Sku, int Quantity, string Reason);
 /// </summary>
 public sealed record CheckoutResult(IReadOnlyList<PlacedLine> Placed, IReadOnlyList<RejectedLine> Rejected)
 {
-    internal const string SessionKey = "myshop.lastCheckout";
+    internal const string SessionKey = "mygreeter.lastCheckout";
 
     public IEnumerable<string> PlacedSkus => Placed.Select(line => line.Sku);
 

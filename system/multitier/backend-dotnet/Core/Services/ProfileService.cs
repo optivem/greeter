@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Backend.Core.Dtos;
-using MyCompany.MyShop.Backend.Core.Entities;
-using MyCompany.MyShop.Backend.Data;
+using MyCompany.MyGreeter.Backend.Core.Dtos;
+using MyCompany.MyGreeter.Backend.Core.Entities;
+using MyCompany.MyGreeter.Backend.Data;
 
-namespace MyCompany.MyShop.Backend.Core.Services;
+namespace MyCompany.MyGreeter.Backend.Core.Services;
 
 /// <summary>
 /// The signed-in customer's profile, keyed by the token subject. The request is validated before it gets

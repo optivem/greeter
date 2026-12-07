@@ -34,7 +34,7 @@ export class JsonLogger extends ConsoleLogger {
     options: JsonLogOptions,
   ): void {
     super.printAsJson(message, { ...options, writeStreamType: 'stdout' });
-    logs.getLogger('myshop').emit({
+    logs.getLogger('mygreeter').emit({
       severityNumber: SEVERITY[options.logLevel],
       severityText: options.logLevel.toUpperCase(),
       body: typeof message === 'string' ? message : JSON.stringify(message),

@@ -11,7 +11,7 @@ kc="$1"
 realm="$2"
 realm_file="$3"
 : "${ADMIN_TOKEN:?ADMIN_TOKEN must hold a master admin token}"
-[[ "$realm" != "shop-prod" ]] || { echo "::error::Sign-up stays off in shop-prod; refusing to reconcile it"; exit 1; }
+[[ "$realm" != "greeter-prod" ]] || { echo "::error::Sign-up stays off in greeter-prod; refusing to reconcile it"; exit 1; }
 
 admin="${kc}/admin/realms/${realm}"
 auth=(-H "Authorization: Bearer ${ADMIN_TOKEN}" -H "Content-Type: application/json")
@@ -53,7 +53,7 @@ else
 fi
 
 # 4. The country claim on both login clients: the monolith reads it from the ID token, the backends from the access token.
-for client_id in shop-frontend shop-monolith; do
+for client_id in greeter-frontend greeter-monolith; do
   mapper="$(jq -c --arg c "$client_id" '.clients[] | select(.clientId == $c) | .protocolMappers[] | select(.name == "country")' "$realm_file")"
   [[ -n "$mapper" ]] || { echo "::error::${realm_file} has no country mapper on ${client_id}"; exit 1; }
   id="$(curl -fsS "${auth[@]}" "${admin}/clients?clientId=${client_id}" | jq -r '.[0].id // empty')"

@@ -3,12 +3,12 @@ import type { AddressInfo } from 'net';
 import { exportJWK, generateKeyPair, SignJWT, type KeyLike } from 'jose';
 
 export const TEST_ISSUER = 'http://test-idp.local/realms/shop';
-export const TEST_AUDIENCE = 'shop-backend';
+export const TEST_AUDIENCE = 'greeter-backend';
 
 /**
  * A minimal in-process identity provider for the component tests: it serves a real JWKS over HTTP
  * (so the backend exercises its real remote-key-set validation) and signs tokens the way Keycloak
- * would — realm roles under realm_access.roles, audience shop-backend.
+ * would — realm roles under realm_access.roles, audience greeter-backend.
  */
 export class TestIdp {
   private readonly server: http.Server;

@@ -7,21 +7,21 @@ name: drift
 # Sequence per architecture:
 #   1. Bring up Java's `real` and `stub` compose files. `db-migrate` applies
 #      the canonical Flyway migration set to each project's postgres-data
-#      volume (`my-shop-real_postgres-data`, `my-shop-stub_postgres-data`).
+#      volume (`my-greeter-real_postgres-data`, `my-greeter-stub_postgres-data`).
 #   2. Run the Java smoke-stub suite. (`gh optivem system-test run` preflights
 #      every system label in systems.yaml — both `real` and `stub` URLs
 #      must respond — so both compose stacks have to be up.)
 #   3. `docker compose down` Java's stacks. Containers go away; the named
 #      postgres-data volumes persist because we omit `-v`.
 #   4. Bring up TypeScript's `real` and `stub` compose files. They share
-#      compose project names (`my-shop-real`, `my-shop-stub`) with Java,
+#      compose project names (`my-greeter-real`, `my-greeter-stub`) with Java,
 #      so the existing postgres-data volumes are reused. Flyway re-runs,
 #      finds flyway_schema_history already populated, applies no new
 #      migrations. TS SUTs boot against the same schema.
 #   5. Run the TypeScript smoke-stub suite.
 #
 # Both suites green ⇒ the canonical migration set produces a schema that
-# both stacks read. The volume share via the `my-shop-stub` project name
+# both stacks read. The volume share via the `my-greeter-stub` project name
 # is the explicit drift signal — schema interop in both real and stub mode
 # is a bonus. .NET third leg deferred.
 #
@@ -207,7 +207,7 @@ jobs:
 
       # ---- Leg 2: TypeScript SUTs inherit the same migrated schemas ----
 
-      - name: Deploy TypeScript monolith real (reuses my-shop-real postgres-data)
+      - name: Deploy TypeScript monolith real (reuses my-greeter-real postgres-data)
         uses: optivem/actions/deploy-docker-compose@v1
         with:
           environment: drift
@@ -217,7 +217,7 @@ jobs:
           compose-file: docker-compose.pipeline.real.yml
           working-directory: docker/typescript/monolith
 
-      - name: Deploy TypeScript monolith stub (reuses my-shop-stub postgres-data)
+      - name: Deploy TypeScript monolith stub (reuses my-greeter-stub postgres-data)
         uses: optivem/actions/deploy-docker-compose@v1
         with:
           environment: drift
@@ -388,7 +388,7 @@ jobs:
           docker compose -f docker-compose.pipeline.real.yml down
         working-directory: docker/java/multitier
 
-      - name: Deploy TypeScript multitier real (reuses my-shop-real postgres-data)
+      - name: Deploy TypeScript multitier real (reuses my-greeter-real postgres-data)
         uses: optivem/actions/deploy-docker-compose@v1
         with:
           environment: drift
@@ -400,7 +400,7 @@ jobs:
           compose-file: docker-compose.pipeline.real.yml
           working-directory: docker/typescript/multitier
 
-      - name: Deploy TypeScript multitier stub (reuses my-shop-stub postgres-data)
+      - name: Deploy TypeScript multitier stub (reuses my-greeter-stub postgres-data)
         uses: optivem/actions/deploy-docker-compose@v1
         with:
           environment: drift

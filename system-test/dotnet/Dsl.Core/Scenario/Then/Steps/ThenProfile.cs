@@ -19,7 +19,7 @@ public class ThenProfile : BaseThenLookup<ViewProfileVerification>, IThenProfile
 
     /// <summary>The acting user's profile, fetched afresh with GET /api/account/profile.</summary>
     public static ThenProfile Refetched(UseCaseDsl app, Optivem.Testing.Channel channel, Func<Task> prelude) =>
-        new(app, prelude, async () => (await (await app.MyShop(channel)).ViewProfile().Execute()).ShouldSucceed());
+        new(app, prelude, async () => (await (await app.MyGreeter(channel)).ViewProfile().Execute()).ShouldSucceed());
 
     protected override Task<ViewProfileVerification> Fetch() => _fetch();
 

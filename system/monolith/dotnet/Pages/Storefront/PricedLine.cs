@@ -1,6 +1,6 @@
-using MyCompany.MyShop.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>One cart line at the current catalog price; <see cref="Product"/> is null when the catalog no longer offers the SKU.</summary>
 public sealed record PricedLine(string Sku, int Quantity, ViewProductDetailsResponse? Product, decimal LineTotal)

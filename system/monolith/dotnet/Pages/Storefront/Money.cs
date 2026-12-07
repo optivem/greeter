@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>Money display: one currency for every shipping country, with thousands separators and 2 decimals.</summary>
 public static class Money

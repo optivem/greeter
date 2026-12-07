@@ -1,11 +1,11 @@
-// The SPA cart lives in localStorage["myshop.cart"] as [{ sku, quantity }] (storefront-ux §6.3).
+// The SPA cart lives in localStorage["mygreeter.cart"] as [{ sku, quantity }] (storefront-ux §6.3).
 // Storage can be missing or throw (private mode, quota, disabled cookies), so every access is guarded
 // and the cart then simply lives in memory for this visit.
 
 import { clampQuantity } from '../utils/quantity';
 import type { CartLine } from './cart-context';
 
-export const CART_STORAGE_KEY = 'myshop.cart';
+export const CART_STORAGE_KEY = 'mygreeter.cart';
 
 function isCartLine(value: unknown): value is CartLine {
   if (typeof value !== 'object' || value === null) return false;

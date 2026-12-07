@@ -1,6 +1,6 @@
-# MyShop — Use Cases
+# MyGreeter — Use Cases
 
-This is the index of every MyShop use case. Each use case has its own folder here:
+This is the index of every MyGreeter use case. Each use case has its own folder here:
 
 - `use-case-narrative.md`: the narrative (actors, main success scenario, extensions).
 - `business-rules.md`: the numbered business rules, only when the use case has rules.
@@ -89,7 +89,7 @@ Secondary actors: ERP supplies product data (Place Order, Browse Catalog, View P
 
 ## Dependencies
 
-Each use case's narrative ends with a **Dependencies** section: which use cases its acceptance tests run, and which external systems they stub. The [README](../../../../README.md#use-case-dependencies) shows them all as one tree. They come from the test kit's scenario DSL ([Given steps](../../../../system-test/java/src/main/java/com/mycompany/myshop/testkit/dsl/core/scenario/given/steps), [Then steps](../../../../system-test/java/src/main/java/com/mycompany/myshop/testkit/dsl/core/scenario/then/steps), [default givens](../../../../system-test/java/src/main/java/com/mycompany/myshop/testkit/dsl/core/scenario/DefaultGivens.java)) and from what each use case's scenarios use:
+Each use case's narrative ends with a **Dependencies** section: which use cases its acceptance tests run, and which external systems they stub. The [README](../../../../README.md#use-case-dependencies) shows them all as one tree. They come from the test kit's scenario DSL ([Given steps](../../../../system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/scenario/given/steps), [Then steps](../../../../system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/scenario/then/steps), [default givens](../../../../system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/scenario/DefaultGivens.java)) and from what each use case's scenarios use:
 
 - **Use cases (Given):** the use cases a scenario runs to set itself up. A coupon is published through Publish Coupon. An order is placed through Place Order, then cancelled through Cancel Order or delivered through Deliver Order when the scenario needs that status. A saved profile goes through Manage Profile, and a new customer through Create Customer. A use case lists itself when its scenarios set up earlier state through it (an order already placed, a coupon that already exists).
 - **Use cases (Then):** the use cases a scenario runs to check its outcome. An order is read back through View Order, a coupon (with its usage count) through Browse Coupons, and a profile through Manage Profile. A Then that only checks the use case's own result is not listed.

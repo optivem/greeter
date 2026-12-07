@@ -39,7 +39,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod02-smoke.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: mod03-e2e
     name: mod03 - E2E
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod03/e2e
@@ -58,7 +58,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod04-smoke.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: mod04-e2e
     name: mod04 - E2E
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod04/e2e
@@ -77,7 +77,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod05-smoke.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: mod05-e2e
     name: mod05 - E2E
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod05/e2e
@@ -96,7 +96,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod06-smoke.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: mod06-e2e-api
     name: mod06 - E2E - API
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod06/e2e
@@ -126,7 +126,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod07-smoke.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: mod07-e2e-api
     name: mod07 - E2E - API
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod07/e2e
@@ -156,7 +156,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod08-smoke.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: mod08-e2e-api
     name: mod08 - E2E - API
     command: npx --no-install playwright test --project=e2e-test tests/legacy/mod08/e2e
@@ -187,7 +187,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod09-smoke-stub.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: mod09-smoke-real
     name: mod09 - Smoke (real)
     command: npx --no-install playwright test --project=smoke-test tests/legacy/mod09/smoke
@@ -197,7 +197,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/mod09-smoke-real.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: mod10-acceptance-api
     name: mod10 - Acceptance (stub) - API
     command: npx --no-install playwright test --project=acceptance-test --grep-invert '@isolated' tests/legacy/mod10/acceptance

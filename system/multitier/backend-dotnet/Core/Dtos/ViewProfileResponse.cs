@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Backend.Core.Dtos;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos;
 
 /// <summary>
 /// The caller's profile. The email always comes from the sign-in account; without a saved profile the

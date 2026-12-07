@@ -24,7 +24,7 @@ export async function placeGivenOrder(
 
   app.actAs(ctx.placingIdentity(order));
   try {
-    const placeResult = await app.myShop().placeOrder({
+    const placeResult = await app.myGreeter().placeOrder({
       sku: useCaseContext.getParamValue(order.sku),
       quantity: order.quantity,
       country: useCaseContext.getParamValueOrLiteral(order.country),
@@ -39,7 +39,7 @@ export async function placeGivenOrder(
     order.orderNumber = orderNumber;
 
     if (order.status === 'CANCELLED') {
-      const cancelResult = await app.myShop().cancelOrder({ orderNumber });
+      const cancelResult = await app.myGreeter().cancelOrder({ orderNumber });
       expect(cancelResult.success, `Given order '${alias}' could not be cancelled: ${JSON.stringify(cancelResult)}`).toBe(true);
     }
   } finally {
@@ -47,7 +47,7 @@ export async function placeGivenOrder(
   }
 
   if (order.status === 'DELIVERED' && order.orderNumber) {
-    const deliverResult = await app.myShop().deliverOrder({ orderNumber: order.orderNumber });
+    const deliverResult = await app.myGreeter().deliverOrder({ orderNumber: order.orderNumber });
     expect(deliverResult.success, `Given order '${alias}' could not be delivered: ${JSON.stringify(deliverResult)}`).toBe(true);
   }
 }

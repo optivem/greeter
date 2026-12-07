@@ -7,16 +7,16 @@ namespace SystemTests.Legacy.Mod03.E2eTests;
 
 public class PlaceOrderNegativeUiTest : BaseE2eTest
 {
-    protected override async Task SetMyShopRawAsync()
+    protected override async Task SetMyGreeterRawAsync()
     {
-        await SetUpMyShopBrowserAsync();
+        await SetUpMyGreeterBrowserAsync();
     }
 
     [Fact]
     public async Task ShouldRejectOrderWithNonIntegerQuantity()
     {
-        await shopUiPage!.GotoAsync(_configuration.MyShopUiBaseUrl);
-        await LoginToMyShopUiIfRequiredAsync();
+        await shopUiPage!.GotoAsync(_configuration.MyGreeterUiBaseUrl);
+        await LoginToMyGreeterUiIfRequiredAsync();
         await shopUiPage.Locator("a[href='/new-order']").ClickAsync();
 
         await shopUiPage.Locator("[aria-label=\"SKU\"]").FillAsync(CreateUniqueSku(Defaults.SKU));

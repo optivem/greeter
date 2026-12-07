@@ -1,6 +1,6 @@
 spring:
   application:
-    name: myShop
+    name: myGreeter
   # Boot 4 defaults HTTP JSON to Jackson 3; stay on the Jackson 2 mapper (spring-boot-jackson2) for now.
   http:
     converters:
@@ -70,7 +70,7 @@ management:
       probability: 1.0
   opentelemetry:
     resource-attributes:
-      "[service.name]": ${OTEL_SERVICE_NAME:myshop-monolith-java}
+      "[service.name]": ${OTEL_SERVICE_NAME:mygreeter-monolith-java}
 
 logging:
   structured:
@@ -89,10 +89,10 @@ auth:
   token-uri: ${AUTH_TOKEN_URI:${auth.issuer-uri}/protocol/openid-connect/token}
   jwk-set-uri: ${AUTH_JWK_SET_URI:${auth.issuer-uri}/protocol/openid-connect/certs}
   end-session-uri: ${AUTH_END_SESSION_URI:${auth.issuer-uri}/protocol/openid-connect/logout}
-  audience: ${AUTH_AUDIENCE:shop-backend}
-  client-id: ${AUTH_CLIENT_ID:shop-monolith}
+  audience: ${AUTH_AUDIENCE:greeter-backend}
+  client-id: ${AUTH_CLIENT_ID:greeter-monolith}
   # Clearly-marked test-realm value; supply a real secret via the environment outside local/pipeline stacks.
-  client-secret: ${AUTH_CLIENT_SECRET:shop-monolith-test-secret}
+  client-secret: ${AUTH_CLIENT_SECRET:greeter-monolith-test-secret}
 
 error:
   types:

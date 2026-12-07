@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using MyCompany.MyShop.Monolith.Core.Dtos.Json;
+using MyCompany.MyGreeter.Monolith.Core.Dtos.Json;
 
-namespace MyCompany.MyShop.Monolith.Core.Dtos;
+namespace MyCompany.MyGreeter.Monolith.Core.Dtos;
 
 public class BrowseCouponsResponse
 {

@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.Configuration;
-using MyCompany.MyShop.Backend.Core.Exceptions;
-using MyCompany.MyShop.Backend.Core.Services.External;
+using MyCompany.MyGreeter.Backend.Core.Exceptions;
+using MyCompany.MyGreeter.Backend.Core.Services.External;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Unit;
+namespace MyCompany.MyGreeter.Backend.Tests.Unit;
 
 /// <summary>
 /// The ERP gateway's product image fetch, with the ERP scripted at the HTTP boundary: the ERP's

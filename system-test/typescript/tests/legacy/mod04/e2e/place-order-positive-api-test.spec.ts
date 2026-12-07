@@ -2,7 +2,7 @@ import { apiTest as test, expect } from './base/BaseE2eTest.js';
 import { randomUUID } from 'node:crypto';
 import { assertThatResult } from '../../../../src/testkit/common/result-assert.js';
 
-test('shouldPlaceOrderForValidInput', async ({ myShopApiClient, erpClient }) => {
+test('shouldPlaceOrderForValidInput', async ({ myGreeterApiClient, erpClient }) => {
     const sku = `SKU-${randomUUID().substring(0, 8)}`;
 
     // Given: create product in real ERP
@@ -10,7 +10,7 @@ test('shouldPlaceOrderForValidInput', async ({ myShopApiClient, erpClient }) => 
     expect(productResult.success).toBe(true);
 
     // When: place order via API client
-    const result = await myShopApiClient.orders().placeOrder({ sku, quantity: '5', country: 'US' });
+    const result = await myGreeterApiClient.orders().placeOrder({ sku, quantity: '5', country: 'US' });
 
     // Then: place order should succeed
     expect(result.success).toBe(true);
@@ -18,7 +18,7 @@ test('shouldPlaceOrderForValidInput', async ({ myShopApiClient, erpClient }) => 
     expect(placedOrder.orderNumber).toMatch(/^ORD-/);
 
     // Then: view order returns full order details
-    const viewResult = await myShopApiClient.orders().viewOrder(placedOrder.orderNumber);
+    const viewResult = await myGreeterApiClient.orders().viewOrder(placedOrder.orderNumber);
     expect(viewResult.success).toBe(true);
     const order = assertThatResult(viewResult).getValue();
     expect(order.orderNumber).toBe(placedOrder.orderNumber);

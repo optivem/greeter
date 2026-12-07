@@ -76,7 +76,7 @@ Every name derives from the GitHub repo, or from the `SYSTEM_NAME` environment v
 | System name | `shop` |
 | GCP project | `shop-<random 6 hex>` |
 | Neon project | `shop` |
-| Secrets | `shop-db`, `shop-keycloak-admin-password`, `shop-monolith-client-secret`, `shop-monolith-session-secret` |
+| Secrets | `greeter-db`, `greeter-keycloak-admin-password`, `greeter-monolith-client-secret`, `greeter-monolith-session-secret` |
 | Databases | `shop_<arch>_<language>_<real\|stub\|qa\|production>` for every variant (`multitier`/`monolith` × `java`/`dotnet`/`typescript`, e.g. `shop_multitier_java_real`), `shop_keycloak` |
 
 Hyphens are valid in GCP names but not in unquoted Postgres identifiers, so database names replace them with underscores. The system name is limited to 14 characters because it prefixes Cloud Run service names, which are limited to 49 (e.g. `<system>-multitier-typescript-real-frontend`). The longest names, `<system>-multitier-typescript-production-{frontend,backend}`, leave only 8 (12 for multitier-dotnet): Terraform warns at plan time and the deploy fails early with the name if it's longer. The names can't simply be shortened, because the imported Keycloak realms hold redirect URIs built from them.
@@ -177,7 +177,7 @@ Not on the GCP bill: **Neon Postgres** bills through the Neon account (free plan
 
 ### Stages
 
-Every flavor has manual QA and production stages (`<flavor>-{qa,prod}-stage.yml`, thin callers of `_qa-stage.yml` / `_prod-stage.yml`). Each has its own services and database, and shares the one Keycloak through its own realm (`shop-qa`, `shop-prod`; see `docker/keycloak/Dockerfile`). `shop-prod` has no test client and no users, so add real users in the Keycloak admin console.
+Every flavor has manual QA and production stages (`<flavor>-{qa,prod}-stage.yml`, thin callers of `_qa-stage.yml` / `_prod-stage.yml`). Each has its own services and database, and shares the one Keycloak through its own realm (`greeter-qa`, `greeter-prod`; see `docker/keycloak/Dockerfile`). `greeter-prod` has no test client and no users, so add real users in the Keycloak admin console.
 
 ### What would start costing money
 

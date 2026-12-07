@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using MyCompany.MyShop.Monolith.Data;
+using MyCompany.MyGreeter.Monolith.Data;
 
-namespace MyCompany.MyShop.Monolith.Api.Observability;
+namespace MyCompany.MyGreeter.Monolith.Api.Observability;
 
 /// <summary>
 /// Liveness and readiness probes, public and without component details (parity with the Java backends' actuator

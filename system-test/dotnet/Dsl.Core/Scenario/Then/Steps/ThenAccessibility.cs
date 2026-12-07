@@ -11,7 +11,7 @@ internal static class ThenAccessibility
 {
     public static async Task ExpectPageIsAccessibleAsync(UseCaseDsl app, Channel channel)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, channel);
         (await shop.CheckAccessibility().Execute()).ShouldSucceed().NoViolations();
     }
 }

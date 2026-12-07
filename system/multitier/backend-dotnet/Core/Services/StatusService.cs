@@ -1,6 +1,6 @@
-using MyCompany.MyShop.Backend.Data;
+using MyCompany.MyGreeter.Backend.Data;
 
-namespace MyCompany.MyShop.Backend.Core.Services;
+namespace MyCompany.MyGreeter.Backend.Core.Services;
 
 /// <summary>
 /// Public reachability probes behind the storefront's first-load "waking up" dialog. Probing also wakes the

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace MyCompany.MyShop.Monolith.Core.Dtos.Json;
+namespace MyCompany.MyGreeter.Monolith.Core.Dtos.Json;
 
 /// <summary>
 /// Writes a response <c>decimal</c> as a JSON string with a fixed scale (e.g. <c>"20.00"</c>,

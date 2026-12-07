@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-namespace MyCompany.MyShop.Monolith.Api.Exception;
+namespace MyCompany.MyGreeter.Monolith.Api.Exception;
 
 public class ValidationProblemFilter : IActionFilter
 {

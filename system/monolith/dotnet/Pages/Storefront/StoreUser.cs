@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using MyCompany.MyShop.Monolith.Api.Security;
+using MyCompany.MyGreeter.Monolith.Api.Security;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>Who the header shows as signed in, and which links they get (storefront-ux §3).</summary>
 public sealed record StoreUser(string Username, bool Admin, bool CanPlaceOrder, string? GivenName = null, string? FamilyName = null)

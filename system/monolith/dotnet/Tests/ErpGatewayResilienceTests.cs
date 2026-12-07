@@ -2,13 +2,13 @@ using System.Net;
 using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Monolith.Api.Resilience;
-using MyCompany.MyShop.Monolith.Core.Exceptions;
-using MyCompany.MyShop.Monolith.Core.Services.External;
+using MyCompany.MyGreeter.Monolith.Api.Resilience;
+using MyCompany.MyGreeter.Monolith.Core.Exceptions;
+using MyCompany.MyGreeter.Monolith.Core.Services.External;
 using Polly.CircuitBreaker;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>
 /// The real ErpGateway behind the production resilience pipeline, with the ERP scripted at the HTTP

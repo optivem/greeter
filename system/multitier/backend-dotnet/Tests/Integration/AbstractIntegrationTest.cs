@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using MyCompany.MyShop.Backend.Data;
+using MyCompany.MyGreeter.Backend.Data;
 using Testcontainers.PostgreSql;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Integration;
+namespace MyCompany.MyGreeter.Backend.Tests.Integration;
 
 public abstract class AbstractIntegrationTest : IAsyncLifetime
 {

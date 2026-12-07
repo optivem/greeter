@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Backend.Core.Exceptions;
+namespace MyCompany.MyGreeter.Backend.Core.Exceptions;
 
 /// <summary>
 /// The ERP could not answer: it is unreachable, timed out, or returned an error status.

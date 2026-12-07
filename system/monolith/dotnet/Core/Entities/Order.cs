@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MyCompany.MyShop.Monolith.Core.Entities;
+namespace MyCompany.MyGreeter.Monolith.Core.Entities;
 
 [Table("orders")]
 public class Order

@@ -1,13 +1,13 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import type { SignUpRequest } from '../../../../driver/port/dtos/SignUpRequest.js';
 import type { SignUpResponse } from '../../../../driver/port/dtos/SignUpResponse.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import { VoidVerification } from '../../shared/void-verification.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 
 /** A visitor signs up (UC-013) with this account and shipping country (UI only). */
-export class SignUp extends BaseMyShopUseCase<SignUpResponse, VoidVerification> {
+export class SignUp extends BaseMyGreeterUseCase<SignUpResponse, VoidVerification> {
   private readonly request: SignUpRequest = {
     username: '',
     password: '',
@@ -17,7 +17,7 @@ export class SignUp extends BaseMyShopUseCase<SignUpResponse, VoidVerification> 
     country: '',
   };
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

@@ -54,7 +54,7 @@ export class ThenBrowseCouponsResultStage implements PromiseLike<void> {
     // The declared coupons (with their validity and usage limit) and any given orders, which may use them.
     await arrangeGiven(this.app, this.ctx, this.useCaseContext, { declaredOnly: true });
 
-    const result = await this.app.myShop('dynamic').browseCoupons({ page: this.page, size: this.size });
+    const result = await this.app.myGreeter('dynamic').browseCoupons({ page: this.page, size: this.size });
     if (this._expectSuccess) {
       expect(result.success, JSON.stringify(result)).toBe(true);
       if (result.success) {

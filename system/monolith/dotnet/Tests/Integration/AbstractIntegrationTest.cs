@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using MyCompany.MyShop.Monolith.Data;
+using MyCompany.MyGreeter.Monolith.Data;
 using Testcontainers.PostgreSql;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests.Integration;
+namespace MyCompany.MyGreeter.Monolith.Tests.Integration;
 
 public abstract class AbstractIntegrationTest : IAsyncLifetime
 {

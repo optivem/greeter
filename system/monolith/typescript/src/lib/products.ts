@@ -14,7 +14,7 @@ export interface ViewProductDetailsResponse {
   imageUrl: string | null;
 }
 
-/** Products are owned by the ERP; MyShop only proxies its catalog. ERP failures surface as ErpUnavailableError. */
+/** Products are owned by the ERP; MyGreeter only proxies its catalog. ERP failures surface as ErpUnavailableError. */
 export async function browseProducts(): Promise<ViewProductDetailsResponse[]> {
   const products = await getProducts();
   return products.map((product) => toResponse(product, product.id ?? ''));

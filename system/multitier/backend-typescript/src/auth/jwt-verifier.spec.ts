@@ -4,7 +4,7 @@ import { JwtVerifier } from './jwt-verifier';
 const config = {
   issuer: 'http://idp.test/realms/shop',
   jwkSetUri: 'http://idp.test/certs',
-  audience: 'shop-backend',
+  audience: 'greeter-backend',
 };
 
 describe('JwtVerifier', () => {

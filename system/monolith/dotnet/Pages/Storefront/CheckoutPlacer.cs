@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
-using MyCompany.MyShop.Monolith.Core.Dtos;
-using MyCompany.MyShop.Monolith.Core.Exceptions;
-using MyCompany.MyShop.Monolith.Core.Services;
-using MyCompany.MyShop.Monolith.Data;
-using ValidationException = MyCompany.MyShop.Monolith.Core.Exceptions.ValidationException;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Exceptions;
+using MyCompany.MyGreeter.Monolith.Core.Services;
+using MyCompany.MyGreeter.Monolith.Data;
+using ValidationException = MyCompany.MyGreeter.Monolith.Core.Exceptions.ValidationException;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>
 /// Places one order per cart line, in cart order, with the same shipping address and coupon (UC-009 BR-1,

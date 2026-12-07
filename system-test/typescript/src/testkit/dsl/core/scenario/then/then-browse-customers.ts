@@ -52,7 +52,7 @@ export class ThenBrowseCustomersResultStage implements PromiseLike<void> {
   private async _doExecute(): Promise<void> {
     await arrangeGiven(this.app, this.ctx, this.useCaseContext);
 
-    const result = await this.app.myShop('dynamic').browseCustomers({});
+    const result = await this.app.myGreeter('dynamic').browseCustomers({});
     if (this._expectSuccess) {
       expect(result.success, JSON.stringify(result)).toBe(true);
       if (result.success) {

@@ -50,7 +50,7 @@ on:
       # mapping is made once by setup-custom-domains.sh; here a set domain only becomes a CORS and
       # Keycloak origin, a deploy check, and the UI URL the smoke tests use. Empty keeps run.app only.
       domain:
-        description: 'Custom domain of the frontend (e.g. shop-qa.example.com); empty means run.app only'
+        description: 'Custom domain of the frontend (e.g. greeter-qa.example.com); empty means run.app only'
         required: false
         type: string
         default: ''
@@ -69,7 +69,7 @@ env:
   # Not VERSION: MSBuild reads env vars as properties, and $(Version) = an RC tag breaks the .NET
   # smoke harness's NuGet restore ("not a valid version string").
   RC_VERSION: ${{ inputs.version }}
-  REALM: ${{ inputs.stage == 'production' && 'shop-prod' || 'shop-qa' }}
+  REALM: ${{ inputs.stage == 'production' && 'greeter-prod' || 'greeter-qa' }}
   TEST_LANGUAGE: ${{ inputs.test-language || inputs.language }}
 
 jobs:
@@ -185,7 +185,7 @@ jobs:
           region: ${{ vars.GCP_REGION }}
           keycloak-domain: ${{ vars.KEYCLOAK_DOMAIN }}
           reconcile-prod-realm: ${{ inputs.stage == 'production' }}
-          # Sign-up (UC-013) on the existing shop-qa realm; production stays off.
+          # Sign-up (UC-013) on the existing greeter-qa realm; production stays off.
           reconcile-sign-up: ${{ inputs.stage == 'qa' }}
           frontend-origins: ${{ inputs.domain && format('https://{0}', inputs.domain) || '' }}
           frontend-realm: ${{ env.REALM }}
@@ -310,8 +310,8 @@ jobs:
       # Monolith runs the OIDC login itself, so it has to see the https the browser used, or Keycloak
       # rejects the redirect URI: the two forwarded-header settings cover Java and .NET (TypeScript reads
       # x-forwarded-proto itself). One instance, because Java and .NET keep sessions and login state in memory.
-      # Acceptance and QA realms carry the committed test secret. In production the shop-monolith secret
-      # comes from Secret Manager (deploy-keycloak sets the same value in the shop-prod realm), and so does
+      # Acceptance and QA realms carry the committed test secret. In production the greeter-monolith secret
+      # comes from Secret Manager (deploy-keycloak sets the same value in the greeter-prod realm), and so does
       # the TypeScript monolith's session secret (AUTH_SESSION_SECRET, seals its session cookies). Production
       # also runs the prod profile: SPRING_PROFILES_ACTIVE for Java (application-prod.yml), APP_PROFILE for .NET
       # and TypeScript; under it every backend refuses to start on a missing or test-default secret.
@@ -331,9 +331,9 @@ jobs:
               AUTH_ISSUER_URI:$issuer,
               AUTH_TOKEN_URI:($issuer + "/protocol/openid-connect/token"),
               AUTH_JWK_SET_URI:($issuer + "/protocol/openid-connect/certs"),
-              AUTH_AUDIENCE:"shop-backend",
+              AUTH_AUDIENCE:"greeter-backend",
               SERVER_FORWARDHEADERSSTRATEGY:"native", ASPNETCORE_FORWARDEDHEADERS_ENABLED:"true"}
-             + (if $stage == "production" then {SPRING_PROFILES_ACTIVE:"prod", APP_PROFILE:"prod"} else {AUTH_CLIENT_SECRET:"shop-monolith-test-secret"} end)' > "$env_file"
+             + (if $stage == "production" then {SPRING_PROFILES_ACTIVE:"prod", APP_PROFILE:"prod"} else {AUTH_CLIENT_SECRET:"greeter-monolith-test-secret"} end)' > "$env_file"
           secret_args=()
           if [[ "$STAGE" == production ]]; then
             secret_args=(--set-secrets "AUTH_CLIENT_SECRET=${SYSTEM}-monolith-client-secret:latest")
@@ -365,7 +365,7 @@ jobs:
               EXTERNAL_SYSTEM_MODE:"real", ALLOWED_ORIGINS:$origin,
               AUTH_ISSUER_URI:$issuer,
               AUTH_JWK_SET_URI:($issuer + "/protocol/openid-connect/certs"),
-              AUTH_AUDIENCE:"shop-backend"}
+              AUTH_AUDIENCE:"greeter-backend"}
              + (if $stage == "production" then {SPRING_PROFILES_ACTIVE:"prod", APP_PROFILE:"prod"} else {} end)' > "$env_file"
           gcloud run deploy "$BACKEND_NAME" \
             --image "${IMAGE_BASE}/${BACKEND_IMAGE}:${RC_VERSION}" --region "$REGION" --project "$PROJECT" \
@@ -382,15 +382,15 @@ jobs:
             --image "${IMAGE_BASE}/${FRONTEND_IMAGE}:${RC_VERSION}" --region "$REGION" --project "$PROJECT" \
             --service-account "$SA" --port 3000 \
             --min-instances 0 --max-instances 2 --allow-unauthenticated \
-            --set-env-vars "BACKEND_API_URL=${BACKEND_URL},KEYCLOAK_URL=${KEYCLOAK_URL},KEYCLOAK_REALM=${REALM},KEYCLOAK_CLIENT_ID=shop-frontend"
+            --set-env-vars "BACKEND_API_URL=${BACKEND_URL},KEYCLOAK_URL=${KEYCLOAK_URL},KEYCLOAK_REALM=${REALM},KEYCLOAK_CLIENT_ID=greeter-frontend"
 
       - name: Wait for Systems
         uses: optivem/actions/wait-for-endpoints@v1
         with:
           endpoints: |
             [
-              { "name": "MyShop UI", "url": "${{ env.UI_HEALTH_URL }}" },
-              { "name": "MyShop API", "url": "${{ env.API_HEALTH_URL }}" },
+              { "name": "MyGreeter UI", "url": "${{ env.UI_HEALTH_URL }}" },
+              { "name": "MyGreeter API", "url": "${{ env.API_HEALTH_URL }}" },
               { "name": "ERP", "url": "${{ env.SIM_URL }}/erp/health" },
               { "name": "Clock", "url": "${{ env.SIM_URL }}/clock/health" }
             ]
@@ -405,7 +405,7 @@ jobs:
         with:
           endpoints: |
             [
-              { "name": "MyShop UI (${{ env.DOMAIN }})", "url": "https://${{ env.DOMAIN }}/" }
+              { "name": "MyGreeter UI (${{ env.DOMAIN }})", "url": "https://${{ env.DOMAIN }}/" }
             ]
           max-attempts: '30'
           wait-seconds: '10'
@@ -413,7 +413,7 @@ jobs:
 
   # === Run Smoke Tests (in the test language): they need no login, so they work on every stage ===
   # They run anonymously on purpose. The test harnesses only request tokens from the test realm
-  # (`shop`), whose tokens a QA/production backend (realm shop-qa/shop-prod) rejects with 401,
+  # (`shop`), whose tokens a QA/production backend (realm greeter-qa/greeter-prod) rejects with 401,
   # so KEYCLOAK_URL[_REAL] must stay unset here (see the systems.yaml step).
   smoke:
     needs: [shared-images, deploy-stack]
@@ -444,13 +444,13 @@ jobs:
             ui="${DOMAIN:+https://${DOMAIN}}"; ui="${ui:-$(url "${p}-frontend")}"; api="$(url "${p}-backend")"
           fi
           {
-            echo "MYSHOP_UI_BASE_URL_REAL=${ui}"
-            echo "MYSHOP_API_BASE_URL_REAL=${api}"
+            echo "MYGREETER_UI_BASE_URL_REAL=${ui}"
+            echo "MYGREETER_API_BASE_URL_REAL=${api}"
             echo "ERP_API_BASE_URL_REAL=$(url "${p}-sim")/erp"
             echo "CLOCK_API_BASE_URL_REAL=$(url "${p}-sim")/clock"
             echo "TAX_API_BASE_URL_REAL=$(url "${p}-sim")/tax"
             echo "KEYCLOAK_BASE_URL=$(kc_url)"
-            # The identity-provider smoke test checks this stage's realm (shop-qa, shop-prod), anonymously.
+            # The identity-provider smoke test checks this stage's realm (greeter-qa, greeter-prod), anonymously.
             echo "KEYCLOAK_REALM=${REALM}"
           } >> "$GITHUB_ENV"
 
@@ -541,7 +541,7 @@ jobs:
           ui_name=Frontend api_name="Backend API" ui_health=""
           if [[ "$ARCHITECTURE" == monolith ]]; then
             ui_name=Monolith api_name="Monolith API"
-            ui_health=$'\n'"        healthUrl: ${MYSHOP_UI_BASE_URL_REAL}/health"
+            ui_health=$'\n'"        healthUrl: ${MYGREETER_UI_BASE_URL_REAL}/health"
           fi
           cat > "docker/${TEST_LANGUAGE}/${ARCHITECTURE}/systems.yaml" <<EOF
           systems:
@@ -550,9 +550,9 @@ jobs:
               containerName: cloud-real
               components:
                 - name: ${ui_name}
-                  url: ${MYSHOP_UI_BASE_URL_REAL}${ui_health}
+                  url: ${MYGREETER_UI_BASE_URL_REAL}${ui_health}
                 - name: ${api_name}
-                  url: ${MYSHOP_API_BASE_URL_REAL}/health
+                  url: ${MYGREETER_API_BASE_URL_REAL}/health
                 - name: Keycloak Realm
                   url: ${KEYCLOAK_BASE_URL}/realms/${REALM}
               externalSystems:

@@ -17,7 +17,7 @@ using Driver.Adapter.External.Tax;
 using Driver.Adapter.External.Identity;
 using Driver.Port.External.Identity;
 using Dsl.Core.External.Identity;
-using MyCompany.MyShop.SystemTest.Channel;
+using MyCompany.MyGreeter.SystemTest.Channel;
 
 namespace Dsl.Core;
 
@@ -29,7 +29,7 @@ public class UseCaseDsl : IAsyncDisposable
 
     private readonly UseCaseContext _context;
     private readonly Configuration _configuration;
-    private readonly Dictionary<string, MyShopDsl> _shops = new();
+    private readonly Dictionary<string, MyGreeterDsl> _shops = new();
     private UserIdentity _identity = UserIdentity.Default;
     private ErpDsl? _erp;
     private TaxDsl? _tax;
@@ -67,7 +67,7 @@ public class UseCaseDsl : IAsyncDisposable
         var account = _identityProvider.NewAccountCredentials();
         try
         {
-            var shop = await MyShop(ChannelMode.Dynamic, channel);
+            var shop = await MyGreeter(ChannelMode.Dynamic, channel);
             (await shop.SignUp()
                 .Account(account.Username, account.Password)
                 .Email(email ?? _identityProvider.NewAccountEmail(account))
@@ -114,7 +114,7 @@ public class UseCaseDsl : IAsyncDisposable
         return _admin.Value;
     }
 
-    /// <summary>Selects who MyShop operations are performed as, until changed again.</summary>
+    /// <summary>Selects who MyGreeter operations are performed as, until changed again.</summary>
     public void ActAs(UserIdentity identity)
     {
         _identity = identity;
@@ -135,31 +135,31 @@ public class UseCaseDsl : IAsyncDisposable
         }
     }
 
-    public async Task<MyShopDsl> MyShop(ChannelMode mode, Channel channel)
+    public async Task<MyGreeterDsl> MyGreeter(ChannelMode mode, Channel channel)
     {
-        var channelType = ResolveMyShopChannel(mode, channel);
-        return await GetOrCreateMyShop(channelType);
+        var channelType = ResolveMyGreeterChannel(mode, channel);
+        return await GetOrCreateMyGreeter(channelType);
     }
 
-    public async Task<MyShopDsl> MyShop(Channel channel)
+    public async Task<MyGreeterDsl> MyGreeter(Channel channel)
     {
-        return await MyShop(_configuration.ChannelMode, channel);
+        return await MyGreeter(_configuration.ChannelMode, channel);
     }
 
-    private async Task<MyShopDsl> GetOrCreateMyShop(string channelType)
+    private async Task<MyGreeterDsl> GetOrCreateMyGreeter(string channelType)
     {
         if (!_shops.TryGetValue(channelType, out var shop))
         {
-            var driver = await CreateMyShopDriverForChannelAsync(channelType);
+            var driver = await CreateMyGreeterDriverForChannelAsync(channelType);
             driver.UseScenarioAdmin(AdminAsync);
-            shop = await MyShopDsl.CreateAsync(driver, _context);
+            shop = await MyGreeterDsl.CreateAsync(driver, _context);
             _shops[channelType] = shop;
         }
         shop.ActAs(_identity);
         return shop;
     }
 
-    private static string ResolveMyShopChannel(ChannelMode mode, Channel channel)
+    private static string ResolveMyGreeterChannel(ChannelMode mode, Channel channel)
     {
         var channelType = mode switch
         {
@@ -171,7 +171,7 @@ public class UseCaseDsl : IAsyncDisposable
         return channelType;
     }
 
-    public async Task<MyShopDsl> ApiMyShop() => await GetOrCreateMyShop(StaticChannel);
+    public async Task<MyGreeterDsl> ApiMyGreeter() => await GetOrCreateMyGreeter(StaticChannel);
 
     public ErpDsl Erp() => GetOrCreate(ref _erp, () => new ErpDsl(CreateErpDriver(), _context));
 
@@ -182,12 +182,12 @@ public class UseCaseDsl : IAsyncDisposable
     public IdentityProviderDsl IdentityProvider() => GetOrCreate(ref _identityProviderDsl, () => new IdentityProviderDsl(
         _identityProvider ??= new KeycloakIdentityProviderDriver(_configuration.KeycloakBaseUrl), _context));
 
-    private async Task<IMyShopDriver> CreateMyShopDriverForChannelAsync(string channelType)
+    private async Task<IMyGreeterDriver> CreateMyGreeterDriverForChannelAsync(string channelType)
     {
         return channelType switch
         {
-            ChannelType.UI => await MyShopUiDriver.CreateAsync(_configuration.MyShopUiBaseUrl, _configuration.KeycloakBaseUrl),
-            ChannelType.API => new MyShopApiDriver(_configuration.MyShopApiBaseUrl, _configuration.KeycloakBaseUrl),
+            ChannelType.UI => await MyGreeterUiDriver.CreateAsync(_configuration.MyGreeterUiBaseUrl, _configuration.KeycloakBaseUrl),
+            ChannelType.API => new MyGreeterApiDriver(_configuration.MyGreeterApiBaseUrl, _configuration.KeycloakBaseUrl),
             _ => throw new InvalidOperationException($"Unknown channel type: {channelType}")
         };
     }

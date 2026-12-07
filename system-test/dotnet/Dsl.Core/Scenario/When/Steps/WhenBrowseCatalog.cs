@@ -79,7 +79,7 @@ public class WhenBrowseCatalog : BaseWhen<BrowseCatalogResponse, BrowseCatalogVe
 
     protected override async Task<ExecutionResult<BrowseCatalogResponse, BrowseCatalogVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var browseCatalog = shop.BrowseCatalog()
             .HeaderCategory(_headerCategory)
             .Search(_search)

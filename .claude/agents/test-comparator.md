@@ -12,7 +12,7 @@ You are the Test & Architecture Comparator. You compare system tests **and** the
 
 System tests live under `system-test/` with three language subdirectories:
 
-- **Java:** `system-test/java/src/test/java/com/optivem/shop/systemtest/{latest,legacy}/`
+- **Java:** `system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/{latest,legacy}/`
 - **.NET:** `system-test/dotnet/SystemTests/{Latest,Legacy}/`
 - **TypeScript:** `system-test/typescript/test/{latest,legacy}/`
 
@@ -46,12 +46,12 @@ The four-layer architecture lives alongside the tests. There is one shared set o
 #### Clients Layer (Driver Adapters)
 Low-level typed HTTP/UI/external-system clients that wrap raw API calls, plus driver adapters.
 
-- **Java:** `system-test/java/src/main/java/com/optivem/shop/testkit/driver/adapter/`
+- **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter/`
   - `shop/` — shop API/UI client adapters
   - `external/` — external system client adapters (clock, ERP, tax via WireMock)
   - `shared/` — shared HTTP/Playwright/WireMock infrastructure
 - **.NET:** `system-test/dotnet/Driver.Adapter/`
-  - `MyShop/` — shop API/UI client adapters
+  - `MyGreeter/` — shop API/UI client adapters
   - `External/` — external system client adapters
   - `Shared/` — shared HTTP/Playwright/WireMock infrastructure
 - **TypeScript:** `system-test/typescript/src/testkit/driver/adapter/`
@@ -59,30 +59,30 @@ Low-level typed HTTP/UI/external-system clients that wrap raw API calls, plus dr
 #### Driver Ports Layer
 Interfaces and DTOs that define the contract between tests and drivers.
 
-- **Java:** `system-test/java/src/main/java/com/optivem/shop/testkit/driver/port/`
+- **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/port/`
 - **.NET:** `system-test/dotnet/Driver.Port/`
-  - `MyShop/` — shop port DTOs (request/response types)
+  - `MyGreeter/` — shop port DTOs (request/response types)
   - `External/` — external system port DTOs
 - **TypeScript:** `system-test/typescript/src/testkit/driver/port/`
 
 #### Channels Layer
 Channel types (API, UI) and multi-channel test support infrastructure.
 
-- **Java:** `system-test/java/src/main/java/com/optivem/shop/testkit/channel/`
+- **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/channel/`
 - **.NET:** `system-test/dotnet/Channel/`
 - **TypeScript:** (check for channel-related files in `system-test/typescript/src/testkit/`)
 
 #### Use Case DSL Layer
 Fluent use-case builders for shop operations and external systems (clock, ERP, tax).
 
-- **Java:** `system-test/java/src/main/java/com/optivem/shop/testkit/dsl/core/usecase/`
+- **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/usecase/`
 - **.NET:** `system-test/dotnet/Dsl.Core/UseCase/`
 - **TypeScript:** `system-test/typescript/src/testkit/dsl/core/` (check for use case files)
 
 #### Scenario DSL Layer
 Given/when/then scenario builders, assume/precondition support, shared steps.
 
-- **Java:** `system-test/java/src/main/java/com/optivem/shop/testkit/dsl/core/scenario/`
+- **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/scenario/`
 - **.NET:**
   - Port (interfaces): `system-test/dotnet/Dsl.Port/` (Given/, When/, Then/, Assume/, IScenarioDsl.cs)
   - Core (implementation): `system-test/dotnet/Dsl.Core/Scenario/`
@@ -92,14 +92,14 @@ Given/when/then scenario builders, assume/precondition support, shared steps.
 #### DSL Ports Layer
 Interfaces that define the contract for the DSL (scenario steps, channel modes, external system modes).
 
-- **Java:** `system-test/java/src/main/java/com/optivem/shop/testkit/dsl/port/`
+- **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/port/`
 - **.NET:** `system-test/dotnet/Dsl.Port/`
 - **TypeScript:** `system-test/typescript/src/testkit/dsl/port/`
 
 #### Common Layer
 Shared utilities and configuration helpers used across all layers.
 
-- **Java:** `system-test/java/src/main/java/com/optivem/shop/testkit/common/`
+- **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/common/`
 - **.NET:** `system-test/dotnet/Common/`
 - **TypeScript:** `system-test/typescript/src/testkit/common/`
 
@@ -197,7 +197,7 @@ Compare the four-layer architecture infrastructure across languages. For each la
 
 ### 4. Use Case DSL Layer
 - Use case driver interfaces and implementations
-- MyShop use cases (orders, coupons, products)
+- MyGreeter use cases (orders, coupons, products)
 - External system use cases (clock, ERP, tax)
 - Stub vs real driver variants
 
@@ -396,7 +396,7 @@ Progression Mismatches:
 ### Clients Layer
 | Class/Interface          | Java | .NET | TypeScript | Match? |
 |--------------------------|------|------|------------|--------|
-| MyShopApiClient            |  Y   |  Y   |     Y      |  Full  |
+| MyGreeterApiClient            |  Y   |  Y   |     Y      |  Full  |
 
 Missing:
   - ...

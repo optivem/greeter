@@ -16,11 +16,11 @@ public abstract class BaseE2eTest : BaseClientTest
     public override async Task InitializeAsync()
     {
         await base.InitializeAsync();
-        await SetMyShopClientAsync();
+        await SetMyGreeterClientAsync();
         SetUpExternalClients();
     }
 
-    protected abstract Task SetMyShopClientAsync();
+    protected abstract Task SetMyGreeterClientAsync();
 
     protected static string CreateUniqueSku(string baseSku)
     {

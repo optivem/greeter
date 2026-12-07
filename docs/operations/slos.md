@@ -4,7 +4,7 @@
 
 ## SLOs
 
-Per backend service (`service` = `OTEL_SERVICE_NAME`, e.g. `shop-java-monolith`), over a 30-day window, health probes (`/livez`, `/readyz`, `/health`) left out:
+Per backend service (`service` = `OTEL_SERVICE_NAME`, e.g. `greeter-java-monolith`), over a 30-day window, health probes (`/livez`, `/readyz`, `/health`) left out:
 
 | SLO | Target | Error budget | Good event |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Caveat: the TypeScript monolith (Next.js) emits two server spans per API request
 
 ## Alert rules
 
-[`docker/observability/grafana/alerting/shop-slo-alerts.yaml`](../../docker/observability/grafana/alerting/shop-slo-alerts.yaml), provisioned into Grafana (folder **SLOs**) by the `otel-lgtm` service in every compose file:
+[`docker/observability/grafana/alerting/greeter-slo-alerts.yaml`](../../docker/observability/grafana/alerting/greeter-slo-alerts.yaml), provisioned into Grafana (folder **SLOs**) by the `otel-lgtm` service in every compose file:
 
 | Rule | Fires when | For | Severity |
 |---|---|---|---|
@@ -36,7 +36,7 @@ There is no contact point: a firing alert shows in **Alerting → Alert rules** 
 ## Try it
 
 1. Start a stack with the profile ([observability](../observability.md), Try it), e.g. the TypeScript monolith in stub mode.
-2. Stop the ERP stub: `docker stop my-shop-stub-external-system-stubs-1`.
+2. Stop the ERP stub: `docker stop my-greeter-stub-external-system-stubs-1`.
 3. Call an API that needs ERP about a hundred times: `for i in $(seq 1 100); do curl -s -o /dev/null localhost:3312/api/products; done` (it answers `503`).
 4. In Grafana, **Alerting → Alert rules → SLOs**: the fast burn rule goes Pending, then Firing after two minutes. Checked 2026-11-18 on the TypeScript monolith (the latency rule went Pending too: the failing calls wait for the ERP timeout).
 5. Start the stub again (`docker start ...`); the rules return to Normal once the 5-minute window is clean.

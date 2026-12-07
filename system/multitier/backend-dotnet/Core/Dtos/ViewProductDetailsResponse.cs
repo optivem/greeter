@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using MyCompany.MyShop.Backend.Core.Dtos.Json;
+using MyCompany.MyGreeter.Backend.Core.Dtos.Json;
 
-namespace MyCompany.MyShop.Backend.Core.Dtos;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos;
 
 /// <summary>One catalog product, as served by GET /api/products and GET /api/products/{sku}.</summary>
 public class ViewProductDetailsResponse

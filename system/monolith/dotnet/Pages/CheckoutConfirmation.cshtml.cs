@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using MyCompany.MyShop.Monolith.Api.Security;
-using MyCompany.MyShop.Monolith.Core.Dtos;
-using MyCompany.MyShop.Monolith.Pages.Storefront;
+using MyCompany.MyGreeter.Monolith.Api.Security;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
-namespace MyCompany.MyShop.Monolith.Pages
+namespace MyCompany.MyGreeter.Monolith.Pages
 {
     /// <summary>`/checkout/confirmation` (customers only, storefront-ux §4.5): the orders just placed, and the rejected lines.</summary>
     [Authorize(Roles = Roles.Customer)]

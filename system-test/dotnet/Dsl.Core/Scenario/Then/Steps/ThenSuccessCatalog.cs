@@ -93,7 +93,7 @@ public class ThenSuccessCatalog<TSuccessResponse, TSuccessVerification> : IThenC
     {
         _verifications.Add(async _ =>
         {
-            var shop = await _thenClause.App.MyShop(ChannelMode.Dynamic, _thenClause.Channel!);
+            var shop = await _thenClause.App.MyGreeter(ChannelMode.Dynamic, _thenClause.Channel!);
             (await shop.BrowseOrderHistory().Execute()).ShouldSucceed();
         });
         return this;

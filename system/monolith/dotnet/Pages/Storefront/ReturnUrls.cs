@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>Where "Sign in" and "Add to cart" send the visitor back to.</summary>
 public static class ReturnUrls

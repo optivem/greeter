@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Configuration;
-using MyCompany.MyShop.Backend.Api;
+using MyCompany.MyGreeter.Backend.Api;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Unit;
+namespace MyCompany.MyGreeter.Backend.Tests.Unit;
 
 public class ProductionConfigGuardTest
 {

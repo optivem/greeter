@@ -2,15 +2,15 @@ using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
-using MyCompany.MyShop.Monolith.Core.Dtos;
-using MyCompany.MyShop.Monolith.Core.Entities;
-using MyCompany.MyShop.Monolith.Core.Exceptions;
-using MyCompany.MyShop.Monolith.Core.Services;
-using MyCompany.MyShop.Monolith.Core.Services.External;
-using MyCompany.MyShop.Monolith.Data;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Entities;
+using MyCompany.MyGreeter.Monolith.Core.Exceptions;
+using MyCompany.MyGreeter.Monolith.Core.Services;
+using MyCompany.MyGreeter.Monolith.Core.Services.External;
+using MyCompany.MyGreeter.Monolith.Data;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>
 /// The service half of the shipping address, the admin customer filter and the profile: the real services

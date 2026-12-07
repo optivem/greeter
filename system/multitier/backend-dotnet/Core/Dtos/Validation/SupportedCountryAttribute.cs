@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MyCompany.MyShop.Backend.Core.Dtos.Validation;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos.Validation;
 
 /// <summary>
 /// A non-empty value must be exactly one of the countries the shop ships to. An empty value passes:

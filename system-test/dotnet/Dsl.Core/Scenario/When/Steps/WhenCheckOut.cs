@@ -90,7 +90,7 @@ public class WhenCheckOut : BaseWhen<CheckOutResponse, CheckOutVerification>, IW
     protected override async Task<ExecutionResult<CheckOutResponse, CheckOutVerification>> Execute(UseCaseDsl app)
     {
         var erpChanges = _changedPriceSku != null || _withdrawnSku != null;
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var checkOut = shop.CheckOut();
         if (erpChanges)
         {

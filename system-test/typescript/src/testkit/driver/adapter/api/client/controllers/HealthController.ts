@@ -9,7 +9,7 @@ export class HealthController {
     const response = await fetch(`${this.baseUrl}/health`);
     if (response.ok) return success(undefined);
     return failure({
-      message: `MyShop API not available: ${response.status}`,
+      message: `MyGreeter API not available: ${response.status}`,
       fieldErrors: [],
     });
   }
@@ -19,7 +19,7 @@ export class HealthController {
     const response = await fetch(`${this.baseUrl}/readyz`);
     if (response.ok) return success(undefined);
     return failure({
-      message: `MyShop API not ready (${this.baseUrl}/readyz): ${response.status} ${(await response.text()).slice(0, 300)}`,
+      message: `MyGreeter API not ready (${this.baseUrl}/readyz): ${response.status} ${(await response.text()).slice(0, 300)}`,
       fieldErrors: [],
     });
   }

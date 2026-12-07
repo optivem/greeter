@@ -1,11 +1,11 @@
 using System.Net;
 using Microsoft.Extensions.Configuration;
-using MyCompany.MyShop.Monolith.Core.Exceptions;
-using MyCompany.MyShop.Monolith.Core.Services;
-using MyCompany.MyShop.Monolith.Core.Services.External;
+using MyCompany.MyGreeter.Monolith.Core.Exceptions;
+using MyCompany.MyGreeter.Monolith.Core.Services;
+using MyCompany.MyGreeter.Monolith.Core.Services.External;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>ProductService proxies the ERP catalog; the ERP is stubbed at the HTTP boundary of ErpGateway.</summary>
 public class ProductServiceTests

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MyCompany.MyShop.Backend.Core.Entities;
+namespace MyCompany.MyGreeter.Backend.Core.Entities;
 
 /// <summary>
 /// One answered <c>POST /api/orders</c>, keyed by the caller and their <c>Idempotency-Key</c> header, so a

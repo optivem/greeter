@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using MyCompany.MyShop.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
 
-namespace MyCompany.MyShop.Monolith.Api.Security;
+namespace MyCompany.MyGreeter.Monolith.Api.Security;
 
 /// <summary>
 /// Resolves the caller from the authenticated principal (the token's <c>sub</c>, <c>preferred_username</c>,

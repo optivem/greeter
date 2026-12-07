@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Polly;
-using MyCompany.MyShop.Monolith.Core.Dtos.External;
+using MyCompany.MyGreeter.Monolith.Core.Dtos.External;
 
-namespace MyCompany.MyShop.Monolith.Core.Services.External;
+namespace MyCompany.MyGreeter.Monolith.Core.Services.External;
 
 public class ClockGateway
 {

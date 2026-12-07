@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Configuration;
-using MyCompany.MyShop.Monolith.Api;
+using MyCompany.MyGreeter.Monolith.Api;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 public class ProductionConfigGuardTests
 {

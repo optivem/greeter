@@ -12,11 +12,11 @@ namespace SystemTests.Legacy.Mod04.E2eTests;
 
 public class ApiAuthorizationTest : BaseE2eTest
 {
-    protected override Task SetMyShopClientAsync()
+    protected override Task SetMyGreeterClientAsync()
     {
         Skip.If(string.IsNullOrWhiteSpace(_configuration.KeycloakBaseUrl),
             "Authorization tests require KEYCLOAK_URL to be set");
-        SetUpMyShopApiClient();
+        SetUpMyGreeterApiClient();
         return Task.CompletedTask;
     }
 

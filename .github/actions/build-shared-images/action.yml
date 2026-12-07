@@ -59,12 +59,12 @@ runs:
           fi
           echo "${name#shop-}=${ref}" >> "$GITHUB_OUTPUT"
         }
-        build shop-db-migrate "$SOURCE" system/db
-        build shop-keycloak . docker/keycloak
+        build greeter-db-migrate "$SOURCE" system/db
+        build greeter-keycloak . docker/keycloak
         # Simulators and stubs build from external-systems/ (both ship external-systems/erp-images),
         # so both are tagged by that tree hash and rebuilt when either of them or the images change.
-        build shop-simulators "$SOURCE" external-systems -f "${SOURCE}/external-systems/simulators/Dockerfile"
-        build shop-stubs "$SOURCE" external-systems -f "${SOURCE}/external-systems/stubs/Dockerfile"
+        build greeter-simulators "$SOURCE" external-systems -f "${SOURCE}/external-systems/simulators/Dockerfile"
+        build greeter-stubs "$SOURCE" external-systems -f "${SOURCE}/external-systems/stubs/Dockerfile"
 
     # Cloud Run deploys public GHCR images directly, with no credentials. A package GHCR created
     # private (the default for a new package unless it inherits the repo's visibility) would only

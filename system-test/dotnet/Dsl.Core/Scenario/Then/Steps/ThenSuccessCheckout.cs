@@ -42,7 +42,7 @@ public class ThenSuccessCheckout<TSuccessResponse, TSuccessVerification> : IThen
         {
             var orderNumbers = new List<string>();
             verification.ForEachConfirmedOrder(orderNumbers.Add);
-            var shop = await thenClause.App.MyShop(thenClause.Channel!);
+            var shop = await thenClause.App.MyGreeter(thenClause.Channel!);
             var placed = new List<KeyValuePair<string, string?>>();
             foreach (var orderNumber in orderNumbers)
             {

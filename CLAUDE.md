@@ -1,4 +1,4 @@
-# MyShop Repo Guidelines
+# MyGreeter Repo Guidelines
 
 ## Git hooks (one-time setup per clone)
 

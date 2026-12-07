@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MyCompany.MyShop.Monolith.Core.Dtos;
+namespace MyCompany.MyGreeter.Monolith.Core.Dtos;
 
 public class PublishCouponRequest : IValidatableObject
 {

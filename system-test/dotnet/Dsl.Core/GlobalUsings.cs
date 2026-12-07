@@ -1,1 +1,1 @@
-global using MyCompany.MyShop.SystemTest.Channel;
+global using MyCompany.MyGreeter.SystemTest.Channel;

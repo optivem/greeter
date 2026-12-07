@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace MyCompany.MyShop.Monolith.Controllers;
+namespace MyCompany.MyGreeter.Monolith.Controllers;
 
 [ApiController]
 [Route("")]

@@ -22,7 +22,7 @@ systems:
   - label: stub
     description: External System Stubs
     composeFile: docker-compose.local.stub.yml
-    containerName: my-shop-stub
+    containerName: my-greeter-stub
     components:
       - name: Monolith
         url: http://localhost:3212
@@ -44,7 +44,7 @@ systems:
   - label: real
     description: External System Test Instances
     composeFile: docker-compose.local.real.yml
-    containerName: my-shop-real
+    containerName: my-greeter-real
     components:
       - name: Monolith
         url: http://localhost:3211

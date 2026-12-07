@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: my-shop-meta-bump-all
+  group: my-greeter-meta-bump-all
 
 permissions:
   contents: write

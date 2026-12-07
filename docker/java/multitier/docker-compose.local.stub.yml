@@ -1,4 +1,4 @@
-name: my-shop-stub
+name: my-greeter-stub
 
 services:
 
@@ -13,7 +13,7 @@ services:
       - BACKEND_API_URL=http://backend:8081
       - KEYCLOAK_URL=http://localhost:8192
       - KEYCLOAK_REALM=shop
-      - KEYCLOAK_CLIENT_ID=shop-frontend
+      - KEYCLOAK_CLIENT_ID=greeter-frontend
     depends_on:
       backend:
         condition: service_healthy
@@ -22,7 +22,7 @@ services:
 
   backend:
     # Per-language tag: the project name above is shared by every language, so the default image name would be too.
-    image: my-shop-java-multitier-backend:local
+    image: my-greeter-java-multitier-backend:local
     build:
       context: ../../../system/multitier/backend-java
       dockerfile: Dockerfile
@@ -60,8 +60,8 @@ services:
       - EXTERNAL_SYSTEM_MODE=stub
       - AUTH_ISSUER_URI=http://localhost:8192/realms/shop
       - AUTH_JWK_SET_URI=http://keycloak:8080/realms/shop/protocol/openid-connect/certs
-      - AUTH_AUDIENCE=shop-backend
-      - OTEL_SERVICE_NAME=shop-java-multitier-backend
+      - AUTH_AUDIENCE=greeter-backend
+      - OTEL_SERVICE_NAME=greeter-java-multitier-backend
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
     depends_on:

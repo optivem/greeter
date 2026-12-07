@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Monolith.Core.Exceptions;
+using MyCompany.MyGreeter.Monolith.Core.Exceptions;
 
-namespace MyCompany.MyShop.Monolith.Api.Exception;
+namespace MyCompany.MyGreeter.Monolith.Api.Exception;
 
 public class GlobalExceptionHandler : IExceptionHandler
 {

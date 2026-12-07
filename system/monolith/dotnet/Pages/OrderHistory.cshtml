@@ -1,6 +1,6 @@
 @page "/order-history"
-@model MyCompany.MyShop.Monolith.Pages.OrderHistoryModel
-@using MyCompany.MyShop.Monolith.Pages.Storefront
+@model MyCompany.MyGreeter.Monolith.Pages.OrderHistoryModel
+@using MyCompany.MyGreeter.Monolith.Pages.Storefront
 @{
     var isAdmin = User.IsInRole("ADMIN");
     var listTitle = isAdmin ? "All orders" : "My orders";

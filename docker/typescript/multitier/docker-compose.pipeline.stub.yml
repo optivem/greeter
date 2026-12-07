@@ -1,4 +1,4 @@
-name: my-shop-stub
+name: my-greeter-stub
 
 services:
 
@@ -11,7 +11,7 @@ services:
       - BACKEND_API_URL=http://backend:8081
       - KEYCLOAK_URL=http://localhost:8392
       - KEYCLOAK_REALM=shop
-      - KEYCLOAK_CLIENT_ID=shop-frontend
+      - KEYCLOAK_CLIENT_ID=greeter-frontend
     depends_on:
       backend:
         condition: service_healthy
@@ -48,8 +48,8 @@ services:
       - EXTERNAL_SYSTEM_MODE=stub
       - AUTH_ISSUER_URI=http://localhost:8392/realms/shop
       - AUTH_JWK_SET_URI=http://keycloak:8080/realms/shop/protocol/openid-connect/certs
-      - AUTH_AUDIENCE=shop-backend
-      - OTEL_SERVICE_NAME=shop-typescript-multitier-backend
+      - AUTH_AUDIENCE=greeter-backend
+      - OTEL_SERVICE_NAME=greeter-typescript-multitier-backend
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
     depends_on:

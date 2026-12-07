@@ -1,4 +1,4 @@
-@using MyCompany.MyShop.Monolith.Pages.Storefront
+@using MyCompany.MyGreeter.Monolith.Pages.Storefront
 @inject StoreChrome Chrome
 @{
     var storeUser = Chrome.User;
@@ -12,7 +12,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(string.IsNullOrEmpty(title) ? "MyShop" : title + " · MyShop")</title>
+    <title>@(string.IsNullOrEmpty(title) ? "MyGreeter" : title + " · MyGreeter")</title>
     @* Bootstrap 5.3 re-themed by the Market tokens (market.css) with Manrope self-hosted from Fontsource: the same look as frontend-react.
        The vendored libraries under wwwroot/lib keep no dist/ folder: copy tools skip dist/ as build output. *@
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />

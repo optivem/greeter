@@ -6,7 +6,7 @@ import type { ErpProductImage } from '../dtos/external/erp-product-image.dto';
 import { NotExistValidationException } from '../exceptions/not-exist-validation.exception';
 import { ErpGateway } from './external/erp.gateway';
 
-/** Products are owned by the ERP; MyShop only proxies its catalog. */
+/** Products are owned by the ERP; MyGreeter only proxies its catalog. */
 @Injectable()
 export class ProductService {
   constructor(private readonly erpGateway: ErpGateway) {}

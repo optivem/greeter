@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using MyCompany.MyShop.Monolith.Core.Entities;
-using MyCompany.MyShop.Monolith.Core.Services;
-using MyCompany.MyShop.Monolith.Core.Services.External;
+using MyCompany.MyGreeter.Monolith.Core.Entities;
+using MyCompany.MyGreeter.Monolith.Core.Services;
+using MyCompany.MyGreeter.Monolith.Core.Services.External;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests.Integration;
+namespace MyCompany.MyGreeter.Monolith.Tests.Integration;
 
 [Trait("Category", "Integration")]
 public class OrderRepositoryIntegrationTest : AbstractIntegrationTest

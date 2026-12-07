@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using MyCompany.MyShop.Backend.Core.Dtos.Validation;
+using MyCompany.MyGreeter.Backend.Core.Dtos.Validation;
 
-namespace MyCompany.MyShop.Backend.Core.Dtos;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos;
 
 public class PlaceOrderRequest
 {

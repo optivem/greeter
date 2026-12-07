@@ -7,11 +7,11 @@ using Dsl.Core.Shared;
 namespace Dsl.Core.UseCase.UseCases;
 
 /// <summary>A visitor signs up (UC-013) with this account and shipping country (UI only).</summary>
-public class SignUp : BaseMyShopUseCase<VoidValue, VoidVerification>
+public class SignUp : BaseMyGreeterUseCase<VoidValue, VoidVerification>
 {
     private readonly SignUpRequest _request = new();
 
-    public SignUp(IMyShopDriver driver, UseCaseContext context)
+    public SignUp(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -42,11 +42,11 @@ public class SignUp : BaseMyShopUseCase<VoidValue, VoidVerification>
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<VoidValue, VoidVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<VoidValue, VoidVerification>> Execute()
     {
         var result = await _driver.SignUpAsync(_request).MapVoidAsync();
 
-        return new MyShopUseCaseResult<VoidValue, VoidVerification>(
+        return new MyGreeterUseCaseResult<VoidValue, VoidVerification>(
             result,
             _context,
             (response, ctx) => new VoidVerification(response, ctx));

@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>12.0</LangVersion>
-    <RootNamespace>MyCompany.MyShop.SystemTest.Driver</RootNamespace>
+    <RootNamespace>MyCompany.MyGreeter.SystemTest.Driver</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

@@ -119,7 +119,7 @@ run_phase() {
 }
 
 # Monolith and multitier map the same host ports (31xx, 81xx, 91xx) and share the compose
-# project names (my-shop-real, my-shop-stub), so a stack of the other architecture that is still
+# project names (my-greeter-real, my-greeter-stub), so a stack of the other architecture that is still
 # up (an earlier run, `gh optivem system start`, ./run-local.sh) fails this run's start with
 # "port is already allocated". Tear it down first, for every language: stopping a stack that is
 # not running is a no-op. The -legacy configs share their sibling's compose files, so the plain

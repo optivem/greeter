@@ -25,7 +25,7 @@ public class WhenBrowseCustomers : BaseWhen<BrowseCustomersResponse, BrowseCusto
 
     protected override async Task<ExecutionResult<BrowseCustomersResponse, BrowseCustomersVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var result = await shop.BrowseCustomers().Execute();
 
         return new ExecutionResultBuilder<BrowseCustomersResponse, BrowseCustomersVerification>(result)

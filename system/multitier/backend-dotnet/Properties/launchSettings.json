@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "MyCompany.MyShop.Backend": {
+    "MyCompany.MyGreeter.Backend": {
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": false,

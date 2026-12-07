@@ -71,7 +71,7 @@ public class GivenCoupon : BaseGiven, IGivenCoupon
 
     internal override async Task Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(Channel!);
+        var shop = await app.MyGreeter(Channel!);
         (await shop.PublishCoupon()
             .CouponCode(_couponCode)
             .DiscountRate(_discountRate)

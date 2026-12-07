@@ -169,9 +169,9 @@ How each language marks and runs them:
 
 Local stacks keep their Postgres data between runs, also across
 `gh optivem system start --restart`: it lives in the named docker volumes
-`my-shop-stub_postgres-data` and `my-shop-real_postgres-data`, and every
+`my-greeter-stub_postgres-data` and `my-greeter-real_postgres-data`, and every
 language and architecture shares the same two (the compose project names are
-`my-shop-stub` / `my-shop-real` everywhere). Over many runs they fill up with
+`my-greeter-stub` / `my-greeter-real` everywhere). Over many runs they fill up with
 test orders and coupons (5k+ orders seen), which slows the admin list pages and
 makes a local run differ from CI, where every runner starts empty.
 
@@ -179,8 +179,8 @@ To start from an empty database:
 
 ```bash
 gh optivem system stop                     # compose down; Keycloak's dev DB lives in its container, so this resets users too
-docker ps --filter name=my-shop            # must print no containers
-docker volume rm my-shop-stub_postgres-data my-shop-real_postgres-data
+docker ps --filter name=my-greeter            # must print no containers
+docker volume rm my-greeter-stub_postgres-data my-greeter-real_postgres-data
 gh optivem system start --restart          # db-migrate re-creates the schema
 ```
 

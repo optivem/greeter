@@ -6,9 +6,9 @@ import type { AssumeRunning as IAssumeRunning } from '../../../port/assume/steps
 export class AssumeStage implements IAssumeStage {
   constructor(private readonly app: AppContext) {}
 
-  myShop(): AssumeRunning {
+  myGreeter(): AssumeRunning {
     return new AssumeRunning(this, async () => {
-      const result = await this.app.myShop().goToMyShop({});
+      const result = await this.app.myGreeter().goToMyGreeter({});
       expect(result.success, JSON.stringify(result)).toBe(true);
     });
   }

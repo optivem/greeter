@@ -2,15 +2,15 @@
 
 Reference for the Market restyle (`plans/20261111-1814-market-ui-redesign-all-screens.md`). It lists every hook the UI system-test drivers rely on, per screen and shared component, and maps each one to the element that satisfies it in `system/multitier/frontend-react` and the three monolith UIs. A restyle may change classes, wrappers, spacing and icons freely **except** for what is listed here.
 
-Snapshot taken 2026-11-11 from the working tree. Selectors marked **(uncommitted WIP)** come from the in-progress Java work (`CartPage.java`, `ProductPage.java`, additions to `CatalogPage.java` and `MyShopUiClient.java`) and do not yet exist in .NET or TypeScript.
+Snapshot taken 2026-11-11 from the working tree. Selectors marked **(uncommitted WIP)** come from the in-progress Java work (`CartPage.java`, `ProductPage.java`, additions to `CatalogPage.java` and `MyGreeterUiClient.java`) and do not yet exist in .NET or TypeScript.
 
 ## 1. Where the drivers live
 
 | Language | Page objects | Shared Playwright wrapper | Client (routing, login, readiness) |
 |---|---|---|---|
-| Java | `system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter/ui/client/pages/` — BasePage, CatalogPage, CouponManagementPage, HomePage, NewOrderPage, OrderDetailsPage, OrderHistoryPage, CartPage (WIP), ProductPage (WIP) | `.../driver/adapter/shared/client/playwright/PageClient.java`, `KeycloakUiLogin.java` | `.../driver/adapter/ui/client/MyShopUiClient.java` |
-| .NET | `system-test/dotnet/Driver.Adapter/Ui/Client/Pages/` — BasePage, CatalogPage, CouponManagementPage, HomePage, NewOrderPage, OrderDetailsPage, OrderHistoryPage | `Driver.Adapter/Shared/Client/Playwright/PageClient.cs`, `KeycloakUiLogin.cs` | `Driver.Adapter/Ui/Client/MyShopUiClient.cs` |
-| TypeScript | `system-test/typescript/src/testkit/driver/adapter/ui/client/pages/` — BasePage, CatalogPage, CouponManagementPage, HomePage, NewOrderPage, OrderDetailsPage, OrderHistoryPage | `.../shared/client/playwright/PageClient.ts`, `keycloak-ui-login.ts` | `.../ui/client/MyShopUiClient.ts` |
+| Java | `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter/ui/client/pages/` — BasePage, CatalogPage, CouponManagementPage, HomePage, NewOrderPage, OrderDetailsPage, OrderHistoryPage, CartPage (WIP), ProductPage (WIP) | `.../driver/adapter/shared/client/playwright/PageClient.java`, `KeycloakUiLogin.java` | `.../driver/adapter/ui/client/MyGreeterUiClient.java` |
+| .NET | `system-test/dotnet/Driver.Adapter/Ui/Client/Pages/` — BasePage, CatalogPage, CouponManagementPage, HomePage, NewOrderPage, OrderDetailsPage, OrderHistoryPage | `Driver.Adapter/Shared/Client/Playwright/PageClient.cs`, `KeycloakUiLogin.cs` | `Driver.Adapter/Ui/Client/MyGreeterUiClient.cs` |
+| TypeScript | `system-test/typescript/src/testkit/driver/adapter/ui/client/pages/` — BasePage, CatalogPage, CouponManagementPage, HomePage, NewOrderPage, OrderDetailsPage, OrderHistoryPage | `.../shared/client/playwright/PageClient.ts`, `keycloak-ui-login.ts` | `.../ui/client/MyGreeterUiClient.ts` |
 | Legacy (raw Playwright, no page objects) | `system-test/java/src/test/java/.../legacy/mod03/e2e/PlaceOrder{Positive,Negative}UiTest.java`, `system-test/dotnet/SystemTests/Legacy/Mod03/E2eTests/PlaceOrder{Positive,Negative}UiTest.cs`, `system-test/typescript/tests/legacy/mod03/e2e/place-order-{positive,negative}-ui-test.spec.ts` | — | — |
 
 ### How selectors are built
@@ -37,8 +37,8 @@ All three monoliths are on Bootstrap 5.3.3, which the Market theme's `--bs-*` va
 
 | Hook (selector) | Used by | frontend-react | Monoliths |
 |---|---|---|---|
-| `#root` (SPA detection) | MyShopUiClient (all 3) `openDirectly`, `assertLoginRequiredFor` | `index.html` `<div id="root">` | must **not** exist in monolith pages |
-| `a[href='/order-history']` (home ready + HomePage nav) | MyShopUiClient `HOME_READY_SELECTOR`, HomePage (all 3), legacy mod03 | `components/StoreHeader.tsx` nav link (signed-in) | Java `layout.html:77`, .NET `_Layout.cshtml:95`, TS `components/StoreHeader.tsx:111` |
+| `#root` (SPA detection) | MyGreeterUiClient (all 3) `openDirectly`, `assertLoginRequiredFor` | `index.html` `<div id="root">` | must **not** exist in monolith pages |
+| `a[href='/order-history']` (home ready + HomePage nav) | MyGreeterUiClient `HOME_READY_SELECTOR`, HomePage (all 3), legacy mod03 | `components/StoreHeader.tsx` nav link (signed-in) | Java `layout.html:77`, .NET `_Layout.cshtml:95`, TS `components/StoreHeader.tsx:111` |
 | `a[href='/new-order']` | HomePage (all 3), legacy mod03 | `StoreHeader.tsx` nav link (can place order) | Java `layout.html:76`, .NET `_Layout.cshtml:93`, TS `StoreHeader.tsx:107` |
 | `a[href='/admin-coupons']` | HomePage (all 3) | `StoreHeader.tsx` nav link (admin) | Java `layout.html:79`, .NET `_Layout.cshtml:98`, TS `StoreHeader.tsx:115` |
 | `[aria-label='Sign In']` | KeycloakUiLogin (all 3) | `StoreHeader.tsx` Sign In link | Java `layout.html:66`, .NET `_Layout.cshtml:76`, TS `StoreHeader.tsx:87` |
@@ -47,8 +47,8 @@ All three monoliths are on Bootstrap 5.3.3, which the Market theme's `--bs-*` va
 | `nav[aria-label='Store navigation'] a:text-is('<Category>')` | CatalogPage `clickHeaderCategory` (all 3) | `StoreHeader.tsx:83-90` category links | Java `layout.html:70`, .NET `_Layout.cshtml:81`, TS `StoreHeader.tsx:94` |
 | `[aria-label='Cart Item Count']` (integer text only) | ProductPage (uncommitted WIP) | `StoreHeader.tsx:64` badge, rendered only when count > 0 | Java `layout.html:56`, .NET `_Layout.cshtml:64`, TS `StoreHeader.tsx:77` |
 | `[role='alert'][data-notification-id]` + `.notification.success` / `.notification.error` + children `.error-message`, `.field-error` | BasePage (all 3), legacy mod03 | `components/Notification.tsx` (rendered by `StoreLayout.tsx`) | Java `layout.html:87` + inline JS `innerHTML` strings in `new-order.html`, `order-details.html`, `admin-coupons.html`, `account.html`; .NET `_Layout.cshtml:110` + same inline JS in `NewOrder/OrderDetails/AdminCoupons/Account.cshtml`; TS `components/StoreLayout.tsx:39,51` + `new-order/page.tsx`, `order-details/[orderNumber]/page.tsx`, `admin-coupons/page.tsx` |
-| `h1:has-text('Not authorized'):visible` | MyShopUiClient `openRestrictedPage` (all 3) | `auth/RequireAdmin.tsx:12`, `auth/RequireCanPlaceOrder.tsx:12` (`<h1 className="h4">`) | not used (monoliths answer 403) |
-| `#kc-login`, `#username`, `#password` | KeycloakUiLogin, MyShopUiClient | Keycloak login theme (not storefront) | same |
+| `h1:has-text('Not authorized'):visible` | MyGreeterUiClient `openRestrictedPage` (all 3) | `auth/RequireAdmin.tsx:12`, `auth/RequireCanPlaceOrder.tsx:12` (`<h1 className="h4">`) | not used (monoliths answer 403) |
+| `#kc-login`, `#username`, `#password` | KeycloakUiLogin, MyGreeterUiClient | Keycloak login theme (not storefront) | same |
 
 Notification contract details: the element carrying `role="alert"` must itself carry `class="notification success|error"` and `data-notification-id` (a new id per message). The success text is the **whole `textContent`** of that element, so do not put text-bearing children (icon glyphs, a "×" close button with text, a "Success" heading) inside it. Error text comes from `.error-message`; each `.field-error` must read `field: message`.
 
@@ -231,7 +231,7 @@ Checkout (`pages/Checkout.tsx`), OrderConfirmation (`pages/OrderConfirmation.tsx
 | 18 | `nav[aria-label='breadcrumb'] .breadcrumb-item` (WIP) | ProductPage Java | `components/Breadcrumb.tsx` | replacing Bootstrap breadcrumb markup |
 | 19 | `table[aria-label='Cart Lines'] tr[aria-label^='Cart Line ']` (WIP) | CartPage Java | `pages/Cart.tsx:49,67` | cart lines as cards/divs instead of table rows |
 | 20 | `p.lead:has-text('Your cart is empty.')` (WIP) | CartPage Java | `pages/Cart.tsx:30` | dropping `.lead`/`<p>`, rewording |
-| 21 | `h1:has-text('Not authorized')` | MyShopUiClient ×3 | `auth/RequireAdmin.tsx`, `auth/RequireCanPlaceOrder.tsx` | changing the heading tag or text |
-| 22 | `#root`, exact `href`s, `a[aria-label='Product Title']` (WIP) | MyShopUiClient ×3, HomePage ×3, CatalogPage Java WIP | `index.html`, `StoreHeader.tsx`, `ProductCard.tsx:21` | renaming root id; making the nav items buttons; turning the title link into a non-`a` |
+| 21 | `h1:has-text('Not authorized')` | MyGreeterUiClient ×3 | `auth/RequireAdmin.tsx`, `auth/RequireCanPlaceOrder.tsx` | changing the heading tag or text |
+| 22 | `#root`, exact `href`s, `a[aria-label='Product Title']` (WIP) | MyGreeterUiClient ×3, HomePage ×3, CatalogPage Java WIP | `index.html`, `StoreHeader.tsx`, `ProductCard.tsx:21` | renaming root id; making the nav items buttons; turning the title link into a non-`a` |
 
 Cross-cutting: never duplicate a hooked element in the DOM (strict mode), and keep every hooked element's text content limited to the value the tests read.

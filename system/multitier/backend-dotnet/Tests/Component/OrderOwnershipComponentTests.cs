@@ -5,12 +5,12 @@ using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Backend.Core.Entities;
-using MyCompany.MyShop.Backend.Data;
-using MyCompany.MyShop.Backend.Tests.Support;
+using MyCompany.MyGreeter.Backend.Core.Entities;
+using MyCompany.MyGreeter.Backend.Data;
+using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Component;
+namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
 /// <summary>
 /// Who may see and change which order: customers see only their own orders (another customer's order

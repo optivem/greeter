@@ -28,10 +28,10 @@ sequenceDiagram
 | Piece | Where | What it does |
 | --- | --- | --- |
 | Schema | [`V20261117150000__add_outbox_and_order_placed_audit.sql`](../system/db/migrations/V20261117150000__add_outbox_and_order_placed_audit.sql) | `outbox` (event id, aggregate, type, `jsonb` payload, `sent_at`, `attempts`, `next_attempt_at`, `last_error`, partial index on unsent rows) and the consumer's `order_placed_audit`, keyed on the event id |
-| Write | [`OrderService.placeOrder`](../system/multitier/backend-java/src/main/java/com/mycompany/myshop/backend/core/services/OrderService.java), [`OutboxStore.append`](../system/multitier/backend-java/src/main/java/com/mycompany/myshop/backend/core/outbox/OutboxStore.java) | Appends `OrderPlaced { orderNumber, sku, quantity, totalPrice, placedAt }` inside the order's transaction (`Propagation.MANDATORY`, so it cannot run without one) |
-| Relay | [`OutboxRelay`](../system/multitier/backend-java/src/main/java/com/mycompany/myshop/backend/core/outbox/OutboxRelay.java), [`OutboxRelayScheduler`](../system/multitier/backend-java/src/main/java/com/mycompany/myshop/backend/core/outbox/OutboxRelayScheduler.java) | Polls with a fixed delay, claims a batch with `FOR UPDATE SKIP LOCKED` (several instances can poll at once), delivers, marks sent. A failed delivery gets `attempts + 1` and a backed-off `next_attempt_at`; after `max-attempts` the row stays unsent for an operator to inspect |
-| Consumer | [`OrderPlacedAuditHandler`](../system/multitier/backend-java/src/main/java/com/mycompany/myshop/backend/core/outbox/OrderPlacedAuditHandler.java) | Runs in its own transaction, like a consumer across a broker would. The insert is a no-op on a repeated event id, so redelivery is harmless |
-| Observability | [`OutboxConfig`](../system/multitier/backend-java/src/main/java/com/mycompany/myshop/backend/config/OutboxConfig.java), `OutboxRelay` | An `outbox.relay` observation per delivery (a span plus a timer tagged `event.type` and `outcome`) and an `outbox.pending` gauge (`outbox_pending` in Grafana) under the opt-in [`observability` profile](observability.md) |
+| Write | [`OrderService.placeOrder`](../system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/services/OrderService.java), [`OutboxStore.append`](../system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/outbox/OutboxStore.java) | Appends `OrderPlaced { orderNumber, sku, quantity, totalPrice, placedAt }` inside the order's transaction (`Propagation.MANDATORY`, so it cannot run without one) |
+| Relay | [`OutboxRelay`](../system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/outbox/OutboxRelay.java), [`OutboxRelayScheduler`](../system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/outbox/OutboxRelayScheduler.java) | Polls with a fixed delay, claims a batch with `FOR UPDATE SKIP LOCKED` (several instances can poll at once), delivers, marks sent. A failed delivery gets `attempts + 1` and a backed-off `next_attempt_at`; after `max-attempts` the row stays unsent for an operator to inspect |
+| Consumer | [`OrderPlacedAuditHandler`](../system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/outbox/OrderPlacedAuditHandler.java) | Runs in its own transaction, like a consumer across a broker would. The insert is a no-op on a repeated event id, so redelivery is harmless |
+| Observability | [`OutboxConfig`](../system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/config/OutboxConfig.java), `OutboxRelay` | An `outbox.relay` observation per delivery (a span plus a timer tagged `event.type` and `outcome`) and an `outbox.pending` gauge (`outbox_pending` in Grafana) under the opt-in [`observability` profile](observability.md) |
 
 ### Delivery is at least once, so handling must be idempotent
 
@@ -39,7 +39,7 @@ If the relay dies after the handler committed but before it marked the row sent,
 
 ## Configuration
 
-All under `outbox.relay` (see [`OutboxRelaySettings`](../system/multitier/backend-java/src/main/java/com/mycompany/myshop/backend/core/outbox/OutboxRelaySettings.java)), with defaults so nothing needs to be set:
+All under `outbox.relay` (see [`OutboxRelaySettings`](../system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/outbox/OutboxRelaySettings.java)), with defaults so nothing needs to be set:
 
 | Property | Default | Meaning |
 | --- | --- | --- |
@@ -51,8 +51,8 @@ All under `outbox.relay` (see [`OutboxRelaySettings`](../system/multitier/backen
 
 ## Tests
 
-- Unit: [`OutboxRelayTest`](../system/multitier/backend-java/src/test/java/com/mycompany/myshop/backend/core/outbox/OutboxRelayTest.java) (delivery order, failure and backoff, missing handler, one observation per delivery), [`OutboxRelaySchedulerTest`](../system/multitier/backend-java/src/test/java/com/mycompany/myshop/backend/core/outbox/OutboxRelaySchedulerTest.java) (defaults, off switch), [`OrderServiceOutboxTest`](../system/multitier/backend-java/src/test/java/com/mycompany/myshop/backend/core/services/OrderServiceOutboxTest.java).
-- Component, against real Postgres: [`TransactionalOutboxComponentTest`](../system/multitier/backend-java/src/componentTest/java/com/mycompany/myshop/backend/component/outbox/TransactionalOutboxComponentTest.java). It shows that a rolled-back place-order leaves neither the order nor the event, that the relay delivers and marks the event sent, that a delivery whose acknowledgement was lost is redelivered and handled once, and that the gauge tracks the backlog. Run it with `./gradlew componentTest` in `system/multitier/backend-java` (needs Docker).
+- Unit: [`OutboxRelayTest`](../system/multitier/backend-java/src/test/java/com/mycompany/mygreeter/backend/core/outbox/OutboxRelayTest.java) (delivery order, failure and backoff, missing handler, one observation per delivery), [`OutboxRelaySchedulerTest`](../system/multitier/backend-java/src/test/java/com/mycompany/mygreeter/backend/core/outbox/OutboxRelaySchedulerTest.java) (defaults, off switch), [`OrderServiceOutboxTest`](../system/multitier/backend-java/src/test/java/com/mycompany/mygreeter/backend/core/services/OrderServiceOutboxTest.java).
+- Component, against real Postgres: [`TransactionalOutboxComponentTest`](../system/multitier/backend-java/src/componentTest/java/com/mycompany/mygreeter/backend/component/outbox/TransactionalOutboxComponentTest.java). It shows that a rolled-back place-order leaves neither the order nor the event, that the relay delivers and marks the event sent, that a delivery whose acknowledgement was lost is redelivered and handled once, and that the gauge tracks the backlog. Run it with `./gradlew componentTest` in `system/multitier/backend-java` (needs Docker).
 
 The system tests are unchanged: the event has no user-visible effect.
 

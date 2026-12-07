@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Monolith.Core.Entities;
-using MyCompany.MyShop.Monolith.Core.Exceptions;
-using MyCompany.MyShop.Monolith.Core.Services.External;
-using MyCompany.MyShop.Monolith.Data;
+using MyCompany.MyGreeter.Monolith.Core.Entities;
+using MyCompany.MyGreeter.Monolith.Core.Exceptions;
+using MyCompany.MyGreeter.Monolith.Core.Services.External;
+using MyCompany.MyGreeter.Monolith.Data;
 
-namespace MyCompany.MyShop.Monolith.Core.Services;
+namespace MyCompany.MyGreeter.Monolith.Core.Services;
 
 public class CouponService
 {

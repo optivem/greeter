@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { assertThatResult } from '../../../../src/testkit/common/result-assert.js';
 
 forChannels(ChannelType.UI, ChannelType.API)(() => {
-    test('shouldPlaceOrderForValidInput', async ({ myShopDriver, erpDriver }) => {
+    test('shouldPlaceOrderForValidInput', async ({ myGreeterDriver, erpDriver }) => {
         const sku = `SKU-${randomUUID().substring(0, 8)}`;
 
         // Given
@@ -11,14 +11,14 @@ forChannels(ChannelType.UI, ChannelType.API)(() => {
         expect(productResult.success).toBe(true);
 
         // When
-        const result = await myShopDriver.placeOrder({ sku, quantity: '5', country: 'US' });
+        const result = await myGreeterDriver.placeOrder({ sku, quantity: '5', country: 'US' });
 
         // Then
         expect(result.success).toBe(true);
         const placedOrder = assertThatResult(result).getValue();
         expect(placedOrder.orderNumber).toMatch(/^ORD-/);
 
-        const viewResult = await myShopDriver.viewOrder({ orderNumber: placedOrder.orderNumber });
+        const viewResult = await myGreeterDriver.viewOrder({ orderNumber: placedOrder.orderNumber });
         expect(viewResult.success).toBe(true);
         const order = assertThatResult(viewResult).getValue();
         expect(order.sku).toBe(sku);

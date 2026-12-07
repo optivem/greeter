@@ -14,9 +14,9 @@ checkstyle {
 	configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
 }
 
-group = 'com.mycompany.myshop.backend'
+group = 'com.mycompany.mygreeter.backend'
 version = '0.0.1-SNAPSHOT'
-description = 'MyShop - Backend (Clean Architecture)'
+description = 'MyGreeter - Backend (Clean Architecture)'
 
 java {
 	toolchain {
@@ -234,7 +234,7 @@ tasks.register('externalSimulatorImage', Exec) {
 	description = 'Builds the external-system simulator Docker image used by the real-mode parity contract tests.'
 	group = 'verification'
 	workingDir = file("${rootDir}/../../..")
-	commandLine 'docker', 'build', '-t', 'myshop/external-system-simulators:contract-test', '-f', 'external-systems/simulators/Dockerfile', 'external-systems'
+	commandLine 'docker', 'build', '-t', 'mygreeter/external-system-simulators:contract-test', '-f', 'external-systems/simulators/Dockerfile', 'external-systems'
 	environment 'DOCKER_BUILDKIT', '1'
 }
 

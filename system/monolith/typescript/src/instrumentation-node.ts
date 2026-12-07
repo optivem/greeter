@@ -13,7 +13,7 @@ import { BatchLogRecordProcessor } from '@opentelemetry/sdk-logs';
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 
-const DEFAULT_SERVICE_NAME = 'myshop-monolith-typescript';
+const DEFAULT_SERVICE_NAME = 'mygreeter-monolith-typescript';
 
 const serviceName = process.env.OTEL_SERVICE_NAME?.trim();
 

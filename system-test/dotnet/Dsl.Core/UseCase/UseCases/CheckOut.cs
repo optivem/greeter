@@ -10,7 +10,7 @@ namespace Dsl.Core.UseCase.UseCases;
 /// is literal: its country is a code the checkout's form offers. Without <see cref="PlaceOrder"/>, the checkout is
 /// only opened (and the address entered).
 /// </summary>
-public class CheckOut : BaseMyShopUseCase<CheckOutResponse, CheckOutVerification>
+public class CheckOut : BaseMyGreeterUseCase<CheckOutResponse, CheckOutVerification>
 {
     private readonly List<(string SkuAlias, string Quantity)> _cartLines = [];
     private bool? _continueSession;
@@ -21,7 +21,7 @@ public class CheckOut : BaseMyShopUseCase<CheckOutResponse, CheckOutVerification
     private string? _couponCodeAlias;
     private bool? _placeOrder;
 
-    public CheckOut(IMyShopDriver driver, UseCaseContext context)
+    public CheckOut(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -86,7 +86,7 @@ public class CheckOut : BaseMyShopUseCase<CheckOutResponse, CheckOutVerification
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<CheckOutResponse, CheckOutVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<CheckOutResponse, CheckOutVerification>> Execute()
     {
         var request = new CheckOutRequest
         {
@@ -108,7 +108,7 @@ public class CheckOut : BaseMyShopUseCase<CheckOutResponse, CheckOutVerification
 
         var result = await _driver.CheckOutAsync(request);
 
-        return new MyShopUseCaseResult<CheckOutResponse, CheckOutVerification>(
+        return new MyGreeterUseCaseResult<CheckOutResponse, CheckOutVerification>(
             result,
             _context,
             (response, ctx) => new CheckOutVerification(response, ctx));

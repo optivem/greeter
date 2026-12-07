@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::#page-content}, false)}">
 <head>
-    <title th:text="${product != null ? product.title + ' · MyShop' : 'Product · MyShop'}">Product · MyShop</title>
+    <title th:text="${product != null ? product.title + ' · MyGreeter' : 'Product · MyGreeter'}">Product · MyGreeter</title>
 </head>
 <body>
 <!-- `/products/{sku}` (storefront-ux §4.2, UC-007): one product's details, with a quantity and "Add to cart". -->

@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 public class SecurityTests : IClassFixture<ShopWebApplicationFactory>
 {

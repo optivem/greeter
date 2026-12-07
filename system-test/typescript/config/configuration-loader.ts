@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 export interface TestConfig {
-  myShop: {
+  myGreeter: {
     frontendUrl: string;
     backendApiUrl: string;
   };
@@ -54,8 +54,8 @@ export function loadConfiguration(overrides?: ConfigOverrides): TestConfig {
   // Suffix matches externalSystemMode so stub/real suites in one tests.yaml
   // run can each get their own URL set.
   const suffix = '_' + externalSystemMode.toUpperCase();
-  config.myShop.frontendUrl = getEnvVarOrDefault('MYSHOP_UI_BASE_URL' + suffix, config.myShop.frontendUrl);
-  config.myShop.backendApiUrl = getEnvVarOrDefault('MYSHOP_API_BASE_URL' + suffix, config.myShop.backendApiUrl);
+  config.myGreeter.frontendUrl = getEnvVarOrDefault('MYGREETER_UI_BASE_URL' + suffix, config.myGreeter.frontendUrl);
+  config.myGreeter.backendApiUrl = getEnvVarOrDefault('MYGREETER_API_BASE_URL' + suffix, config.myGreeter.backendApiUrl);
   config.externalSystems.erp.url = getEnvVarOrDefault('ERP_API_BASE_URL' + suffix, config.externalSystems.erp.url);
   config.externalSystems.clock.url = getEnvVarOrDefault('CLOCK_API_BASE_URL' + suffix, config.externalSystems.clock.url);
   config.externalSystems.tax.url = getEnvVarOrDefault('TAX_API_BASE_URL' + suffix, config.externalSystems.tax.url);

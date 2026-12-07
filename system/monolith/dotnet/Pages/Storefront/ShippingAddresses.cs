@@ -1,7 +1,7 @@
 using System.Globalization;
-using MyCompany.MyShop.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>Shipping address rules shared by checkout and the profile page (UC-009 BR-3, UC-010 BR-2/BR-3).</summary>
 public static class ShippingAddresses

@@ -1,19 +1,19 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import type { PublishCouponRequest } from '../../../../driver/port/dtos/PublishCouponRequest.js';
 import type { PublishCouponResponse } from '../../../../driver/port/dtos/PublishCouponResponse.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import { VoidVerification } from '../../shared/void-verification.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 
-export class PublishCoupon extends BaseMyShopUseCase<PublishCouponResponse, VoidVerification> {
+export class PublishCoupon extends BaseMyGreeterUseCase<PublishCouponResponse, VoidVerification> {
   private _couponCodeParamAlias?: string;
   private _discountRate: number | string = '';
   private _validFrom?: string;
   private _validTo?: string;
   private _usageLimit?: number | string;
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

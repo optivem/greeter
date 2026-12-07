@@ -600,7 +600,7 @@ jobs:
   # Brings up Java's `real`+`stub` compose stacks, runs the Java smoke-stub
   # suite, tears the apps down with `down` (volumes survive), brings up
   # TypeScript's `real`+`stub` stacks (which reuse the postgres-data volumes
-  # via the shared `my-shop-{real,stub}` compose project names), runs the TS
+  # via the shared `my-greeter-{real,stub}` compose project names), runs the TS
   # smoke-stub suite. Both green ⇒ the canonical Flyway migration set
   # produces a schema both stacks can read. .NET third leg deferred.
   #

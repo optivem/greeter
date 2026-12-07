@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MyCompany.MyShop.Monolith.Core.Entities;
+namespace MyCompany.MyGreeter.Monolith.Core.Entities;
 
 /// <summary>A customer's name and default shipping address, one row per token subject. The email is never stored.</summary>
 [Table("customer_profiles")]

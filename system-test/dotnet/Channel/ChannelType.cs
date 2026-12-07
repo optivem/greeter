@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.SystemTest.Channel;
+namespace MyCompany.MyGreeter.SystemTest.Channel;
 
 public static class ChannelType
 {

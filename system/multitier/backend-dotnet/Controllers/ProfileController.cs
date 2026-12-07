@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using MyCompany.MyShop.Backend.Api.Security;
-using MyCompany.MyShop.Backend.Core.Dtos;
-using MyCompany.MyShop.Backend.Core.Services;
+using MyCompany.MyGreeter.Backend.Api.Security;
+using MyCompany.MyGreeter.Backend.Core.Dtos;
+using MyCompany.MyGreeter.Backend.Core.Services;
 
-namespace MyCompany.MyShop.Backend.Controllers;
+namespace MyCompany.MyGreeter.Backend.Controllers;
 
 /// <summary>The caller's own profile; any signed-in user (the fallback policy rejects anonymous callers).</summary>
 [ApiController]

@@ -6,12 +6,12 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Backend.Core.Entities;
-using MyCompany.MyShop.Backend.Data;
-using MyCompany.MyShop.Backend.Tests.Support;
+using MyCompany.MyGreeter.Backend.Core.Entities;
+using MyCompany.MyGreeter.Backend.Data;
+using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Component;
+namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
 /// <summary>
 /// Pins the wire shape of money and rates: every amount is a JSON string at 2 decimal places and every

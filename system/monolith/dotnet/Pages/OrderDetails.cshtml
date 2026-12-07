@@ -1,6 +1,6 @@
 @page "/order-details/{orderNumber}"
-@model MyCompany.MyShop.Monolith.Pages.OrderDetailsModel
-@using MyCompany.MyShop.Monolith.Pages.Storefront
+@model MyCompany.MyGreeter.Monolith.Pages.OrderDetailsModel
+@using MyCompany.MyGreeter.Monolith.Pages.Storefront
 @{
     // Only an admin is offered Deliver Order (UC-012 BR-3).
     var isAdmin = User.IsInRole("ADMIN");

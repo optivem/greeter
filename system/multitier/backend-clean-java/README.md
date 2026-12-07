@@ -66,7 +66,7 @@ accommodate any of it: **62 component tests, the same 62, green at every commit*
 
 ## Package map
 
-Four top-level packages under `com.mycompany.myshop.backend`, dependencies pointing inward only:
+Four top-level packages under `com.mycompany.mygreeter.backend`, dependencies pointing inward only:
 
 | Package | Holds | May depend on |
 |---|---|---|
@@ -102,7 +102,7 @@ The shape worth noticing:
   `OrderPricing` — instead of all of it sitting inline in `OrderService.placeOrder`. `Order`'s
   constructor is private: an order is either **placed** or **restored**, and only the mapper restores
   one. That is what keeps "a new order starts PLACED" a rule rather than an argument the caller passes.
-- **Only what MyShop owns is an entity.** `domain/entities` holds `Order` and `Coupon` — the two
+- **Only what MyGreeter owns is an entity.** `domain/entities` holds `Order` and `Coupon` — the two
   things with identity, lifecycle and state transitions here. `Product`, `TaxRate` and `Promotion` are
   immutable snapshots of records the ERP and the tax service own, so they are values, and they live in
   `domain/values` together — as `record`s, like everything else in that package, so two readings of
@@ -209,6 +209,6 @@ image first — or point them at an already-running instance by setting `EXTERNA
 To skip the real-mode half entirely, filter it out:
 
 ```shell
-./gradlew contractTest --tests 'com.mycompany.myshop.backend.contract.internal.*' \
-                       --tests 'com.mycompany.myshop.backend.contract.external.*.*Stub*'
+./gradlew contractTest --tests 'com.mycompany.mygreeter.backend.contract.internal.*' \
+                       --tests 'com.mycompany.mygreeter.backend.contract.external.*.*Stub*'
 ```

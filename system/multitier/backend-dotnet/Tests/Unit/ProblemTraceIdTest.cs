@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Http;
-using MyCompany.MyShop.Backend.Api.Exception;
+using MyCompany.MyGreeter.Backend.Api.Exception;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Unit;
+namespace MyCompany.MyGreeter.Backend.Tests.Unit;
 
 public class ProblemTraceIdTest
 {

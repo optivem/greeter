@@ -7,9 +7,9 @@ environment that has been idle answers its first request after a cold start, and
 
 | Environment | Used by | Stack | Reference-variant URL (multitier-typescript) |
 |---|---|---|---|
-| Acceptance | acceptance suites in the cloud acceptance stage | `stub`: system + stubs | `https://shop-acc.optivem.com` (custom domain, opt-in) |
-| E2E | e2e suites in the cloud acceptance stage | `real`: system + simulators | `https://shop-e2e.optivem.com` (custom domain, opt-in) |
-| QA | QA stage and QA sign-off | system + simulators | `https://shop-qa.optivem.com` (custom domain, opt-in) |
+| Acceptance | acceptance suites in the cloud acceptance stage | `stub`: system + stubs | `https://greeter-acc.optivem.com` (custom domain, opt-in) |
+| E2E | e2e suites in the cloud acceptance stage | `real`: system + simulators | `https://greeter-e2e.optivem.com` (custom domain, opt-in) |
+| QA | QA stage and QA sign-off | system + simulators | `https://greeter-qa.optivem.com` (custom domain, opt-in) |
 | Production | production stage | system + simulators | `https://shop.optivem.com` (custom domain, opt-in) |
 
 **Clock.** Only the `stub` stacks (Acceptance, and the local and pipeline `stub` compose stacks) read "now" from
@@ -71,9 +71,9 @@ The domains are opt-in through five repo variables, which `setup-custom-domains.
 
 | Variable | Example | Maps |
 |---|---|---|
-| `ACC_DOMAIN` | `shop-acc.optivem.com` | `<system>-multitier-typescript-stub-frontend` |
-| `E2E_DOMAIN` | `shop-e2e.optivem.com` | `<system>-multitier-typescript-real-frontend` |
-| `QA_DOMAIN` | `shop-qa.optivem.com` | `<system>-multitier-typescript-qa-frontend` |
+| `ACC_DOMAIN` | `greeter-acc.optivem.com` | `<system>-multitier-typescript-stub-frontend` |
+| `E2E_DOMAIN` | `greeter-e2e.optivem.com` | `<system>-multitier-typescript-real-frontend` |
+| `QA_DOMAIN` | `greeter-qa.optivem.com` | `<system>-multitier-typescript-qa-frontend` |
 | `PROD_DOMAIN` | `shop.optivem.com` | `<system>-multitier-typescript-production-frontend` |
 | `KEYCLOAK_DOMAIN` | `shop-auth.optivem.com` | `<system>-keycloak` (all flavors and stages; see [Keycloak](#keycloak)) |
 
@@ -82,8 +82,8 @@ If a variable is set, the stage workflow passes it on: `multitier-typescript-acc
 through `_qa-stage.yml` / `_prod-stage.yml` to `_deploy-stage.yml`. That stage:
 
 - adds the domain to the backend's `ALLOWED_ORIGINS` and, through the Keycloak admin API, to the
-  `shop-frontend` client's redirect URIs, post-logout redirect URIs and web origins (add-only, in the
-  stage's realm: `shop`, `shop-qa` or `shop-prod`),
+  `greeter-frontend` client's redirect URIs, post-logout redirect URIs and web origins (add-only, in the
+  stage's realm: `shop`, `greeter-qa` or `greeter-prod`),
 - waits for `https://<domain>/` after the deploy, which checks TLS and the mapping,
 - points the UI tests (acceptance) or smoke tests (QA, production) at `https://<domain>`.
 
@@ -95,11 +95,11 @@ If a variable is unset, the stage behaves exactly as it did before: everything s
 and `_deploy-stage.yml` read it directly (no caller passes it). When it is set:
 
 - `deploy-keycloak` sets Keycloak's public hostname (`KC_HOSTNAME`) to `https://<domain>`, so every realm
-  (`shop`, `shop-qa`, `shop-prod`) issues tokens with `iss` = `https://<domain>/realms/<realm>` and serves
+  (`shop`, `greeter-qa`, `greeter-prod`) issues tokens with `iss` = `https://<domain>/realms/<realm>` and serves
   its login pages there, and waits for the realm's discovery document on the domain,
 - every backend gets `AUTH_ISSUER_URI` / `AUTH_JWK_SET_URI` (and the monolith `AUTH_TOKEN_URI`) on the
   domain, every multitier frontend `KEYCLOAK_URL`, and the acceptance harness `KEYCLOAK_URL[_REAL|_STUB]`,
-- the admin API calls in `deploy-keycloak` (shop-prod client reconcile, frontend origins) stay on
+- the admin API calls in `deploy-keycloak` (greeter-prod client reconcile, frontend origins) stay on
   `run.app`, so they work whether or not the mapping serves yet.
 
 Unset, Keycloak's hostname and every URL stay on `run.app`, exactly as before.
@@ -121,13 +121,13 @@ account, and it stays in place across redeploys.
    domain (e.g. `optivem.com`) for the Google account that gcloud uses (a TXT record at your DNS provider).
    Check it with `gcloud domains list-user-verified --project=<project>`.
 2. **Add the DNS records.** Add a CNAME for each subdomain, pointing to `ghs.googlehosted.com`
-   (e.g. `shop-acc`, `shop-e2e`, `shop-qa`, `shop` and `shop-auth` for Keycloak).
+   (e.g. `greeter-acc`, `greeter-e2e`, `greeter-qa`, `shop` and `shop-auth` for Keycloak).
 3. **Deploy once.** Run the acceptance, QA and production stages of multitier-typescript once, so the services to map exist.
 4. **Map and set the variables:**
 
    ```bash
-   ACC_DOMAIN=shop-acc.optivem.com E2E_DOMAIN=shop-e2e.optivem.com \
-   QA_DOMAIN=shop-qa.optivem.com PROD_DOMAIN=shop.optivem.com \
+   ACC_DOMAIN=greeter-acc.optivem.com E2E_DOMAIN=greeter-e2e.optivem.com \
+   QA_DOMAIN=greeter-qa.optivem.com PROD_DOMAIN=shop.optivem.com \
    KEYCLOAK_DOMAIN=shop-auth.optivem.com ./setup-custom-domains.sh
    ```
 

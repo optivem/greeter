@@ -1,7 +1,7 @@
 using System.Text.Json;
-using MyCompany.MyShop.Backend.Api.Exception;
+using MyCompany.MyGreeter.Backend.Api.Exception;
 
-namespace MyCompany.MyShop.Backend.Api.Security;
+namespace MyCompany.MyGreeter.Backend.Api.Security;
 
 /// <summary>Writes 401 / 403 as RFC 7807 problem details, matching the shape of the API's other errors.</summary>
 public static class ProblemDetailSecurityHandlers

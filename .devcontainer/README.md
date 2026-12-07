@@ -15,7 +15,7 @@ Install once on your host machine:
 1. Open the `shop/` folder **directly** in VS Code:
    - If a folder or workspace is already open: **File → Close Folder** (or **Close Workspace**) first.
    - **File → Open Folder…** → navigate to and select the `shop/` folder itself (not a parent like `academy/`), then click **Select Folder**.
-   - Verify the Explorer sidebar shows `MY_SHOP` at the top and contains `test-all.sh`, `CLAUDE.md`, and `.devcontainer/` at the root. If it shows any other folder name, you opened the wrong level.
+   - Verify the Explorer sidebar shows `MY_GREETER` at the top and contains `test-all.sh`, `CLAUDE.md`, and `.devcontainer/` at the root. If it shows any other folder name, you opened the wrong level.
    - The `.devcontainer/` must sit at the root of the opened folder — multi-root workspaces and parent directories will not work.
 2. Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) → **Dev Containers: Reopen in Container**.
    - ⚠️ Do **not** pick **Dev Containers: Add Dev Container Configuration Files…** — that creates a new config from templates. The repo already ships one in `.devcontainer/`.
@@ -78,7 +78,7 @@ Versions are pinned in [devcontainer.json](devcontainer.json), except `neonctl`,
 
 ## Claude Code
 
-Login state lives in the `shop-claude-config` volume, so it survives rebuilds. `CLAUDE_CONFIG_DIR` points at `~/.claude` so that `.claude.json` (normally in `$HOME`, which is wiped on rebuild) is stored in the volume too. Your host's personal slash commands (`~/.claude/commands`, e.g. `/execute-plan`, `/create-plan`, `/commit`) are bind-mounted read-only on top of it. Edit them on the host; the container sees changes immediately. The host folder must exist before the container starts. `post-create.sh` installs Claude Code with `npm install -g` as `vscode`, not through the devcontainer feature: features install as root, and Claude Code's auto-updater then fails with `no_permissions` (visible in `claude doctor`). Installed as `vscode`, it keeps itself up to date, hence `latest` in the table above.
+Login state lives in the `greeter-claude-config` volume, so it survives rebuilds. `CLAUDE_CONFIG_DIR` points at `~/.claude` so that `.claude.json` (normally in `$HOME`, which is wiped on rebuild) is stored in the volume too. Your host's personal slash commands (`~/.claude/commands`, e.g. `/execute-plan`, `/create-plan`, `/commit`) are bind-mounted read-only on top of it. Edit them on the host; the container sees changes immediately. The host folder must exist before the container starts. `post-create.sh` installs Claude Code with `npm install -g` as `vscode`, not through the devcontainer feature: features install as root, and Claude Code's auto-updater then fails with `no_permissions` (visible in `claude doctor`). Installed as `vscode`, it keeps itself up to date, hence `latest` in the table above.
 
 ## Rebuilding after config changes
 

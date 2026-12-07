@@ -8,20 +8,20 @@ testFilter: --filter DisplayName~<test>
 suites:
   - id: unit
     name: Unit
-    command: dotnet test Tests --filter "FullyQualifiedName~MyCompany.MyShop.Backend.Tests.Unit"
+    command: dotnet test Tests --filter "FullyQualifiedName~MyCompany.MyGreeter.Backend.Tests.Unit"
     sampleTest: "OnePlusOne"
   - id: integration
     name: Narrow Integration
-    command: dotnet test Tests --filter "FullyQualifiedName~MyCompany.MyShop.Backend.Tests.Integration"
+    command: dotnet test Tests --filter "FullyQualifiedName~MyCompany.MyGreeter.Backend.Tests.Integration"
     sampleTest: "SavesAndReadsBackOrder"
     requiresDocker: true
   - id: component
     name: Component
-    command: dotnet test Tests --filter "FullyQualifiedName~MyCompany.MyShop.Backend.Tests.Component"
+    command: dotnet test Tests --filter "FullyQualifiedName~MyCompany.MyGreeter.Backend.Tests.Component"
     sampleTest: "HealthEndpoint_ReturnsUp"
   - id: provider-verification
     name: Provider Verification (Pact)
-    command: dotnet test Tests --filter "FullyQualifiedName~MyCompany.MyShop.Backend.Tests.Contract"
+    command: dotnet test Tests --filter "FullyQualifiedName~MyCompany.MyGreeter.Backend.Tests.Contract"
     sampleTest: "Verify"
     requiresDocker: true
 suiteGroups:

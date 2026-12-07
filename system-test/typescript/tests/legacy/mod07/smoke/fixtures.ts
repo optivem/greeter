@@ -4,8 +4,8 @@ import { bindTestEach } from '../../../../src/testkit/fixtures/bindTestEach.js';
 import { chromium } from '@playwright/test';
 import type { Browser } from '@playwright/test';
 import { loadConfiguration } from '../../../../config/configuration-loader.js';
-import { MyShopApiDriver } from '../../../../src/testkit/driver/adapter/api/my-shop-api-driver.js';
-import { MyShopUiDriver } from '../../../../src/testkit/driver/adapter/ui/my-shop-ui-driver.js';
+import { MyGreeterApiDriver } from '../../../../src/testkit/driver/adapter/api/my-greeter-api-driver.js';
+import { MyGreeterUiDriver } from '../../../../src/testkit/driver/adapter/ui/my-greeter-ui-driver.js';
 import { ErpRealDriver } from '../../../../src/testkit/driver/adapter/external/erp/erp-real-driver.js';
 import { TaxRealDriver } from '../../../../src/testkit/driver/adapter/external/tax/tax-real-driver.js';
 import { ClockRealDriver } from '../../../../src/testkit/driver/adapter/external/clock/clock-real-driver.js';
@@ -15,22 +15,22 @@ import { nonEmptyOr } from '../../../../src/testkit/common/fallback.js';
 
 const config = loadConfiguration();
 
-const _test = base.extend<{ app: UseCaseDsl; _myShopBrowser: Browser }>({
-    _myShopBrowser: async ({}, use) => {
+const _test = base.extend<{ app: UseCaseDsl; _myGreeterBrowser: Browser }>({
+    _myGreeterBrowser: async ({}, use) => {
         const browser = await chromium.launch();
         await use(browser);
         await browser.close();
     },
-    app: async ({ _myShopBrowser }, use) => {
+    app: async ({ _myGreeterBrowser }, use) => {
         const channel = nonEmptyOr(ChannelContext.get(), ChannelType.API);
         const appContext = new AppContext({
             channelMode: 'dynamic',
             channel,
-            myShopDriverFactory: (ch) => {
+            myGreeterDriverFactory: (ch) => {
                 if (ch === ChannelType.UI) {
-                    return new MyShopUiDriver(config.myShop.frontendUrl, _myShopBrowser, config.keycloakUrl);
+                    return new MyGreeterUiDriver(config.myGreeter.frontendUrl, _myGreeterBrowser, config.keycloakUrl);
                 }
-                return new MyShopApiDriver(config.myShop.backendApiUrl, config.keycloakUrl);
+                return new MyGreeterApiDriver(config.myGreeter.backendApiUrl, config.keycloakUrl);
             },
             erpDriver: new ErpRealDriver(config.externalSystems.erp.url),
             clockDriver: new ClockRealDriver(),

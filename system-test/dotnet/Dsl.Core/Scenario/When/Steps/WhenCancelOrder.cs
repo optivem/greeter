@@ -30,7 +30,7 @@ public class CancelOrder : BaseWhen<VoidValue, VoidVerification>, IWhenCancelOrd
 
     protected override async Task<ExecutionResult<VoidValue, VoidVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var result = await shop.CancelOrder()
             .OrderNumber(_orderNumber)
             .Execute();

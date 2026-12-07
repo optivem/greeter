@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>
 /// The model of the product image partial. <paramref name="ImageUrl"/> is the shop's own URL for the ERP photo

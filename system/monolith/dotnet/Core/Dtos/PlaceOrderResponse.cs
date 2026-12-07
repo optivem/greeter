@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Core.Dtos;
+namespace MyCompany.MyGreeter.Monolith.Core.Dtos;
 
 public class PlaceOrderResponse
 {

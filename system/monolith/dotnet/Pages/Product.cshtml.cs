@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using MyCompany.MyShop.Monolith.Core.Dtos;
-using MyCompany.MyShop.Monolith.Core.Exceptions;
-using MyCompany.MyShop.Monolith.Core.Services;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Exceptions;
+using MyCompany.MyGreeter.Monolith.Core.Services;
 
-namespace MyCompany.MyShop.Monolith.Pages
+namespace MyCompany.MyGreeter.Monolith.Pages
 {
     /// <summary>`/products/{sku}` (storefront-ux §4.2, UC-007): public; an unknown SKU is a 404 page.</summary>
     [AllowAnonymous]

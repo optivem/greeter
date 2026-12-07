@@ -53,14 +53,14 @@ jobs:
             context: system/multitier/backend-typescript
           - image: multitier-frontend-react
             context: system/multitier/frontend-react
-          - image: shop-db-migrate
+          - image: greeter-db-migrate
             context: system/db
-          - image: shop-keycloak
+          - image: greeter-keycloak
             context: docker/keycloak
-          - image: shop-simulators
+          - image: greeter-simulators
             context: external-systems
             file: external-systems/simulators/Dockerfile
-          - image: shop-stubs
+          - image: greeter-stubs
             context: external-systems
             file: external-systems/stubs/Dockerfile
     env:

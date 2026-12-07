@@ -16,8 +16,8 @@ let document: OpenAPIObject | null = null;
 
 export function setUpOpenApi(app: INestApplication): void {
   const config = new DocumentBuilder()
-    .setTitle('MyShop API')
-    .setDescription('REST API for the MyShop backend')
+    .setTitle('MyGreeter API')
+    .setDescription('REST API for the MyGreeter backend')
     .setVersion('1.0.0')
     .addBearerAuth()
     .build();

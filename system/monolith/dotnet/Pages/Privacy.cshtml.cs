@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace MyCompany.MyShop.Monolith.Pages
+namespace MyCompany.MyGreeter.Monolith.Pages
 {
     public class PrivacyModel : PageModel
     {

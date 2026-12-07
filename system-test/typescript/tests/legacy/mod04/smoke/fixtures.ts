@@ -2,15 +2,15 @@ import { test as base } from '@playwright/test';
 import { chromium } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { loadConfiguration } from '../../../../config/configuration-loader.js';
-import { MyShopApiClient } from '../../../../src/testkit/driver/adapter/api/client/MyShopApiClient.js';
+import { MyGreeterApiClient } from '../../../../src/testkit/driver/adapter/api/client/MyGreeterApiClient.js';
 import { ErpRealClient } from '../../../../src/testkit/driver/adapter/external/erp/client/ErpRealClient.js';
 import { TaxRealClient } from '../../../../src/testkit/driver/adapter/external/tax/client/TaxRealClient.js';
 
 const config = loadConfiguration();
 
-export const apiTest = base.extend<{ myShopApiClient: MyShopApiClient; erpClient: ErpRealClient; taxClient: TaxRealClient }>({
-    myShopApiClient: async ({}, use) => {
-        await use(new MyShopApiClient(config.myShop.backendApiUrl, config.keycloakUrl));
+export const apiTest = base.extend<{ myGreeterApiClient: MyGreeterApiClient; erpClient: ErpRealClient; taxClient: TaxRealClient }>({
+    myGreeterApiClient: async ({}, use) => {
+        await use(new MyGreeterApiClient(config.myGreeter.backendApiUrl, config.keycloakUrl));
     },
     erpClient: async ({}, use) => {
         await use(new ErpRealClient(config.externalSystems.erp.url));
@@ -20,22 +20,22 @@ export const apiTest = base.extend<{ myShopApiClient: MyShopApiClient; erpClient
     },
 });
 
-export const uiTest = base.extend<{ myShopPage: Page; myShopUiUrl: string; _myShopBrowser: Browser; _myShopContext: BrowserContext }>({
-    myShopUiUrl: async ({}, use) => {
-        await use(config.myShop.frontendUrl);
+export const uiTest = base.extend<{ myGreeterPage: Page; myGreeterUiUrl: string; _myGreeterBrowser: Browser; _myGreeterContext: BrowserContext }>({
+    myGreeterUiUrl: async ({}, use) => {
+        await use(config.myGreeter.frontendUrl);
     },
-    _myShopBrowser: async ({}, use) => {
+    _myGreeterBrowser: async ({}, use) => {
         const browser = await chromium.launch();
         await use(browser);
         await browser.close();
     },
-    _myShopContext: async ({ _myShopBrowser }, use) => {
-        const context = await _myShopBrowser.newContext({ viewport: { width: 1920, height: 1080 } });
+    _myGreeterContext: async ({ _myGreeterBrowser }, use) => {
+        const context = await _myGreeterBrowser.newContext({ viewport: { width: 1920, height: 1080 } });
         await use(context);
         await context.close();
     },
-    myShopPage: async ({ _myShopContext }, use) => {
-        const page = await _myShopContext.newPage();
+    myGreeterPage: async ({ _myGreeterContext }, use) => {
+        const page = await _myGreeterContext.newPage();
         await use(page);
         await page.close();
     },

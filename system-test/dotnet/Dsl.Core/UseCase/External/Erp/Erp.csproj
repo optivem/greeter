@@ -4,7 +4,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>MyCompany.MyShop.SystemTest.Core.External.Erp</RootNamespace>
+    <RootNamespace>MyCompany.MyGreeter.SystemTest.Core.External.Erp</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

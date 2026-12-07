@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>The tile colour of a brand: the same brand always gets the same colour (storefront-ux §5).</summary>
 public static class BrandColour

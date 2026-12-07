@@ -6,7 +6,7 @@ using Dsl.Core.Shared;
 
 namespace Dsl.Core.UseCase.UseCases;
 
-public class PlaceOrder : BaseMyShopUseCase<PlaceOrderResponse, PlaceOrderVerification>
+public class PlaceOrder : BaseMyGreeterUseCase<PlaceOrderResponse, PlaceOrderVerification>
 {
     private string? _orderNumberResultAlias;
     private string? _skuParamAlias;
@@ -16,7 +16,7 @@ public class PlaceOrder : BaseMyShopUseCase<PlaceOrderResponse, PlaceOrderVerifi
     private string? _idempotencyKeyAlias;
     private Driver.Port.Dtos.ShippingAddress? _shippingAddress;
 
-    public PlaceOrder(IMyShopDriver driver, UseCaseContext context)
+    public PlaceOrder(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -77,7 +77,7 @@ public class PlaceOrder : BaseMyShopUseCase<PlaceOrderResponse, PlaceOrderVerifi
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<PlaceOrderResponse, PlaceOrderVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<PlaceOrderResponse, PlaceOrderVerification>> Execute()
     {
         var sku = _context.GetParamValue(_skuParamAlias);
         var country = _context.GetParamValueOrLiteral(_country);
@@ -119,7 +119,7 @@ public class PlaceOrder : BaseMyShopUseCase<PlaceOrderResponse, PlaceOrderVerifi
             }
         }
 
-        return new MyShopUseCaseResult<PlaceOrderResponse, PlaceOrderVerification>(
+        return new MyGreeterUseCaseResult<PlaceOrderResponse, PlaceOrderVerification>(
             result,
             _context,
             (response, ctx) => new PlaceOrderVerification(response, ctx));

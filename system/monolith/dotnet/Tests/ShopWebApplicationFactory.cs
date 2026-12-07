@@ -9,10 +9,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using MyCompany.MyShop.Monolith.Api.Security;
-using MyCompany.MyShop.Monolith.Data;
+using MyCompany.MyGreeter.Monolith.Api.Security;
+using MyCompany.MyGreeter.Monolith.Data;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>
 /// Hosts the monolith with an in-memory database and a locally generated signing key standing in for Keycloak,
@@ -21,7 +21,7 @@ namespace MyCompany.MyShop.Monolith.Tests;
 public sealed class ShopWebApplicationFactory : WebApplicationFactory<Program>
 {
     public const string Issuer = "http://keycloak.test/realms/shop";
-    public const string Audience = "shop-backend";
+    public const string Audience = "greeter-backend";
 
     private readonly RsaSecurityKey _key = new(RSA.Create(2048)) { KeyId = "test-key" };
 

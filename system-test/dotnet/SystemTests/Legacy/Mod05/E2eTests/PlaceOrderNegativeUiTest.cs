@@ -4,9 +4,9 @@ namespace SystemTests.Legacy.Mod05.E2eTests;
 
 public class PlaceOrderNegativeUiTest : PlaceOrderNegativeBaseTest
 {
-    protected override Task SetMyShopDriverAsync()
+    protected override Task SetMyGreeterDriverAsync()
     {
-        return SetUpMyShopUiDriverAsync();
+        return SetUpMyGreeterUiDriverAsync();
     }
 }
 

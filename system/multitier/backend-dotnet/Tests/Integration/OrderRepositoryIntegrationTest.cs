@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using MyCompany.MyShop.Backend.Core.Entities;
-using MyCompany.MyShop.Backend.Core.Services;
-using MyCompany.MyShop.Backend.Core.Services.External;
+using MyCompany.MyGreeter.Backend.Core.Entities;
+using MyCompany.MyGreeter.Backend.Core.Services;
+using MyCompany.MyGreeter.Backend.Core.Services.External;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Integration;
+namespace MyCompany.MyGreeter.Backend.Tests.Integration;
 
 public class OrderRepositoryIntegrationTest : AbstractIntegrationTest
 {

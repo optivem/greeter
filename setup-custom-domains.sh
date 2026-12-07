@@ -8,12 +8,12 @@ set -euo pipefail
 #
 # What a set variable does: the stage workflow passes it on, and the stage makes https://<domain> the
 # URL its UI tests (acceptance) or smoke tests (QA, production) use, adds it to the backend's
-# ALLOWED_ORIGINS and to the Keycloak shop-frontend client's redirect URIs and web origins, and waits
+# ALLOWED_ORIGINS and to the Keycloak greeter-frontend client's redirect URIs and web origins, and waits
 # for it to serve after the deploy. Unset, everything stays on run.app. To opt out, delete the
 # variable (gh variable delete QA_DOMAIN); the mappings can stay.
 #
-#   ACC_DOMAIN=shop-acc.optivem.com E2E_DOMAIN=shop-e2e.optivem.com \
-#   QA_DOMAIN=shop-qa.optivem.com PROD_DOMAIN=shop.optivem.com \
+#   ACC_DOMAIN=greeter-acc.optivem.com E2E_DOMAIN=greeter-e2e.optivem.com \
+#   QA_DOMAIN=greeter-qa.optivem.com PROD_DOMAIN=shop.optivem.com \
 #   KEYCLOAK_DOMAIN=shop-auth.optivem.com ./setup-custom-domains.sh
 #
 # setup-gcp.sh calls this when any of the five is set; it can also run on its own.

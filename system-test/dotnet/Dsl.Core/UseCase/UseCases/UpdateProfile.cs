@@ -6,7 +6,7 @@ using Driver.Port.Dtos;
 namespace Dsl.Core.UseCase.UseCases;
 
 /// <summary>Saves the acting user's profile. Profile countries are literals: the profile accepts only US, DE or GB.</summary>
-public class UpdateProfile : BaseMyShopUseCase<ViewProfileResponse, ViewProfileVerification>
+public class UpdateProfile : BaseMyGreeterUseCase<ViewProfileResponse, ViewProfileVerification>
 {
     private string? _firstName;
     private string? _lastName;
@@ -15,7 +15,7 @@ public class UpdateProfile : BaseMyShopUseCase<ViewProfileResponse, ViewProfileV
     private string? _city;
     private string? _country;
 
-    public UpdateProfile(IMyShopDriver driver, UseCaseContext context)
+    public UpdateProfile(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -56,7 +56,7 @@ public class UpdateProfile : BaseMyShopUseCase<ViewProfileResponse, ViewProfileV
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<ViewProfileResponse, ViewProfileVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<ViewProfileResponse, ViewProfileVerification>> Execute()
     {
         var request = new UpdateProfileRequest
         {
@@ -70,7 +70,7 @@ public class UpdateProfile : BaseMyShopUseCase<ViewProfileResponse, ViewProfileV
 
         var result = await _driver.UpdateProfileAsync(request);
 
-        return new MyShopUseCaseResult<ViewProfileResponse, ViewProfileVerification>(
+        return new MyGreeterUseCaseResult<ViewProfileResponse, ViewProfileVerification>(
             result,
             _context,
             (response, ctx) => new ViewProfileVerification(response, ctx));

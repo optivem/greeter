@@ -39,7 +39,7 @@ dotnet sonarscanner begin \
     /d:sonar.host.url="https://sonarcloud.io" \
     /d:sonar.token="$TOKEN"
 
-dotnet build MyCompany.MyShop.Backend.slnx --no-incremental
+dotnet build MyCompany.MyGreeter.Backend.slnx --no-incremental
 
 dotnet sonarscanner end /d:sonar.token="$TOKEN"
 

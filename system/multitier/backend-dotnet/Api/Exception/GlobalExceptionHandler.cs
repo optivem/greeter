@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Backend.Core.Exceptions;
+using MyCompany.MyGreeter.Backend.Core.Exceptions;
 
-namespace MyCompany.MyShop.Backend.Api.Exception;
+namespace MyCompany.MyGreeter.Backend.Api.Exception;
 
 public class GlobalExceptionHandler : IExceptionHandler
 {

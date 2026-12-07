@@ -1,7 +1,7 @@
 using Microsoft.OpenApi.Models;
-using MyCompany.MyShop.Monolith.Api;
+using MyCompany.MyGreeter.Monolith.Api;
 
-namespace MyCompany.MyShop.Monolith.Api.OpenApi;
+namespace MyCompany.MyGreeter.Monolith.Api.OpenApi;
 
 /// <summary>
 /// Code-first OpenAPI, the .NET twin of the Java backends' springdoc setup (OpenApiConfig): the document is generated
@@ -21,8 +21,8 @@ public static class OpenApiSetup
         {
             options.SwaggerDoc(DocumentName, new OpenApiInfo
             {
-                Title = "MyShop API",
-                Description = "REST API for the MyShop backend",
+                Title = "MyGreeter API",
+                Description = "REST API for the MyGreeter backend",
                 Version = "1.0.0",
             });
             // Two DTOs with the same class name in different namespaces must not collide in the schema list.
@@ -42,7 +42,7 @@ public static class OpenApiSetup
         app.MapSwagger(DocumentRoute).RequireAuthorization();
         app.UseSwaggerUI(options =>
         {
-            options.SwaggerEndpoint($"/{DocumentName}/api-docs", "MyShop API");
+            options.SwaggerEndpoint($"/{DocumentName}/api-docs", "MyGreeter API");
             options.RoutePrefix = "swagger-ui";
         });
         return app;

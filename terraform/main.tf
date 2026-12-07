@@ -137,7 +137,7 @@ resource "google_service_account" "runtime" {
 }
 
 # Shared DB credentials (database names come from convention), the Keycloak admin password, the
-# production monolith's OIDC client secret (shop-prod realm; deploy-keycloak sets it in Keycloak) and the
+# production monolith's OIDC client secret (greeter-prod realm; deploy-keycloak sets it in Keycloak) and the
 # production TypeScript monolith's session secret (seals its session and login cookies).
 # Secret versions are added out of band (gcloud secrets versions add) so values stay out of state
 resource "google_secret_manager_secret" "runtime" {

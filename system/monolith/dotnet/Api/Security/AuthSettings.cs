@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Api.Security;
+namespace MyCompany.MyGreeter.Monolith.Api.Security;
 
 /// <summary>
 /// Identity-provider settings. Each value is read from an environment variable first
@@ -8,7 +8,7 @@ namespace MyCompany.MyShop.Monolith.Api.Security;
 public sealed class AuthSettings
 {
     private const string OidcBase = "/protocol/openid-connect";
-    private const string DefaultClientId = "shop-monolith";
+    private const string DefaultClientId = "greeter-monolith";
 
     /// <summary>Expected <c>iss</c> claim and the browser-facing realm URL.</summary>
     public string IssuerUri { get; set; } = string.Empty;

@@ -13,22 +13,22 @@ export const apiTest = base.extend<{ config: TestConfig }>({
 });
 
 // Raw Playwright fixtures for UI tests
-export const uiTest = base.extend<{ config: TestConfig; myShopPage: Page; _myShopBrowser: Browser; _myShopContext: BrowserContext }>({
+export const uiTest = base.extend<{ config: TestConfig; myGreeterPage: Page; _myGreeterBrowser: Browser; _myGreeterContext: BrowserContext }>({
     config: async ({}, use) => {
         await use(config);
     },
-    _myShopBrowser: async ({}, use) => {
+    _myGreeterBrowser: async ({}, use) => {
         const browser = await chromium.launch();
         await use(browser);
         await browser.close();
     },
-    _myShopContext: async ({ _myShopBrowser }, use) => {
-        const context = await _myShopBrowser.newContext({ viewport: { width: 1920, height: 1080 } });
+    _myGreeterContext: async ({ _myGreeterBrowser }, use) => {
+        const context = await _myGreeterBrowser.newContext({ viewport: { width: 1920, height: 1080 } });
         await use(context);
         await context.close();
     },
-    myShopPage: async ({ _myShopContext }, use) => {
-        const page = await _myShopContext.newPage();
+    myGreeterPage: async ({ _myGreeterContext }, use) => {
+        const page = await _myGreeterContext.newPage();
         await use(page);
         await page.close();
     },

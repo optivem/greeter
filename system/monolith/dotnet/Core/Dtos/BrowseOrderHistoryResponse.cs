@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
-using MyCompany.MyShop.Monolith.Core.Dtos.Json;
-using MyCompany.MyShop.Monolith.Core.Entities;
+using MyCompany.MyGreeter.Monolith.Core.Dtos.Json;
+using MyCompany.MyGreeter.Monolith.Core.Entities;
 
-namespace MyCompany.MyShop.Monolith.Core.Dtos;
+namespace MyCompany.MyGreeter.Monolith.Core.Dtos;
 
 public class BrowseOrderHistoryResponse
 {

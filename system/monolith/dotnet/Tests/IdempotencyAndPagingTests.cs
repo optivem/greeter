@@ -4,11 +4,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Monolith.Core.Entities;
-using MyCompany.MyShop.Monolith.Data;
+using MyCompany.MyGreeter.Monolith.Core.Entities;
+using MyCompany.MyGreeter.Monolith.Data;
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>
 /// The HTTP half of idempotent order placement and of paging: the <c>Idempotency-Key</c> header reaches

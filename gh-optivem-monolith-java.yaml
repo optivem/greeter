@@ -22,20 +22,20 @@ system-test:
     lang: java
     sonar-project: optivem_greeter-tests-java
     paths:
-        system-driver-port: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/port
-        system-driver-adapter: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter
-        system-driver-adapter-shared: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter/shared
-        common: system-test/java/src/main/java/com/mycompany/myshop/testkit/common
-        common-domain: system-test/java/src/main/java/com/mycompany/myshop/testkit/common/domain
-        external-system-driver-port: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/port/external
-        external-system-driver-adapter: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter/external
-        at-test: system-test/java/src/test/java/com/mycompany/myshop/systemtest/latest/acceptance
-        dsl-port: system-test/java/src/main/java/com/mycompany/myshop/testkit/dsl/port
-        dsl-core: system-test/java/src/main/java/com/mycompany/myshop/testkit/dsl/core
-        ct-test: system-test/java/src/test/java/com/mycompany/myshop/systemtest/latest/contract
+        system-driver-port: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/port
+        system-driver-adapter: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter
+        system-driver-adapter-shared: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter/shared
+        common: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/common
+        common-domain: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/common/domain
+        external-system-driver-port: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/port/external
+        external-system-driver-adapter: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter/external
+        at-test: system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/acceptance
+        dsl-port: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/port
+        dsl-core: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core
+        ct-test: system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/contract
     system-driver-adapter-channels:
-        api: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter/api
-        ui: system-test/java/src/main/java/com/mycompany/myshop/testkit/driver/adapter/ui
+        api: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter/api
+        ui: system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter/ui
 external-systems:
     clock:
         real-kind: simulator

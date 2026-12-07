@@ -71,7 +71,7 @@ describe('Authorization (component)', () => {
     );
 
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ info: { title: 'MyShop API' } });
+    expect(response.body).toMatchObject({ info: { title: 'MyGreeter API' } });
     expect(Object.keys((response.body as { paths: object }).paths)).toEqual(
       expect.arrayContaining([
         '/api/products',

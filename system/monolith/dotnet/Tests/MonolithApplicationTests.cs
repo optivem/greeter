@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 public class MonolithApplicationTests : IClassFixture<ShopWebApplicationFactory>
 {

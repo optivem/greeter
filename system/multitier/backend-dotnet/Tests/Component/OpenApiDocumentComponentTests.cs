@@ -6,11 +6,11 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Backend.Data;
-using MyCompany.MyShop.Backend.Tests.Support;
+using MyCompany.MyGreeter.Backend.Data;
+using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Component;
+namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
 /// <summary>The generated OpenAPI document is served at springdoc's URL and describes the API's endpoints.</summary>
 public class OpenApiDocumentComponentTests : IClassFixture<WebApplicationFactory<Program>>
@@ -50,7 +50,7 @@ public class OpenApiDocumentComponentTests : IClassFixture<WebApplicationFactory
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        Assert.Equal("MyShop API", document.RootElement.GetProperty("info").GetProperty("title").GetString());
+        Assert.Equal("MyGreeter API", document.RootElement.GetProperty("info").GetProperty("title").GetString());
         var paths = document.RootElement.GetProperty("paths");
         foreach (var path in new[] { "/api/products", "/api/products/{sku}", "/api/orders", "/api/orders/{orderNumber}", "/api/coupons" })
         {

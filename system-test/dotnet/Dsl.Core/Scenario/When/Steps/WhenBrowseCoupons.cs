@@ -36,7 +36,7 @@ public class WhenBrowseCoupons : BaseWhen<BrowseCouponsResponse, BrowseCouponsVe
 
     protected override async Task<ExecutionResult<BrowseCouponsResponse, BrowseCouponsVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var result = await shop.BrowseCoupons()
             .Page(_page)
             .Size(_size)

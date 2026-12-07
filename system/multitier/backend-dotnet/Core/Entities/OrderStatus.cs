@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Backend.Core.Entities;
+namespace MyCompany.MyGreeter.Backend.Core.Entities;
 
 public enum OrderStatus
 {

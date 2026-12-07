@@ -10,7 +10,7 @@ namespace Driver.Adapter.External.Identity;
 /// Creates customers and admins in Keycloak's test realm, each with a unique username and a random password, and
 /// deletes them again on dispose. The admin client signs in only when a user is first created, so
 /// <see cref="GoToIdentityProviderAsync"/> needs no admin credentials.
-/// The smoke check runs on every stage. A deployed QA or production stage leaves KEYCLOAK_URL unset (its backends reject the test realm's tokens), so the check falls back to KEYCLOAK_BASE_URL and checks the stage's own realm, KEYCLOAK_REALM (shop-qa, shop-prod); both default to the acceptance setup.
+/// The smoke check runs on every stage. A deployed QA or production stage leaves KEYCLOAK_URL unset (its backends reject the test realm's tokens), so the check falls back to KEYCLOAK_BASE_URL and checks the stage's own realm, KEYCLOAK_REALM (greeter-qa, greeter-prod); both default to the acceptance setup.
 /// </summary>
 public sealed class KeycloakIdentityProviderDriver : IIdentityProviderDriver
 {

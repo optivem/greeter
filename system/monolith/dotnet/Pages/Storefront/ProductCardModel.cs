@@ -1,6 +1,6 @@
-using MyCompany.MyShop.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>
 /// The model of the product card partial. The catalog grid's cards carry the UI drivers' hooks (aria-labels,

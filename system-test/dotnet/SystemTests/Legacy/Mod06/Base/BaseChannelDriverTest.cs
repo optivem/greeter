@@ -15,7 +15,7 @@ namespace SystemTests.Legacy.Mod06.Base;
 
 public abstract class BaseChannelDriverTest : BaseConfigurableTest, IAsyncLifetime
 {
-    protected IMyShopDriver? _shopDriver;
+    protected IMyGreeterDriver? _shopDriver;
     protected ErpRealDriver? _erpDriver;
     protected TaxRealDriver? _taxDriver;
 
@@ -32,7 +32,7 @@ public abstract class BaseChannelDriverTest : BaseConfigurableTest, IAsyncLifeti
         // For non-channel tests (like Erp), skip shop driver creation
         try
         {
-            _shopDriver = await CreateMyShopDriverAsync(configuration);
+            _shopDriver = await CreateMyGreeterDriverAsync(configuration);
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("Channel type is not set"))
         {
@@ -58,17 +58,17 @@ public abstract class BaseChannelDriverTest : BaseConfigurableTest, IAsyncLifeti
         await SetupDrivers();
     }
 
-    private static async Task<IMyShopDriver?> CreateMyShopDriverAsync(Dsl.Core.Configuration configuration)
+    private static async Task<IMyGreeterDriver?> CreateMyGreeterDriverAsync(Dsl.Core.Configuration configuration)
     {
         var channelType = ChannelContext.Get();
 
         if (channelType == ChannelType.UI)
         {
-            return await MyShopUiDriver.CreateAsync(configuration.MyShopUiBaseUrl, configuration.KeycloakBaseUrl);
+            return await MyGreeterUiDriver.CreateAsync(configuration.MyGreeterUiBaseUrl, configuration.KeycloakBaseUrl);
         }
         else if (channelType == ChannelType.API)
         {
-            return new MyShopApiDriver(configuration.MyShopApiBaseUrl, configuration.KeycloakBaseUrl);
+            return new MyGreeterApiDriver(configuration.MyGreeterApiBaseUrl, configuration.KeycloakBaseUrl);
         }
         else
         {

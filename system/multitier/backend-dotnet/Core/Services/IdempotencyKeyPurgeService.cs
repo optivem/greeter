@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Backend.Data;
+using MyCompany.MyGreeter.Backend.Data;
 
-namespace MyCompany.MyShop.Backend.Core.Services;
+namespace MyCompany.MyGreeter.Backend.Core.Services;
 
 /// <summary>
 /// Deletes <c>idempotency_keys</c> rows older than the 24 h TTL on a fixed interval (<c>Idempotency:PurgeIntervalMinutes</c>,

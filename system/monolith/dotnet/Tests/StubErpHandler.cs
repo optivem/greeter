@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 
-namespace MyCompany.MyShop.Monolith.Tests;
+namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>
 /// Stands in for the ERP over HTTP: answers each request path with a canned status and JSON body,

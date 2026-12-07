@@ -34,8 +34,8 @@ describe('production config guard', () => {
       productionConfigProblems({
         POSTGRES_DB_PASSWORD: 'app',
         AUTH_ISSUER_URI: 'http://localhost:8391/realms/shop',
-        AUTH_CLIENT_SECRET: 'shop-monolith-test-secret',
-        AUTH_SESSION_SECRET: 'shop-monolith-test-session-secret-change-me',
+        AUTH_CLIENT_SECRET: 'greeter-monolith-test-secret',
+        AUTH_SESSION_SECRET: 'greeter-monolith-test-session-secret-change-me',
       })
     ).toEqual([
       'POSTGRES_DB_PASSWORD is missing or the test default',

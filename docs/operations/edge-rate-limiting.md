@@ -2,7 +2,7 @@
 
 ## What the default deploy protects
 
-No shop backend ever sees a password. The monoliths send the browser to Keycloak to sign in, and the multitier backends only validate bearer tokens. So the login rate limit lives in Keycloak: **brute-force detection** is on in the production realm (`docker/keycloak/prod-realm.jq`; `deploy-keycloak` also sets it on the existing `shop-prod` realm, because a realm import never updates a realm that already exists). The test realms (local, acceptance, QA) leave it off: Keycloak 26 locks an account out when it signs in many times at once, which the parallel system tests do with their shared users.
+No shop backend ever sees a password. The monoliths send the browser to Keycloak to sign in, and the multitier backends only validate bearer tokens. So the login rate limit lives in Keycloak: **brute-force detection** is on in the production realm (`docker/keycloak/prod-realm.jq`; `deploy-keycloak` also sets it on the existing `greeter-prod` realm, because a realm import never updates a realm that already exists). The test realms (local, acceptance, QA) leave it off: Keycloak 26 locks an account out when it signs in many times at once, which the parallel system tests do with their shared users.
 
 | Setting | Value | Effect |
 |---|---|---|
@@ -22,16 +22,16 @@ Cloud Armor attaches to an external Application Load Balancer, not to Cloud Run 
 
 **Monthly cost (approximate, check current GCP pricing):** about $18 for the load balancer's forwarding rule, plus about $5 for the Cloud Armor policy and $1 per rule, plus per-request and data-processing charges that are cents at shop's traffic. **That is far above the project's billing kill-switch (about $5, see [terraform/README.md](../../terraform/README.md#cost)):** raise `BILLING_KILL_SWITCH_AMOUNT` before turning this on, or the kill-switch unlinks billing and every Cloud Run service stops.
 
-Sketch, once the load balancer and its backend service (`shop-edge-backend`) exist:
+Sketch, once the load balancer and its backend service (`greeter-edge-backend`) exist:
 
 ```bash
-gcloud compute security-policies create shop-edge --project "$PROJECT"
+gcloud compute security-policies create greeter-edge --project "$PROJECT"
 gcloud compute security-policies rules create 1000 --project "$PROJECT" \
-  --security-policy shop-edge --expression "true" \
+  --security-policy greeter-edge --expression "true" \
   --action rate-based-ban --rate-limit-threshold-count 300 --rate-limit-threshold-interval-sec 60 \
   --ban-duration-sec 600 --conform-action allow --exceed-action deny-429 --enforce-on-key IP
-gcloud compute backend-services update shop-edge-backend --global --project "$PROJECT" \
-  --security-policy shop-edge
+gcloud compute backend-services update greeter-edge-backend --global --project "$PROJECT" \
+  --security-policy greeter-edge
 ```
 
 That allows 300 requests a minute per client IP and answers `429` for 10 minutes once a client goes over. Then set the Cloud Run service's ingress to `internal-and-cloud-load-balancing`, so nobody can reach the `run.app` URL around the limit.

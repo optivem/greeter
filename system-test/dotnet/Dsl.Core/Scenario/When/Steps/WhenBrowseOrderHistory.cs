@@ -117,7 +117,7 @@ public class WhenBrowseOrderHistory : BaseWhen<BrowseOrderHistoryResponse, Brows
 
     protected override async Task<ExecutionResult<BrowseOrderHistoryResponse, BrowseOrderHistoryVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var browseOrderHistory = shop.BrowseOrderHistory()
             .OrderNumber(_orderNumber)
             .Page(_page)

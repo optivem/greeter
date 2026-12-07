@@ -23,10 +23,10 @@ export function authSettings(): AuthSettings {
     tokenEndpoint: envOrDefault('AUTH_TOKEN_URI', `${oidc}/token`),
     jwksUri: envOrDefault('AUTH_JWK_SET_URI', `${oidc}/certs`),
     endSessionEndpoint: envOrDefault('AUTH_END_SESSION_URI', `${oidc}/logout`),
-    audience: envOrDefault('AUTH_AUDIENCE', 'shop-backend'),
-    clientId: envOrDefault('AUTH_CLIENT_ID', 'shop-monolith'),
+    audience: envOrDefault('AUTH_AUDIENCE', 'greeter-backend'),
+    clientId: envOrDefault('AUTH_CLIENT_ID', 'greeter-monolith'),
     // Clearly-marked test-realm values; supply real ones via the environment outside local/pipeline stacks.
-    clientSecret: envOrDefault('AUTH_CLIENT_SECRET', 'shop-monolith-test-secret'),
-    sessionSecret: envOrDefault('AUTH_SESSION_SECRET', 'shop-monolith-test-session-secret-change-me'),
+    clientSecret: envOrDefault('AUTH_CLIENT_SECRET', 'greeter-monolith-test-secret'),
+    sessionSecret: envOrDefault('AUTH_SESSION_SECRET', 'greeter-monolith-test-session-secret-change-me'),
   };
 }

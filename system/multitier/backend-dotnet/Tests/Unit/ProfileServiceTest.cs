@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Backend.Core.Dtos;
-using MyCompany.MyShop.Backend.Core.Services;
-using MyCompany.MyShop.Backend.Data;
+using MyCompany.MyGreeter.Backend.Core.Dtos;
+using MyCompany.MyGreeter.Backend.Core.Services;
+using MyCompany.MyGreeter.Backend.Data;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Unit;
+namespace MyCompany.MyGreeter.Backend.Tests.Unit;
 
 public class ProfileServiceTest : IDisposable
 {

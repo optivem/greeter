@@ -32,7 +32,7 @@ public abstract class BaseRawTest : BaseConfigurableTest, IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    protected async Task SetUpMyShopBrowserAsync()
+    protected async Task SetUpMyGreeterBrowserAsync()
     {
         shopUiPlaywright = await Playwright.CreateAsync();
 
@@ -53,7 +53,7 @@ public abstract class BaseRawTest : BaseConfigurableTest, IAsyncLifetime
         shopUiPage = await shopUiBrowserContext.NewPageAsync();
     }
 
-    protected async Task LoginToMyShopUiIfRequiredAsync()
+    protected async Task LoginToMyGreeterUiIfRequiredAsync()
     {
         var login = KeycloakUiLogin.ForBaseUrl(_configuration.KeycloakBaseUrl);
         if (login != null)
@@ -62,7 +62,7 @@ public abstract class BaseRawTest : BaseConfigurableTest, IAsyncLifetime
         }
     }
 
-    protected void SetUpMyShopHttpClient()
+    protected void SetUpMyGreeterHttpClient()
     {
         _shopApiHttpClient = new HttpClient();
         if (_httpObjectMapper == null)

@@ -39,7 +39,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod02-smoke.xml
-    sampleTest: ShouldBeAbleToGoToMyShop
+    sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod03-e2e
@@ -57,7 +57,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod04-smoke.xml
-    sampleTest: ShouldBeAbleToGoToMyShop
+    sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod04-e2e
@@ -75,7 +75,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod05-smoke.xml
-    sampleTest: ShouldBeAbleToGoToMyShop
+    sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod05-e2e
@@ -93,7 +93,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod06-smoke.xml
-    sampleTest: ShouldBeAbleToGoToMyShop
+    sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod06-e2e-api
@@ -118,7 +118,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod07-smoke.xml
-    sampleTest: ShouldBeAbleToGoToMyShop
+    sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod07-e2e-api
@@ -143,7 +143,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod08-smoke.xml
-    sampleTest: ShouldBeAbleToGoToMyShop
+    sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod08-e2e-api
@@ -168,7 +168,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod09-smoke-stub.xml
-    sampleTest: ShouldBeAbleToGoToMyShop
+    sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod09-smoke-real
@@ -177,7 +177,7 @@ suites:
     path: SystemTests
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod09-smoke-real.xml
-    sampleTest: ShouldBeAbleToGoToMyShop
+    sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
   - id: mod10-acceptance-api

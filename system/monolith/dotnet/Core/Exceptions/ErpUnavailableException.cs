@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Core.Exceptions;
+namespace MyCompany.MyGreeter.Monolith.Core.Exceptions;
 
 /// <summary>
 /// The ERP could not answer: it is unreachable, timed out, or returned an error status.

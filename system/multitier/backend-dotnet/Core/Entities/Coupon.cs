@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MyCompany.MyShop.Backend.Core.Entities;
+namespace MyCompany.MyGreeter.Backend.Core.Entities;
 
 [Table("coupons")]
 public class Coupon

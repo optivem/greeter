@@ -21,7 +21,7 @@ namespace Driver.Adapter.External.Identity.Client;
 public sealed class KeycloakAdminClient : IDisposable
 {
     public const string Realm = "shop";
-    private const string ProductionRealm = "shop-prod";
+    private const string ProductionRealm = "greeter-prod";
     private const string AdminClientId = "admin-cli";
     private const string DefaultAdmin = "admin";
     private static readonly HashSet<string> LocalHosts = new(StringComparer.OrdinalIgnoreCase)

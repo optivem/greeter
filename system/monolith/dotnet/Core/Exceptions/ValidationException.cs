@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Core.Exceptions;
+namespace MyCompany.MyGreeter.Monolith.Core.Exceptions;
 
 public class ValidationException : Exception
 {

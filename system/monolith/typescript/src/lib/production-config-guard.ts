@@ -2,8 +2,8 @@ export const PROFILE_VARIABLE = 'APP_PROFILE';
 export const PROD_PROFILE = 'prod';
 export const REAL_MODE = 'real';
 export const TEST_DB_PASSWORD = 'app';
-export const TEST_CLIENT_SECRET = 'shop-monolith-test-secret';
-export const TEST_SESSION_SECRET = 'shop-monolith-test-session-secret-change-me';
+export const TEST_CLIENT_SECRET = 'greeter-monolith-test-secret';
+export const TEST_SESSION_SECRET = 'greeter-monolith-test-session-secret-change-me';
 
 type Env = Record<string, string | undefined>;
 

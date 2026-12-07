@@ -2,8 +2,8 @@ import { loadConfiguration, type TestConfig } from '../../config/configuration-l
 import { ScenarioDsl, AppContext } from './dsl/scenario-dsl.js';
 import type { ChannelMode } from './dsl/scenario-dsl.js';
 import { UseCaseContext } from './dsl/core/shared/use-case-context.js';
-import { MyShopApiDriver } from './driver/adapter/api/my-shop-api-driver.js';
-import { MyShopUiDriver } from './driver/adapter/ui/my-shop-ui-driver.js';
+import { MyGreeterApiDriver } from './driver/adapter/api/my-greeter-api-driver.js';
+import { MyGreeterUiDriver } from './driver/adapter/ui/my-greeter-ui-driver.js';
 import { ErpRealDriver } from './driver/adapter/external/erp/erp-real-driver.js';
 import { ErpStubDriver } from './driver/adapter/external/erp/erp-stub-driver.js';
 import { ClockRealDriver } from './driver/adapter/external/clock/clock-real-driver.js';
@@ -40,7 +40,7 @@ export function createScenario(options: ScenarioOptions = {}): ScenarioDsl {
   const app = new AppContext({
     channelMode,
     channel,
-    myShopDriverFactory: (ch) => createMyShopDriverForChannel(config, ch as Channel, options),
+    myGreeterDriverFactory: (ch) => createMyGreeterDriverForChannel(config, ch as Channel, options),
     erpDriver: createErpDriver(config, mode),
     clockDriver: createClockDriver(config, mode),
     taxDriver: createTaxDriver(config, mode),
@@ -51,12 +51,12 @@ export function createScenario(options: ScenarioOptions = {}): ScenarioDsl {
   return new ScenarioDsl(app, useCaseContext);
 }
 
-function createMyShopDriverForChannel(config: TestConfig, channel: Channel, options: ScenarioOptions) {
+function createMyGreeterDriverForChannel(config: TestConfig, channel: Channel, options: ScenarioOptions) {
   if (channel === ChannelType.UI) {
     if (!options.browser) throw new Error('Browser is required for UI channel');
-    return new MyShopUiDriver(config.myShop.frontendUrl, options.browser, config.keycloakUrl);
+    return new MyGreeterUiDriver(config.myGreeter.frontendUrl, options.browser, config.keycloakUrl);
   }
-  return new MyShopApiDriver(config.myShop.backendApiUrl, config.keycloakUrl);
+  return new MyGreeterApiDriver(config.myGreeter.backendApiUrl, config.keycloakUrl);
 }
 
 function createErpDriver(config: TestConfig, mode: ExternalSystemMode): ErpDriver {

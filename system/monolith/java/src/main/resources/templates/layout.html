@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:replace="${title}">MyShop</title>
+    <title th:replace="${title}">MyGreeter</title>
     <!-- Bootstrap 5.3 (self-hosted copy) re-themed by the Market tokens (market.css) with Manrope self-hosted from Fontsource: the same look
          as frontend-react and the .NET monolith. -->
     <link th:href="@{/css/lib/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
@@ -44,7 +44,7 @@
         </div>
         <div class="store-header-top">
             <div class="container d-flex flex-wrap align-items-center py-3 store-header-row">
-                <a class="store-logo" href="/">MyShop<span class="store-logo-mark" aria-hidden="true">.</span></a>
+                <a class="store-logo" href="/">MyGreeter<span class="store-logo-mark" aria-hidden="true">.</span></a>
                 <form class="store-search" method="get" action="/" role="search">
                     <select th:if="${categories != null and !categories.isEmpty()}" name="category"
                             class="store-search-scope" aria-label="Search category">
@@ -178,7 +178,7 @@
                     </ul>
                 </div>
                 <div class="col-md-4 text-md-end">
-                    <p class="store-footer-brand mb-1">MyShop<span class="store-logo-mark" aria-hidden="true">.</span></p>
+                    <p class="store-footer-brand mb-1">MyGreeter<span class="store-logo-mark" aria-hidden="true">.</span></p>
                     <p class="mb-0">© Valentina Jemuović, Optivem</p>
                 </div>
             </div>

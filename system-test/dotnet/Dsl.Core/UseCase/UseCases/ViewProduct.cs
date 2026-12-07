@@ -6,7 +6,7 @@ using Driver.Port.Dtos;
 namespace Dsl.Core.UseCase.UseCases;
 
 /// <summary>SKUs are aliases, resolved to the values the ERP was given.</summary>
-public class ViewProduct : BaseMyShopUseCase<ViewProductResponse, ViewProductVerification>
+public class ViewProduct : BaseMyGreeterUseCase<ViewProductResponse, ViewProductVerification>
 {
     private string? _skuAlias;
     private bool? _fromCatalog;
@@ -17,7 +17,7 @@ public class ViewProduct : BaseMyShopUseCase<ViewProductResponse, ViewProductVer
     private bool? _addToCart;
     private string? _followUp;
 
-    public ViewProduct(IMyShopDriver driver, UseCaseContext context)
+    public ViewProduct(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -71,7 +71,7 @@ public class ViewProduct : BaseMyShopUseCase<ViewProductResponse, ViewProductVer
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<ViewProductResponse, ViewProductVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<ViewProductResponse, ViewProductVerification>> Execute()
     {
         var request = new ViewProductRequest
         {
@@ -87,7 +87,7 @@ public class ViewProduct : BaseMyShopUseCase<ViewProductResponse, ViewProductVer
 
         var result = await _driver.ViewProductAsync(request);
 
-        return new MyShopUseCaseResult<ViewProductResponse, ViewProductVerification>(
+        return new MyGreeterUseCaseResult<ViewProductResponse, ViewProductVerification>(
             result,
             _context,
             (response, ctx) => new ViewProductVerification(response, ctx));

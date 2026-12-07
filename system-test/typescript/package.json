@@ -1,8 +1,8 @@
 {
-  "name": "@my-company/my-shop-system-test",
+  "name": "@my-company/my-greeter-system-test",
   "version": "1.0.0",
   "type": "module",
-  "description": "MyShop - System Tests",
+  "description": "MyGreeter - System Tests",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",

@@ -22,7 +22,7 @@ export function StoreLayout({ children, title, breadcrumbs }: Readonly<StoreLayo
   const { successMessage, error, notificationId } = useNotificationContext();
 
   useEffect(() => {
-    document.title = title ? `${title} · MyShop` : 'MyShop';
+    document.title = title ? `${title} · MyGreeter` : 'MyGreeter';
   }, [title]);
 
   return (

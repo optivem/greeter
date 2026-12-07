@@ -6,7 +6,7 @@ import { TestUsers } from '../../../../src/testkit/driver/adapter/shared/client/
 test('shouldPlaceOrderForValidInput', async ({ config }) => {
     const sku = `SKU-${randomUUID().substring(0, 8)}`;
     const erpBaseUrl = config.externalSystems.erp.url;
-    const myShopApiUrl = config.myShop.backendApiUrl;
+    const myGreeterApiUrl = config.myGreeter.backendApiUrl;
 
     // Given: create product in real ERP
     const createProductResponse = await fetch(`${erpBaseUrl}/api/products`, {
@@ -18,7 +18,7 @@ test('shouldPlaceOrderForValidInput', async ({ config }) => {
 
     // When: place order via raw HTTP
     const customerAuth = await authHeadersFor(config.keycloakUrl, TestUsers.CUSTOMER);
-    const placeOrderResponse = await fetch(`${myShopApiUrl}/api/orders`, {
+    const placeOrderResponse = await fetch(`${myGreeterApiUrl}/api/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...customerAuth },
         body: JSON.stringify({ sku, quantity: '5', country: 'US' }),
@@ -30,7 +30,7 @@ test('shouldPlaceOrderForValidInput', async ({ config }) => {
     expect(orderData.orderNumber).toBeDefined();
 
     // Then: view order via raw HTTP and assert full details
-    const viewOrderResponse = await fetch(`${myShopApiUrl}/api/orders/${orderData.orderNumber}`, { headers: customerAuth });
+    const viewOrderResponse = await fetch(`${myGreeterApiUrl}/api/orders/${orderData.orderNumber}`, { headers: customerAuth });
     expect(viewOrderResponse.ok).toBe(true);
     const order = (await viewOrderResponse.json()) as {
         orderNumber: string;

@@ -1,7 +1,7 @@
 {
-  "name": "my-company-my-shop-frontend",
+  "name": "my-company-my-greeter-frontend",
   "version": "1.0.0",
-  "description": "Frontend for MyShop",
+  "description": "Frontend for MyGreeter",
   "type": "module",
   "scripts": {
     "dev": "vite",

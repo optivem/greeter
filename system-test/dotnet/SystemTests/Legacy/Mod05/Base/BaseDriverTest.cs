@@ -13,7 +13,7 @@ namespace SystemTests.Legacy.Mod05.Base;
 public abstract class BaseDriverTest : BaseConfigurableTest, IAsyncLifetime
 {
     protected readonly Dsl.Core.Configuration _configuration;
-    protected IMyShopDriver? _shopDriver;
+    protected IMyGreeterDriver? _shopDriver;
     protected ErpRealDriver? _erpDriver;
     protected TaxRealDriver? _taxDriver;
 
@@ -27,14 +27,14 @@ public abstract class BaseDriverTest : BaseConfigurableTest, IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    protected void SetUpMyShopApiDriver()
+    protected void SetUpMyGreeterApiDriver()
     {
-        _shopDriver = new MyShopApiDriver(_configuration.MyShopApiBaseUrl, _configuration.KeycloakBaseUrl);
+        _shopDriver = new MyGreeterApiDriver(_configuration.MyGreeterApiBaseUrl, _configuration.KeycloakBaseUrl);
     }
 
-    protected async Task SetUpMyShopUiDriverAsync()
+    protected async Task SetUpMyGreeterUiDriverAsync()
     {
-        _shopDriver = await MyShopUiDriver.CreateAsync(_configuration.MyShopUiBaseUrl, _configuration.KeycloakBaseUrl);
+        _shopDriver = await MyGreeterUiDriver.CreateAsync(_configuration.MyGreeterUiBaseUrl, _configuration.KeycloakBaseUrl);
     }
 
     protected void SetUpExternalDrivers()

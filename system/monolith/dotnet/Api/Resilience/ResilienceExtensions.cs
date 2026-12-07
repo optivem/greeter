@@ -1,9 +1,9 @@
 using System.Net;
 using Microsoft.Extensions.Http.Resilience;
-using MyCompany.MyShop.Monolith.Core.Services.External;
+using MyCompany.MyGreeter.Monolith.Core.Services.External;
 using Polly;
 
-namespace MyCompany.MyShop.Monolith.Api.Resilience;
+namespace MyCompany.MyGreeter.Monolith.Api.Resilience;
 
 /// <summary>
 /// Outbound calls to the ERP, Clock and Tax systems go through typed HttpClients wrapped in a

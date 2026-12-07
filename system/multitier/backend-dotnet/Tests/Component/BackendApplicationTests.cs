@@ -3,12 +3,12 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Backend.Api.Security;
-using MyCompany.MyShop.Backend.Data;
-using MyCompany.MyShop.Backend.Tests.Support;
+using MyCompany.MyGreeter.Backend.Api.Security;
+using MyCompany.MyGreeter.Backend.Data;
+using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Component;
+namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
 public class BackendApplicationTests : IClassFixture<WebApplicationFactory<Program>>
 {

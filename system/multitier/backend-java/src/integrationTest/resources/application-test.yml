@@ -25,7 +25,7 @@ tax:
 auth:
   issuer-uri: http://localhost:8191/realms/shop
   jwk-set-uri: http://localhost:8191/realms/shop/protocol/openid-connect/certs
-  audience: shop-backend
+  audience: greeter-backend
 
 error:
   types:

@@ -9,6 +9,6 @@ def urls(service): [{lang: ("java", "dotnet", "typescript"), stack: ("real", "st
 urls("\($system)-multitier-\(.lang)-\(.stack)-frontend") as $multitier
 | urls("\($system)-monolith-\(.lang)-\(.stack)") as $monolith
 | .clients |= map(
-    if .clientId == "shop-frontend" then add_redirects($multitier) | .webOrigins = $multitier + .webOrigins
-    elif .clientId == "shop-monolith" then add_redirects($monolith)
+    if .clientId == "greeter-frontend" then add_redirects($multitier) | .webOrigins = $multitier + .webOrigins
+    elif .clientId == "greeter-monolith" then add_redirects($monolith)
     else . end)

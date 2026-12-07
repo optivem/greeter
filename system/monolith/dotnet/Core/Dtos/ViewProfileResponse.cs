@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Core.Dtos;
+namespace MyCompany.MyGreeter.Monolith.Core.Dtos;
 
 /// <summary>
 /// The caller's profile. The email always comes from the sign-in account; without a saved profile the

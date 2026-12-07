@@ -11,9 +11,9 @@ namespace SystemTests.Legacy.Mod04.E2eTests;
 
 public class PlaceOrderPositiveApiTest : BaseE2eTest
 {
-    protected override Task SetMyShopClientAsync()
+    protected override Task SetMyGreeterClientAsync()
     {
-        SetUpMyShopApiClient();
+        SetUpMyGreeterApiClient();
         return Task.CompletedTask;
     }
 

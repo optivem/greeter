@@ -31,8 +31,8 @@ The connection host stays the same after a restore, so Secret Manager and the se
 ## Logical backup (optional, outside the restore window)
 
 ```bash
-pg_dump "<connection string>" --format=custom --file=shop-production-$(date -u +%Y%m%d).dump
-pg_restore --clean --if-exists --no-owner --dbname "<connection string>" shop-production-<date>.dump
+pg_dump "<connection string>" --format=custom --file=greeter-production-$(date -u +%Y%m%d).dump
+pg_restore --clean --if-exists --no-owner --dbname "<connection string>" greeter-production-<date>.dump
 ```
 
 Keep the file off the repository: production data is not committed.

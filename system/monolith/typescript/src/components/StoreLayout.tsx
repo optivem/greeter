@@ -129,7 +129,7 @@ export interface StoreLayoutProps {
  */
 export function StoreLayout({ children, title, breadcrumbs }: Readonly<StoreLayoutProps>) {
   useEffect(() => {
-    document.title = title ? `${title} · MyShop` : "MyShop";
+    document.title = title ? `${title} · MyGreeter` : "MyGreeter";
   }, [title]);
 
   return (

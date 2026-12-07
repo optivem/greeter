@@ -4,13 +4,13 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using MyCompany.MyShop.Backend.Core.Dtos;
-using MyCompany.MyShop.Backend.Core.Entities;
-using MyCompany.MyShop.Backend.Core.Exceptions;
-using MyCompany.MyShop.Backend.Core.Services.External;
-using MyCompany.MyShop.Backend.Data;
+using MyCompany.MyGreeter.Backend.Core.Dtos;
+using MyCompany.MyGreeter.Backend.Core.Entities;
+using MyCompany.MyGreeter.Backend.Core.Exceptions;
+using MyCompany.MyGreeter.Backend.Core.Services.External;
+using MyCompany.MyGreeter.Backend.Data;
 
-namespace MyCompany.MyShop.Backend.Core.Services;
+namespace MyCompany.MyGreeter.Backend.Core.Services;
 
 public class OrderService
 {

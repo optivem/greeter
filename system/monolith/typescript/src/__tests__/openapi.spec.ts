@@ -33,7 +33,7 @@ describe('OpenAPI document', () => {
   it('builds a document with schemas generated from the zod schemas', () => {
     const document = buildOpenApiDocument() as { info: { title: string }; paths: Record<string, Record<string, unknown>> };
 
-    expect(document.info.title).toBe('MyShop API');
+    expect(document.info.title).toBe('MyGreeter API');
     expect(JSON.stringify(document.paths['/api/orders']?.post)).toContain('"sku"');
     expect(JSON.stringify(document.paths['/api/products/{sku}']?.get)).toContain('"price"');
   });

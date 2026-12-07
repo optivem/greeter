@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>
 /// What the layout's header, footer and account sidebar need on every page: the signed-in user, the cart badge

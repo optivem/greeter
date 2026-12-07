@@ -2,13 +2,13 @@ using System.Net;
 using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Backend.Api.Resilience;
-using MyCompany.MyShop.Backend.Core.Exceptions;
-using MyCompany.MyShop.Backend.Core.Services.External;
+using MyCompany.MyGreeter.Backend.Api.Resilience;
+using MyCompany.MyGreeter.Backend.Core.Exceptions;
+using MyCompany.MyGreeter.Backend.Core.Services.External;
 using Polly.CircuitBreaker;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Unit;
+namespace MyCompany.MyGreeter.Backend.Tests.Unit;
 
 /// <summary>
 /// The real ErpGateway behind the production resilience pipeline, with the ERP scripted at the HTTP

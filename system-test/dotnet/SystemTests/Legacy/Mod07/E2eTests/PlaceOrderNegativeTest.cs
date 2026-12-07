@@ -12,7 +12,7 @@ public class PlaceOrderNegativeTest : BaseE2eTest
     [ChannelData(ChannelType.UI, ChannelType.API)]
     public async Task ShouldRejectOrderWithNonIntegerQuantity(Channel channel)
     {
-        var shop = await _app.MyShop(channel);
+        var shop = await _app.MyGreeter(channel);
         (await shop.PlaceOrder()
             .Sku(Defaults.SKU)
             .Quantity("3.5")

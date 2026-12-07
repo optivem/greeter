@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Backend.Api.Security;
+namespace MyCompany.MyGreeter.Backend.Api.Security;
 
 /// <summary>
 /// Identity-provider settings used to validate bearer tokens. Each value is read from an

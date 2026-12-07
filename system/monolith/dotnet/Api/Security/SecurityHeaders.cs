@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Api.Security;
+namespace MyCompany.MyGreeter.Monolith.Api.Security;
 
 /// <summary>
 /// Security headers on every response (B-PRG 4.3), the twin of the Java backends' Spring Security header config.

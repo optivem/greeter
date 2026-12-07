@@ -75,7 +75,7 @@ public class WhenPublishCoupon : BaseWhen<VoidValue, VoidVerification>, IWhenPub
 
     protected override async Task<ExecutionResult<VoidValue, VoidVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var result = await shop.PublishCoupon()
             .CouponCode(_couponCode)
             .DiscountRate(_discountRate)

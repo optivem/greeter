@@ -1,4 +1,4 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import {
   BRAND_SEPARATOR,
   CLEAR_FILTERS,
@@ -8,10 +8,10 @@ import {
 import type { BrowseCatalogResponse } from '../../../../driver/port/dtos/BrowseCatalogResponse.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 import { BrowseCatalogVerification } from './BrowseCatalogVerification.js';
 
-export class BrowseCatalog extends BaseMyShopUseCase<BrowseCatalogResponse, BrowseCatalogVerification> {
+export class BrowseCatalog extends BaseMyGreeterUseCase<BrowseCatalogResponse, BrowseCatalogVerification> {
   private _headerCategory: string | null = null;
   private _search: string | null = null;
   private _category: string | null = null;
@@ -19,7 +19,7 @@ export class BrowseCatalog extends BaseMyShopUseCase<BrowseCatalogResponse, Brow
   private _sort: string | null = null;
   private _followUp: string | null = null;
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

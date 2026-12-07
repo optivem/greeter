@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using MyCompany.MyShop.Monolith.Core.Dtos;
-using MyCompany.MyShop.Monolith.Pages.Storefront;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
-namespace MyCompany.MyShop.Monolith.Pages
+namespace MyCompany.MyGreeter.Monolith.Pages
 {
     /// <summary>`/` (storefront-ux §4.1, UC-006): the catalog, public. The query string holds the filters.</summary>
     [AllowAnonymous]

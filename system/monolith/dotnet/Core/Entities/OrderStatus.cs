@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Core.Entities;
+namespace MyCompany.MyGreeter.Monolith.Core.Entities;
 
 public enum OrderStatus
 {

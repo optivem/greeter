@@ -1,7 +1,7 @@
 using System.Text.Json;
-using MyCompany.MyShop.Monolith.Api.Exception;
+using MyCompany.MyGreeter.Monolith.Api.Exception;
 
-namespace MyCompany.MyShop.Monolith.Api.Security;
+namespace MyCompany.MyGreeter.Monolith.Api.Security;
 
 /// <summary>Writes 401 / 403 as RFC 7807 problem details, matching the shape of the API's other errors.</summary>
 public static class ProblemDetailSecurityHandlers

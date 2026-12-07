@@ -28,7 +28,7 @@ public class DeliverOrder : BaseWhen<VoidValue, VoidVerification>, IWhenDeliverO
 
     protected override async Task<ExecutionResult<VoidValue, VoidVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var result = await shop.DeliverOrder()
             .OrderNumber(_orderNumber)
             .Execute();

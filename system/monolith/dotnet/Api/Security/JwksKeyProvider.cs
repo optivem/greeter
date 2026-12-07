@@ -2,7 +2,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Tokens;
 
-namespace MyCompany.MyShop.Monolith.Api.Security;
+namespace MyCompany.MyGreeter.Monolith.Api.Security;
 
 /// <summary>Supplies the public keys that token signatures are verified against.</summary>
 public interface IJwksKeyProvider

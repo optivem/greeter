@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Backend.Core.Dtos.External;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos.External;
 
 public class ClockGetTimeResponse
 {

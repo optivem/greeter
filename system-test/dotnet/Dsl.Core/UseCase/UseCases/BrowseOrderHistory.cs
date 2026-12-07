@@ -5,7 +5,7 @@ using Driver.Port.Dtos;
 
 namespace Dsl.Core.UseCase.UseCases;
 
-public class BrowseOrderHistory : BaseMyShopUseCase<BrowseOrderHistoryResponse, BrowseOrderHistoryVerification>
+public class BrowseOrderHistory : BaseMyGreeterUseCase<BrowseOrderHistoryResponse, BrowseOrderHistoryVerification>
 {
     private const int OrderNumberPartStart = 4;
     private const int OrderNumberPartLength = 8;
@@ -17,7 +17,7 @@ public class BrowseOrderHistory : BaseMyShopUseCase<BrowseOrderHistoryResponse, 
     private string? _customer;
     private string? _followUp;
 
-    public BrowseOrderHistory(IMyShopDriver driver, UseCaseContext context)
+    public BrowseOrderHistory(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -62,7 +62,7 @@ public class BrowseOrderHistory : BaseMyShopUseCase<BrowseOrderHistoryResponse, 
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<BrowseOrderHistoryResponse, BrowseOrderHistoryVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<BrowseOrderHistoryResponse, BrowseOrderHistoryVerification>> Execute()
     {
         var orderNumber = _context.GetResultValue(_orderNumberResultAlias);
         if (_orderNumberPartOnly && orderNumber != null)
@@ -76,7 +76,7 @@ public class BrowseOrderHistory : BaseMyShopUseCase<BrowseOrderHistoryResponse, 
 
         var result = await _driver.BrowseOrderHistoryAsync(request);
 
-        return new MyShopUseCaseResult<BrowseOrderHistoryResponse, BrowseOrderHistoryVerification>(
+        return new MyGreeterUseCaseResult<BrowseOrderHistoryResponse, BrowseOrderHistoryVerification>(
             result,
             _context,
             (response, ctx) => new BrowseOrderHistoryVerification(response, ctx));

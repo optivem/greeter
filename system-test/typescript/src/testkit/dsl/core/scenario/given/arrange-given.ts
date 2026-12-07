@@ -72,7 +72,7 @@ export async function arrangeGiven(
   }
 
   for (const couponConfig of DefaultGivens.couponsFor(ctx)) {
-    await app.myShop().publishCoupon({
+    await app.myGreeter().publishCoupon({
       code: useCaseContext.getParamValue(couponConfig.code),
       discountRate: couponConfig.discountRate,
       validFrom: couponConfig.validFrom,

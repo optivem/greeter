@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace MyCompany.MyShop.Backend.Controllers;
+namespace MyCompany.MyGreeter.Backend.Controllers;
 
 [ApiController]
 [AllowAnonymous]

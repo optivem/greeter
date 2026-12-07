@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Backend.Api.Security;
+namespace MyCompany.MyGreeter.Backend.Api.Security;
 
 /// <summary>
 /// Security headers on every response (B-PRG 4.3), the twin of the Java backends' Spring Security header config.

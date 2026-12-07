@@ -1,13 +1,13 @@
 import { uiTest as test, expect } from './base/BaseE2eTest.js';
 import { assertThatResult } from '../../../../src/testkit/common/result-assert.js';
 
-test('shouldRejectOrderWithNonIntegerQuantity', async ({ myShopUiClient }) => {
+test('shouldRejectOrderWithNonIntegerQuantity', async ({ myGreeterUiClient }) => {
     // When: place order with invalid quantity via UI client
-    const homeResult = await myShopUiClient.openHomePage();
+    const homeResult = await myGreeterUiClient.openHomePage();
     expect(homeResult.success).toBe(true);
     await assertThatResult(homeResult).getValue().clickNewOrder();
 
-    const newOrderPage = myShopUiClient.newOrderPage();
+    const newOrderPage = myGreeterUiClient.newOrderPage();
     await newOrderPage.inputSku('SOME-SKU');
     await newOrderPage.inputQuantity('invalid-quantity');
     await newOrderPage.inputCountry('US');

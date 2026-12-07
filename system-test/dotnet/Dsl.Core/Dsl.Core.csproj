@@ -28,7 +28,7 @@
   <ItemGroup>
     <Compile Remove="UseCase\External\Clock\**\*.cs" />
     <Compile Remove="UseCase\External\Erp\**\*.cs" />
-    <Compile Remove="UseCase\MyShopDsl.cs" />
+    <Compile Remove="UseCase\MyGreeterDsl.cs" />
     <Compile Remove="UseCase\Commons\**\*.cs" />
     <Compile Remove="UseCase\UseCases\**\*.cs" />
 

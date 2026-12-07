@@ -17,7 +17,7 @@ const ADMIN_USERNAME_PREFIX = 'new-admin-';
  * deletes them again on close. The admin client signs in only when a user is first created, so
  * {@link goToIdentityProvider} needs no admin credentials.
  *
- * The smoke check runs on every stage. A deployed QA or production stage leaves KEYCLOAK_URL unset (its backends reject the test realm's tokens), so the check falls back to KEYCLOAK_BASE_URL and checks the stage's own realm, KEYCLOAK_REALM (shop-qa, shop-prod); both default to the acceptance setup.
+ * The smoke check runs on every stage. A deployed QA or production stage leaves KEYCLOAK_URL unset (its backends reject the test realm's tokens), so the check falls back to KEYCLOAK_BASE_URL and checks the stage's own realm, KEYCLOAK_REALM (greeter-qa, greeter-prod); both default to the acceptance setup.
  */
 export class KeycloakIdentityProviderDriver implements IdentityProviderDriver {
   private adminClient?: KeycloakAdminClient;

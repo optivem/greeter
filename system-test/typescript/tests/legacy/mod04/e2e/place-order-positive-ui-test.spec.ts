@@ -3,7 +3,7 @@ import { assertThatResult } from '../../../../src/testkit/common/result-assert.j
 import { randomUUID } from 'node:crypto';
 import { NewOrderPage } from '../../../../src/testkit/driver/adapter/ui/client/pages/NewOrderPage.js';
 
-test('shouldPlaceOrderForValidInput', async ({ myShopUiClient, erpClient }) => {
+test('shouldPlaceOrderForValidInput', async ({ myGreeterUiClient, erpClient }) => {
     const sku = `SKU-${randomUUID().substring(0, 8)}`;
 
     // Given: create product in real ERP
@@ -11,11 +11,11 @@ test('shouldPlaceOrderForValidInput', async ({ myShopUiClient, erpClient }) => {
     expect(productResult.success).toBe(true);
 
     // When: place order via UI client page objects
-    const homeResult = await myShopUiClient.openHomePage();
+    const homeResult = await myGreeterUiClient.openHomePage();
     expect(homeResult.success).toBe(true);
     await assertThatResult(homeResult).getValue().clickNewOrder();
 
-    const newOrderPage = myShopUiClient.newOrderPage();
+    const newOrderPage = myGreeterUiClient.newOrderPage();
     await newOrderPage.inputSku(sku);
     await newOrderPage.inputQuantity('5');
     await newOrderPage.inputCountry('US');

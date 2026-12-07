@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace MyCompany.MyShop.Monolith.Api.Exception;
+namespace MyCompany.MyGreeter.Monolith.Api.Exception;
 
 /// <summary>
 /// The trace id stamped on every problem-details body (<c>traceId</c>), so an error a user reports can be found in the

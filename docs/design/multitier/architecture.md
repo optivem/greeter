@@ -1,4 +1,4 @@
-# MyShop — System Architecture
+# MyGreeter — System Architecture
 
 ```mermaid
 graph LR

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>One cart line: a SKU and its quantity.</summary>
 public sealed record CartLine(string Sku, int Quantity);
@@ -12,7 +12,7 @@ public sealed record CartLine(string Sku, int Quantity);
 /// </summary>
 public sealed class Cart
 {
-    internal const string SessionKey = "myshop.cart";
+    internal const string SessionKey = "mygreeter.cart";
 
     private readonly List<CartLine> _lines;
 

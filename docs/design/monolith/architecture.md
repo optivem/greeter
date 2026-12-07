@@ -1,8 +1,8 @@
-# MyShop — System Architecture
+# MyGreeter — System Architecture
 
 ```mermaid
 graph LR
-    User -->|UI / API| MyShop[MyShop]
-    MyShop -->|REST| ERP
-    MyShop -->|REST| Clock
+    User -->|UI / API| MyGreeter[MyGreeter]
+    MyGreeter -->|REST| ERP
+    MyGreeter -->|REST| Clock
 ```

@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
 using Polly;
-using MyCompany.MyShop.Backend.Core.Dtos.External;
+using MyCompany.MyGreeter.Backend.Core.Dtos.External;
 
-namespace MyCompany.MyShop.Backend.Core.Services.External;
+namespace MyCompany.MyGreeter.Backend.Core.Services.External;
 
 public class TaxGateway
 {

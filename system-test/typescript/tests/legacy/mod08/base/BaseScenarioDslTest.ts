@@ -1,7 +1,7 @@
 export {
   getConfiguration,
-  getMyShopApiBaseUrl,
-  getMyShopUiBaseUrl,
+  getMyGreeterApiBaseUrl,
+  getMyGreeterUiBaseUrl,
   getErpBaseUrl,
   getTaxBaseUrl,
   createUniqueSku,

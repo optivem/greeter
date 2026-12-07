@@ -11,9 +11,9 @@ namespace SystemTests.Legacy.Mod03.E2eTests;
 
 public class PlaceOrderPositiveApiTest : BaseE2eTest
 {
-    protected override Task SetMyShopRawAsync()
+    protected override Task SetMyGreeterRawAsync()
     {
-        SetUpMyShopHttpClient();
+        SetUpMyGreeterHttpClient();
         return Task.CompletedTask;
     }
 
@@ -30,7 +30,7 @@ public class PlaceOrderPositiveApiTest : BaseE2eTest
 
         var placeOrderJson = $$"""{"sku":"{{sku}}","quantity":"5","country":"US"}""";
 
-        var placeOrderUri = new Uri(_configuration.MyShopApiBaseUrl + "/api/orders");
+        var placeOrderUri = new Uri(_configuration.MyGreeterApiBaseUrl + "/api/orders");
         var placeOrderContent = new StringContent(placeOrderJson, Encoding.UTF8, "application/json");
         var placeOrderRequest = await WithCustomerAuthAsync(new HttpRequestMessage(HttpMethod.Post, placeOrderUri) { Content = placeOrderContent });
         var placeOrderResponse = await _shopApiHttpClient!.SendAsync(placeOrderRequest);
@@ -41,7 +41,7 @@ public class PlaceOrderPositiveApiTest : BaseE2eTest
         var orderNumber = placeOrderDoc.RootElement.GetProperty("orderNumber").GetString()!;
         orderNumber.ShouldStartWith("ORD-");
 
-        var viewOrderUri = new Uri(_configuration.MyShopApiBaseUrl + $"/api/orders/{orderNumber}");
+        var viewOrderUri = new Uri(_configuration.MyGreeterApiBaseUrl + $"/api/orders/{orderNumber}");
         var viewOrderRequest = await WithCustomerAuthAsync(new HttpRequestMessage(HttpMethod.Get, viewOrderUri));
         var viewOrderResponse = await _shopApiHttpClient!.SendAsync(viewOrderRequest);
         ((int)viewOrderResponse.StatusCode).ShouldBe((int)HttpStatusCode.OK);

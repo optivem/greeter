@@ -5,18 +5,18 @@ using Dsl.Core.UseCase.UseCases.Base;
 
 namespace Dsl.Core.UseCase.UseCases;
 
-public class BrowseCustomers : BaseMyShopUseCase<BrowseCustomersResponse, BrowseCustomersVerification>
+public class BrowseCustomers : BaseMyGreeterUseCase<BrowseCustomersResponse, BrowseCustomersVerification>
 {
-    public BrowseCustomers(IMyShopDriver driver, UseCaseContext context)
+    public BrowseCustomers(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
 
-    public override async Task<MyShopUseCaseResult<BrowseCustomersResponse, BrowseCustomersVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<BrowseCustomersResponse, BrowseCustomersVerification>> Execute()
     {
         var result = await _driver.BrowseCustomersAsync(new BrowseCustomersRequest());
 
-        return new MyShopUseCaseResult<BrowseCustomersResponse, BrowseCustomersVerification>(
+        return new MyGreeterUseCaseResult<BrowseCustomersResponse, BrowseCustomersVerification>(
             result,
             _context,
             (response, ctx) => new BrowseCustomersVerification(response, ctx));

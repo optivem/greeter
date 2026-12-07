@@ -6,12 +6,12 @@ using Driver.Port.Dtos.Error;
 
 namespace Dsl.Core.UseCase.UseCases;
 
-public class ViewOrder : BaseMyShopUseCase<ViewOrderResponse, ViewOrderVerification>
+public class ViewOrder : BaseMyGreeterUseCase<ViewOrderResponse, ViewOrderVerification>
 {
     private string? _orderNumberResultAlias;
     private string? _whenAskedToSignIn;
 
-    public ViewOrder(IMyShopDriver driver, UseCaseContext context)
+    public ViewOrder(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -29,14 +29,14 @@ public class ViewOrder : BaseMyShopUseCase<ViewOrderResponse, ViewOrderVerificat
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<ViewOrderResponse, ViewOrderVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<ViewOrderResponse, ViewOrderVerification>> Execute()
     {
         var orderNumber = _context.GetResultValue(_orderNumberResultAlias);
         var request = new ViewOrderRequest { OrderNumber = orderNumber, WhenAskedToSignIn = _whenAskedToSignIn };
 
         var result = await _driver.ViewOrderAsync(request);
 
-        return new MyShopUseCaseResult<ViewOrderResponse, ViewOrderVerification>(
+        return new MyGreeterUseCaseResult<ViewOrderResponse, ViewOrderVerification>(
             result,
             _context,
             (response, ctx) => new ViewOrderVerification(response, ctx));

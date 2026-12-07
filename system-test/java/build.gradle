@@ -14,9 +14,9 @@ sonar {
 	}
 }
 
-group = 'com.mycompany.myshop.systemtest'
+group = 'com.mycompany.mygreeter.systemtest'
 version = '0.0.1-SNAPSHOT'
-description = 'MyShop - System Test'
+description = 'MyGreeter - System Test'
 
 java {
 	toolchain {
@@ -98,7 +98,7 @@ tasks.named('test') {
 		// tests where 4 were intended.
 		//
 		// Segments are appended in the order they appear in the fully-qualified
-		// name: com.mycompany.myshop.systemtest.<version>.<type>.<domain>.<Domain><Mode>ContractTest
+		// name: com.mycompany.mygreeter.systemtest.<version>.<type>.<domain>.<Domain><Mode>ContractTest
 		def segments = []
 		if (version) {
 			segments << version

@@ -1,10 +1,10 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import { OPEN, PROCEED_FROM_CART, type CheckOutRequest } from '../../../../driver/port/dtos/CheckOutRequest.js';
 import type { CheckOutResponse } from '../../../../driver/port/dtos/CheckOutResponse.js';
 import type { ShippingAddress } from '../../../../driver/port/dtos/ShippingAddress.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 import { CheckOutVerification } from './CheckOutVerification.js';
 
 interface CartLineEntry {
@@ -17,7 +17,7 @@ interface CartLineEntry {
  * is literal: its country is a code the checkout's form offers. Without placeOrder(), the checkout is only opened
  * (and the address entered).
  */
-export class CheckOut extends BaseMyShopUseCase<CheckOutResponse, CheckOutVerification> {
+export class CheckOut extends BaseMyGreeterUseCase<CheckOutResponse, CheckOutVerification> {
   private readonly _cartLines: CartLineEntry[] = [];
   private _continueSession: boolean | null = null;
   private _entry = OPEN;
@@ -27,7 +27,7 @@ export class CheckOut extends BaseMyShopUseCase<CheckOutResponse, CheckOutVerifi
   private _couponCodeAlias: string | null = null;
   private _placeOrder: boolean | null = null;
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

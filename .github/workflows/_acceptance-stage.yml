@@ -50,12 +50,12 @@ on:
       # domain only becomes the UI URL the tests use, a CORS and Keycloak origin, and a deploy check.
       # Empty (the default) keeps everything on run.app.
       acc-domain:
-        description: 'Custom domain of the stub stack frontend (e.g. shop-acc.example.com); empty means run.app only'
+        description: 'Custom domain of the stub stack frontend (e.g. greeter-acc.example.com); empty means run.app only'
         required: false
         type: string
         default: ''
       e2e-domain:
-        description: 'Custom domain of the real stack frontend (e.g. shop-e2e.example.com); empty means run.app only'
+        description: 'Custom domain of the real stack frontend (e.g. greeter-e2e.example.com); empty means run.app only'
         required: false
         type: string
         default: ''
@@ -502,7 +502,7 @@ jobs:
               AUTH_ISSUER_URI:($kc + "/realms/shop"),
               AUTH_TOKEN_URI:($kc + "/realms/shop/protocol/openid-connect/token"),
               AUTH_JWK_SET_URI:($kc + "/realms/shop/protocol/openid-connect/certs"),
-              AUTH_AUDIENCE:"shop-backend", AUTH_CLIENT_SECRET:"shop-monolith-test-secret",
+              AUTH_AUDIENCE:"greeter-backend", AUTH_CLIENT_SECRET:"greeter-monolith-test-secret",
               SERVER_FORWARDHEADERSSTRATEGY:"native", ASPNETCORE_FORWARDEDHEADERS_ENABLED:"true"}
              + (if $mode == "stub" then $stub_breaker else {} end)' \
             --argjson stub_breaker "$STUB_BREAKER_ENV" > "$env_file"
@@ -530,7 +530,7 @@ jobs:
               EXTERNAL_SYSTEM_MODE:$mode, ALLOWED_ORIGINS:$origin,
               AUTH_ISSUER_URI:($kc + "/realms/shop"),
               AUTH_JWK_SET_URI:($kc + "/realms/shop/protocol/openid-connect/certs"),
-              AUTH_AUDIENCE:"shop-backend"}
+              AUTH_AUDIENCE:"greeter-backend"}
              + (if $mode == "stub" then $stub_breaker else {} end)' \
             --argjson stub_breaker "$STUB_BREAKER_ENV" > "$env_file"
           gcloud run deploy "$BACKEND_NAME" \
@@ -548,15 +548,15 @@ jobs:
             --image "$FRONTEND_IMAGE_REF" --region "$REGION" --project "$PROJECT" \
             --service-account "$SA" --port 3000 \
             --min-instances 0 --max-instances 2 --allow-unauthenticated \
-            --set-env-vars "BACKEND_API_URL=${BACKEND_URL},KEYCLOAK_URL=${KEYCLOAK_URL},KEYCLOAK_REALM=shop,KEYCLOAK_CLIENT_ID=shop-frontend"
+            --set-env-vars "BACKEND_API_URL=${BACKEND_URL},KEYCLOAK_URL=${KEYCLOAK_URL},KEYCLOAK_REALM=shop,KEYCLOAK_CLIENT_ID=greeter-frontend"
 
       - name: Wait for Systems (${{ matrix.stack }})
         uses: optivem/actions/wait-for-endpoints@v1
         with:
           endpoints: |
             [
-              { "name": "MyShop UI", "url": "${{ env.UI_HEALTH_URL }}" },
-              { "name": "MyShop API", "url": "${{ env.API_HEALTH_URL }}" },
+              { "name": "MyGreeter UI", "url": "${{ env.UI_HEALTH_URL }}" },
+              { "name": "MyGreeter API", "url": "${{ env.API_HEALTH_URL }}" },
               { "name": "ERP", "url": "${{ env.EXT_URL }}/erp/health" },
               { "name": "Clock", "url": "${{ env.EXT_URL }}/clock/health" }
             ]
@@ -571,7 +571,7 @@ jobs:
         with:
           endpoints: |
             [
-              { "name": "MyShop UI (${{ env.DOMAIN }})", "url": "https://${{ env.DOMAIN }}/" }
+              { "name": "MyGreeter UI (${{ env.DOMAIN }})", "url": "https://${{ env.DOMAIN }}/" }
             ]
           max-attempts: '30'
           wait-seconds: '10'
@@ -594,7 +594,7 @@ jobs:
       ENVIRONMENT: acceptance
       # Fresh customers per test: the harness signs in to the shared Keycloak as the test realm's service
       # account (deploy-keycloak reconciles the client and sets this same secret), never as the master
-      # admin. The harness refuses any realm but shop, and shop-prod always.
+      # admin. The harness refuses any realm but shop, and greeter-prod always.
       KEYCLOAK_TEST_ADMIN_CLIENT_ID: shop-system-test-admin
       KEYCLOAK_TEST_ADMIN_CLIENT_SECRET: ${{ secrets.KEYCLOAK_TEST_ADMIN_CLIENT_SECRET }}
       KEYCLOAK_TEST_ADMIN_REALM: shop
@@ -623,8 +623,8 @@ jobs:
               ui="${domain:+https://${domain}}"; ui="${ui:-$(url "${p}-frontend")}"; api="$(url "${p}-backend")"
             fi
             {
-              echo "MYSHOP_UI_BASE_URL_${mode}=${ui}"
-              echo "MYSHOP_API_BASE_URL_${mode}=${api}"
+              echo "MYGREETER_UI_BASE_URL_${mode}=${ui}"
+              echo "MYGREETER_API_BASE_URL_${mode}=${api}"
               echo "ERP_API_BASE_URL_${mode}=${ext}/erp"
               echo "CLOCK_API_BASE_URL_${mode}=${ext}/clock"
               echo "TAX_API_BASE_URL_${mode}=${ext}/tax"
@@ -754,8 +754,8 @@ jobs:
           }
           {
             echo "systems:"
-            system_entry stub "$MYSHOP_UI_BASE_URL_STUB" "$MYSHOP_API_BASE_URL_STUB" "$ERP_API_BASE_URL_STUB" "$CLOCK_API_BASE_URL_STUB"
-            system_entry real "$MYSHOP_UI_BASE_URL_REAL" "$MYSHOP_API_BASE_URL_REAL" "$ERP_API_BASE_URL_REAL" "$CLOCK_API_BASE_URL_REAL"
+            system_entry stub "$MYGREETER_UI_BASE_URL_STUB" "$MYGREETER_API_BASE_URL_STUB" "$ERP_API_BASE_URL_STUB" "$CLOCK_API_BASE_URL_STUB"
+            system_entry real "$MYGREETER_UI_BASE_URL_REAL" "$MYGREETER_API_BASE_URL_REAL" "$ERP_API_BASE_URL_REAL" "$CLOCK_API_BASE_URL_REAL"
           } > "docker/${TEST_LANGUAGE}/${ARCHITECTURE}/systems.yaml"
 
       # === Run Smoke Tests ===

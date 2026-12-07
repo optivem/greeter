@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore
 
 # Copy everything else and build
 COPY . ./
-RUN dotnet publish MyCompany.MyShop.Monolith.csproj -c Release -o out
+RUN dotnet publish MyCompany.MyGreeter.Monolith.csproj -c Release -o out
 
 # Use the official ASP.NET runtime image for the app
 FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:bc0d6653979efba491ab3d6f589d691f96c309c3c3ef81325efa6978e7b7f242
@@ -27,4 +27,4 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
   CMD curl -fsS http://localhost:8080/livez || exit 1
 
 # Set the entry point
-ENTRYPOINT ["dotnet", "MyCompany.MyShop.Monolith.dll"]
+ENTRYPOINT ["dotnet", "MyCompany.MyGreeter.Monolith.dll"]

@@ -1,7 +1,7 @@
 import { envOrDefault } from '../../../../../common/fallback.js';
 
 export const REALM = 'shop';
-const PRODUCTION_REALM = 'shop-prod';
+const PRODUCTION_REALM = 'greeter-prod';
 const ADMIN_CLIENT_ID = 'admin-cli';
 const DEFAULT_ADMIN = 'admin';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);

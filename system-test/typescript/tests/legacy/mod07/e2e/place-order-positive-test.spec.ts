@@ -14,14 +14,14 @@ forChannels(ChannelType.UI, ChannelType.API)(() => {
             .sku(SKU).unitPrice('20.00').execute())
             .shouldSucceed();
 
-        (await app.myShop().placeOrder()
+        (await app.myGreeter().placeOrder()
             .orderNumber(ORDER_NUMBER)
             .sku(SKU).quantity(5).country(COUNTRY).execute())
             .shouldSucceed()
             .orderNumber(ORDER_NUMBER)
             .orderNumberStartsWith('ORD-');
 
-        (await app.myShop().viewOrder()
+        (await app.myGreeter().viewOrder()
             .orderNumber(ORDER_NUMBER).execute())
             .shouldSucceed()
             .orderNumber(ORDER_NUMBER)

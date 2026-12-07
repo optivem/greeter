@@ -1,4 +1,4 @@
-/** Who the API client calls as, short of a given user (MyShopApiClient.asUser). */
+/** Who the API client calls as, short of a given user (MyGreeterApiClient.asUser). */
 export const ApiIdentity = {
   /** Call without any Authorization header. */
   ANONYMOUS: 'ANONYMOUS',

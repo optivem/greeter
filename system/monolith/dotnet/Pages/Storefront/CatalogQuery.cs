@@ -1,7 +1,7 @@
 using System.Net;
-using MyCompany.MyShop.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>One choice of the catalog's Sort select.</summary>
 public sealed record SortOption(string Value, string Label);

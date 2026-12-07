@@ -1,11 +1,11 @@
-// The Next.js cart lives in the "myshop_cart" cookie as JSON [{ sku, quantity }] (storefront-ux §6.3).
+// The Next.js cart lives in the "mygreeter_cart" cookie as JSON [{ sku, quantity }] (storefront-ux §6.3).
 // The server reads it to render the cart and the header badge; the browser writes it on every change.
 // The cookie is independent of the login session, so the cart survives signing in.
 
 import { clampQuantity } from './quantity';
 import type { CartLine } from './types';
 
-export const CART_COOKIE = 'myshop_cart';
+export const CART_COOKIE = 'mygreeter_cart';
 const CART_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
 function isCartLine(value: unknown): value is CartLine {

@@ -1,6 +1,6 @@
 # Frontend
 
-This is the frontend for MyShop, built with React + Vite and served via Nginx.
+This is the frontend for MyGreeter, built with React + Vite and served via Nginx.
 
 ## Building
 

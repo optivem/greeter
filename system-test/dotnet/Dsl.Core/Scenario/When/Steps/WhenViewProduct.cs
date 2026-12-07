@@ -91,7 +91,7 @@ public class WhenViewProduct : BaseWhen<ViewProductResponse, ViewProductVerifica
 
     protected override async Task<ExecutionResult<ViewProductResponse, ViewProductVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var viewProduct = shop.ViewProduct()
             .Sku(_sku)
             .Quantity(_quantity);

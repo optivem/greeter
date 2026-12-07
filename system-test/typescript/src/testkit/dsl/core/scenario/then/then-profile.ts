@@ -63,7 +63,7 @@ export class ThenProfileResultStage implements PromiseLike<void> {
   private async _doExecute(): Promise<void> {
     await arrangeGiven(this.app, this.ctx, this.useCaseContext, { declaredOnly: true });
 
-    const shop = this.app.myShop('dynamic');
+    const shop = this.app.myGreeter('dynamic');
     const result = this.updateRequest ? await shop.updateProfile(this.updateRequest) : await shop.viewProfile(this.viewRequest);
 
     if (this._expectSuccess) {
@@ -86,7 +86,7 @@ export class ThenProfileResultStage implements PromiseLike<void> {
 
   private async runProfileAssertionsOnSavedProfile(): Promise<void> {
     if (this._profileAssertions.length === 0) return;
-    const saved = await this.app.myShop('dynamic').viewProfile({});
+    const saved = await this.app.myGreeter('dynamic').viewProfile({});
     expect(saved.success, JSON.stringify(saved)).toBe(true);
     if (saved.success) this.runProfileAssertions(saved.value);
   }

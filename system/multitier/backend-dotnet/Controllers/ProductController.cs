@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyCompany.MyShop.Backend.Core.Services;
+using MyCompany.MyGreeter.Backend.Core.Services;
 
-namespace MyCompany.MyShop.Backend.Controllers;
+namespace MyCompany.MyGreeter.Backend.Controllers;
 
 /// <summary>The catalog is public: every route is reachable without signing in.</summary>
 [ApiController]

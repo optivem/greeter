@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-namespace MyCompany.MyShop.Backend.Api.Security;
+namespace MyCompany.MyGreeter.Backend.Api.Security;
 
 public static class Roles
 {

@@ -48,7 +48,7 @@
   },
   "clients": [
     {
-      "clientId": "shop-frontend",
+      "clientId": "greeter-frontend",
       "name": "Shop Frontend (React SPA)",
       "enabled": true,
       "publicClient": true,
@@ -94,11 +94,11 @@
           }
         },
         {
-          "name": "shop-backend-audience",
+          "name": "greeter-backend-audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
           "config": {
-            "included.custom.audience": "shop-backend",
+            "included.custom.audience": "greeter-backend",
             "id.token.claim": "false",
             "access.token.claim": "true"
           }
@@ -106,11 +106,11 @@
       ]
     },
     {
-      "clientId": "shop-monolith",
+      "clientId": "greeter-monolith",
       "name": "Shop Monolith (server-side OIDC login)",
       "enabled": true,
       "publicClient": false,
-      "secret": "shop-monolith-test-secret",
+      "secret": "greeter-monolith-test-secret",
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
@@ -174,11 +174,11 @@
       "protocol": "openid-connect",
       "protocolMappers": [
         {
-          "name": "shop-backend-audience",
+          "name": "greeter-backend-audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
           "config": {
-            "included.custom.audience": "shop-backend",
+            "included.custom.audience": "greeter-backend",
             "id.token.claim": "false",
             "access.token.claim": "true"
           }

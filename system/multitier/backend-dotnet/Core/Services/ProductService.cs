@@ -1,11 +1,11 @@
-using MyCompany.MyShop.Backend.Core.Dtos;
-using MyCompany.MyShop.Backend.Core.Dtos.External;
-using MyCompany.MyShop.Backend.Core.Exceptions;
-using MyCompany.MyShop.Backend.Core.Services.External;
+using MyCompany.MyGreeter.Backend.Core.Dtos;
+using MyCompany.MyGreeter.Backend.Core.Dtos.External;
+using MyCompany.MyGreeter.Backend.Core.Exceptions;
+using MyCompany.MyGreeter.Backend.Core.Services.External;
 
-namespace MyCompany.MyShop.Backend.Core.Services;
+namespace MyCompany.MyGreeter.Backend.Core.Services;
 
-/// <summary>Products are owned by the ERP; MyShop only proxies its catalog.</summary>
+/// <summary>Products are owned by the ERP; MyGreeter only proxies its catalog.</summary>
 public class ProductService
 {
     private const string MsgProductDoesNotExist = "Product {0} does not exist.";

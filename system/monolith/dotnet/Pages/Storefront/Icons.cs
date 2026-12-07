@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Html;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>
 /// The few Lucide icons (ISC licence, https://lucide.dev) the Market storefront uses, as inline SVG: the same

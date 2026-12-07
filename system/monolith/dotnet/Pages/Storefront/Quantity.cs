@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>Quantity rules shared by the product page and the cart (UC-007 BR-2, UC-008 BR-3).</summary>
 public static partial class Quantity

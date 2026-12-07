@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MyCompany.MyShop.Backend.Core.Dtos.Validation;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos.Validation;
 
 /// <summary>
 /// The Quick-order country: required (null, empty and whitespace-only are empty) unless the order carries

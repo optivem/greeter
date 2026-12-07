@@ -7,7 +7,7 @@ using Common;
 
 namespace Dsl.Core.UseCase.UseCases;
 
-public class PublishCoupon : BaseMyShopUseCase<VoidValue, VoidVerification>
+public class PublishCoupon : BaseMyGreeterUseCase<VoidValue, VoidVerification>
 {
     private string? _couponCodeParamAlias;
     private string? _discountRate;
@@ -15,7 +15,7 @@ public class PublishCoupon : BaseMyShopUseCase<VoidValue, VoidVerification>
     private string? _validTo;
     private string? _usageLimit;
 
-    public PublishCoupon(IMyShopDriver driver, UseCaseContext context)
+    public PublishCoupon(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -56,7 +56,7 @@ public class PublishCoupon : BaseMyShopUseCase<VoidValue, VoidVerification>
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<VoidValue, VoidVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<VoidValue, VoidVerification>> Execute()
     {
         var couponCode = _context.GetParamValue(_couponCodeParamAlias);
 
@@ -71,7 +71,7 @@ public class PublishCoupon : BaseMyShopUseCase<VoidValue, VoidVerification>
 
         var result = await _driver.PublishCouponAsync(request).MapVoidAsync();
 
-        return new MyShopUseCaseResult<VoidValue, VoidVerification>(
+        return new MyGreeterUseCaseResult<VoidValue, VoidVerification>(
             result,
             _context,
             (response, ctx) => new VoidVerification(response, ctx));

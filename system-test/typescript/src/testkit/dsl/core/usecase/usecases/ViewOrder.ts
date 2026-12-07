@@ -1,16 +1,16 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import type { ViewOrderResponse } from '../../../../driver/port/dtos/ViewOrderResponse.js';
 import { SIGN_IN } from '../../../../driver/port/dtos/ViewOrderRequest.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 import { ViewOrderVerification } from './ViewOrderVerification.js';
 
-export class ViewOrder extends BaseMyShopUseCase<ViewOrderResponse, ViewOrderVerification> {
+export class ViewOrder extends BaseMyGreeterUseCase<ViewOrderResponse, ViewOrderVerification> {
   private _orderNumber = '';
   private whenAskedToSignIn: string | null = null;
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

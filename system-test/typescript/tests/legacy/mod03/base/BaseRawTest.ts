@@ -1,11 +1,11 @@
 export {
   getConfiguration,
-  getMyShopApiBaseUrl,
-  getMyShopUiBaseUrl,
+  getMyGreeterApiBaseUrl,
+  getMyGreeterUiBaseUrl,
   getErpBaseUrl,
   getTaxBaseUrl,
   createUniqueSku,
-  setUpMyShopBrowser,
-  tearDownMyShopBrowser,
-  type MyShopBrowser,
+  setUpMyGreeterBrowser,
+  tearDownMyGreeterBrowser,
+  type MyGreeterBrowser,
 } from '../../mod02/base/BaseRawTest.js';

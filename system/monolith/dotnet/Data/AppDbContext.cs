@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Monolith.Core.Entities;
+using MyCompany.MyGreeter.Monolith.Core.Entities;
 
-namespace MyCompany.MyShop.Monolith.Data;
+namespace MyCompany.MyGreeter.Monolith.Data;
 
 public class AppDbContext : DbContext
 {

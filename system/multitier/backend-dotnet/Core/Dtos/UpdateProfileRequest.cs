@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using MyCompany.MyShop.Backend.Core.Dtos.Validation;
+using MyCompany.MyGreeter.Backend.Core.Dtos.Validation;
 
-namespace MyCompany.MyShop.Backend.Core.Dtos;
+namespace MyCompany.MyGreeter.Backend.Core.Dtos;
 
 /// <summary>The caller's name and default shipping address. Null, empty and whitespace-only fields are rejected.</summary>
 public class UpdateProfileRequest

@@ -93,7 +93,7 @@ public class GivenProfile : BaseGiven, IGivenProfile
         app.ActAs(_savedByAlias == null ? _given.DefaultCustomer() : _given.ResolveCustomer(_savedByAlias));
         try
         {
-            var shop = await app.MyShop(Channel!);
+            var shop = await app.MyGreeter(Channel!);
             (await shop.UpdateProfile()
                 .FirstName(_firstName)
                 .LastName(_lastName)

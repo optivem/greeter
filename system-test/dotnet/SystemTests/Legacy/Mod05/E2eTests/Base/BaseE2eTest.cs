@@ -16,11 +16,11 @@ public abstract class BaseE2eTest : BaseDriverTest
     public override async Task InitializeAsync()
     {
         await base.InitializeAsync();
-        await SetMyShopDriverAsync();
+        await SetMyGreeterDriverAsync();
         SetUpExternalDrivers();
     }
 
-    protected abstract Task SetMyShopDriverAsync();
+    protected abstract Task SetMyGreeterDriverAsync();
 
     protected static string CreateUniqueSku(string baseSku)
     {

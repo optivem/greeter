@@ -5,11 +5,11 @@ using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyShop.Backend.Data;
-using MyCompany.MyShop.Backend.Tests.Support;
+using MyCompany.MyGreeter.Backend.Data;
+using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Component;
+namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
 /// <summary>
 /// Drives the real authentication and authorization pipeline over HTTP with locally signed tokens:

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace MyCompany.MyShop.Monolith.Pages.Storefront;
+namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>
 /// The storefront's notification banner, rendered by the layout with the same markup as the order pages' own
@@ -10,10 +10,10 @@ namespace MyCompany.MyShop.Monolith.Pages.Storefront;
 public sealed record Notice(string Type, string Message, IReadOnlyList<string> FieldErrors, string Id)
 {
     /// <summary>The session key of a notice shown on the page a redirect lands on (post-redirect-get).</summary>
-    internal const string FlashSessionKey = "myshop.notice";
+    internal const string FlashSessionKey = "mygreeter.notice";
 
     /// <summary>The request item of a notice the current page shows itself.</summary>
-    internal const string PageItemKey = "myshop.notice";
+    internal const string PageItemKey = "mygreeter.notice";
 
     private static long _counter;
 

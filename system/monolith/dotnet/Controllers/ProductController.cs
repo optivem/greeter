@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyCompany.MyShop.Monolith.Core.Services;
+using MyCompany.MyGreeter.Monolith.Core.Services;
 
-namespace MyCompany.MyShop.Monolith.Controllers;
+namespace MyCompany.MyGreeter.Monolith.Controllers;
 
 /// <summary>The catalog is public: every route is reachable without signing in.</summary>
 [ApiController]

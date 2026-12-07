@@ -51,7 +51,7 @@ export class ThenViewOrderResultStage implements PromiseLike<void> {
 
     const targetOrderNumber = this.ctx.orderConfigs[0]?.orderNumber ?? this.orderNumber;
 
-    const result = await this.app.myShop('dynamic').viewOrder({
+    const result = await this.app.myGreeter('dynamic').viewOrder({
       orderNumber: targetOrderNumber,
       whenAskedToSignIn: this.whenAskedToSignIn,
     });

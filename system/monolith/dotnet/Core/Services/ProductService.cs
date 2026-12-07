@@ -1,11 +1,11 @@
-using MyCompany.MyShop.Monolith.Core.Dtos;
-using MyCompany.MyShop.Monolith.Core.Dtos.External;
-using MyCompany.MyShop.Monolith.Core.Exceptions;
-using MyCompany.MyShop.Monolith.Core.Services.External;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
+using MyCompany.MyGreeter.Monolith.Core.Dtos.External;
+using MyCompany.MyGreeter.Monolith.Core.Exceptions;
+using MyCompany.MyGreeter.Monolith.Core.Services.External;
 
-namespace MyCompany.MyShop.Monolith.Core.Services;
+namespace MyCompany.MyGreeter.Monolith.Core.Services;
 
-/// <summary>Products are owned by the ERP; MyShop only proxies its catalog.</summary>
+/// <summary>Products are owned by the ERP; MyGreeter only proxies its catalog.</summary>
 public class ProductService
 {
     private const string MsgProductDoesNotExist = "Product {0} does not exist.";

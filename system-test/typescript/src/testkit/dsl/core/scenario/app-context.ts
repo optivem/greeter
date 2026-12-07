@@ -1,5 +1,5 @@
 import { ChannelType } from '../../../channel/channel-type.js';
-import type { MyShopDriver } from '../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../driver/port/my-greeter-driver.js';
 import type { ErpDriver } from '../../../driver/port/external/erp/erp-driver.js';
 import type { ClockDriver } from '../../../driver/port/external/clock/clock-driver.js';
 import type { TaxDriver } from '../../../driver/port/external/tax/tax-driver.js';
@@ -7,7 +7,7 @@ import type { IdentityProviderDriver } from '../../../driver/port/external/ident
 import { UserIdentity } from '../../../driver/port/user-identity.js';
 import type { UserAccount } from '../../../driver/port/user-account.js';
 import type { UseCaseContext } from '../shared/use-case-context.js';
-import { MyShopDsl } from '../usecase/MyShopDsl.js';
+import { MyGreeterDsl } from '../usecase/MyGreeterDsl.js';
 
 export type ChannelMode = 'dynamic' | 'static';
 
@@ -16,11 +16,11 @@ const ADMIN_FIRST_NAME = 'Test';
 const ADMIN_LAST_NAME = 'Admin';
 
 export class AppContext {
-  private readonly shops = new Map<string, MyShopDriver>();
+  private readonly shops = new Map<string, MyGreeterDriver>();
   private identity: UserIdentity = UserIdentity.DEFAULT;
   private readonly channelMode: ChannelMode;
   private readonly channel: string;
-  private readonly myShopDriverFactory: (channel: string) => MyShopDriver;
+  private readonly myGreeterDriverFactory: (channel: string) => MyGreeterDriver;
   readonly erpDriver: ErpDriver;
   readonly clockDriver: ClockDriver;
   readonly taxDriver: TaxDriver;
@@ -31,7 +31,7 @@ export class AppContext {
   constructor(opts: {
     channelMode: ChannelMode;
     channel: string;
-    myShopDriverFactory: (channel: string) => MyShopDriver;
+    myGreeterDriverFactory: (channel: string) => MyGreeterDriver;
     erpDriver: ErpDriver;
     clockDriver: ClockDriver;
     taxDriver: TaxDriver;
@@ -40,7 +40,7 @@ export class AppContext {
   }) {
     this.channelMode = opts.channelMode;
     this.channel = opts.channel;
-    this.myShopDriverFactory = opts.myShopDriverFactory;
+    this.myGreeterDriverFactory = opts.myGreeterDriverFactory;
     this.erpDriver = opts.erpDriver;
     this.clockDriver = opts.clockDriver;
     this.taxDriver = opts.taxDriver;
@@ -70,7 +70,7 @@ export class AppContext {
     const identityProvider = this.identityProvider();
     const account = identityProvider.newAccountCredentials();
     try {
-      const result = await new MyShopDsl(this.myShop('dynamic'), useCaseContext)
+      const result = await new MyGreeterDsl(this.myGreeter('dynamic'), useCaseContext)
         .signUp()
         .account(account.username, account.password)
         .email(email ?? identityProvider.newAccountEmail(account))
@@ -119,7 +119,7 @@ export class AppContext {
     return this.identityProviderDriver;
   }
 
-  /** Selects who MyShop operations are performed as, until changed again. */
+  /** Selects who MyGreeter operations are performed as, until changed again. */
   actAs(identity: UserIdentity): void {
     this.identity = identity;
   }
@@ -135,11 +135,11 @@ export class AppContext {
     }
   }
 
-  myShop(mode?: ChannelMode): MyShopDriver {
+  myGreeter(mode?: ChannelMode): MyGreeterDriver {
     const resolvedMode = mode ?? this.channelMode;
     const channel = resolvedMode === 'static' ? STATIC_CHANNEL : this.channel;
     if (!this.shops.has(channel)) {
-      const driver = this.myShopDriverFactory(channel);
+      const driver = this.myGreeterDriverFactory(channel);
       driver.useScenarioAdmin(() => this.scenarioAdmin());
       this.shops.set(channel, driver);
     }

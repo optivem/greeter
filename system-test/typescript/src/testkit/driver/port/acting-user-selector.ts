@@ -1,7 +1,7 @@
 import type { UserIdentity } from './user-identity.js';
 
 /**
- * Selects who subsequent driver operations are performed as. Kept apart from MyShopDriver, which declares only
+ * Selects who subsequent driver operations are performed as. Kept apart from MyGreeterDriver, which declares only
  * system operations (each taking a *Request and returning Result<*Response, …>): choosing the acting identity is
  * session state, not an operation on the system.
  */

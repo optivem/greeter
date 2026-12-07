@@ -5,11 +5,11 @@ using Driver.Port.Dtos;
 
 namespace Dsl.Core.UseCase.UseCases;
 
-public class ViewProfile : BaseMyShopUseCase<ViewProfileResponse, ViewProfileVerification>
+public class ViewProfile : BaseMyGreeterUseCase<ViewProfileResponse, ViewProfileVerification>
 {
     private string? _whenAskedToSignIn;
 
-    public ViewProfile(IMyShopDriver driver, UseCaseContext context)
+    public ViewProfile(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -21,11 +21,11 @@ public class ViewProfile : BaseMyShopUseCase<ViewProfileResponse, ViewProfileVer
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<ViewProfileResponse, ViewProfileVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<ViewProfileResponse, ViewProfileVerification>> Execute()
     {
         var result = await _driver.ViewProfileAsync(new ViewProfileRequest { WhenAskedToSignIn = _whenAskedToSignIn });
 
-        return new MyShopUseCaseResult<ViewProfileResponse, ViewProfileVerification>(
+        return new MyGreeterUseCaseResult<ViewProfileResponse, ViewProfileVerification>(
             result,
             _context,
             (response, ctx) => new ViewProfileVerification(response, ctx));

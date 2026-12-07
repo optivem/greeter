@@ -1,13 +1,13 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import type { PlaceOrderRequest } from '../../../../driver/port/dtos/PlaceOrderRequest.js';
 import type { PlaceOrderResponse } from '../../../../driver/port/dtos/PlaceOrderResponse.js';
 import type { ShippingAddress } from '../../../../driver/port/dtos/ShippingAddress.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 import { PlaceOrderVerification } from './PlaceOrderVerification.js';
 
-export class PlaceOrder extends BaseMyShopUseCase<PlaceOrderResponse, PlaceOrderVerification> {
+export class PlaceOrder extends BaseMyGreeterUseCase<PlaceOrderResponse, PlaceOrderVerification> {
   private _skuAlias?: string;
   private _quantity: number | string = '';
   private _countryAlias?: string;
@@ -16,7 +16,7 @@ export class PlaceOrder extends BaseMyShopUseCase<PlaceOrderResponse, PlaceOrder
   private _idempotencyKeyAlias?: string;
   private _shippingAddress?: ShippingAddress;
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

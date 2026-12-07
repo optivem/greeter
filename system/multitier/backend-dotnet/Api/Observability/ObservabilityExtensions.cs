@@ -8,11 +8,11 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
-namespace MyCompany.MyShop.Backend.Api.Observability;
+namespace MyCompany.MyGreeter.Backend.Api.Observability;
 
 public static class ObservabilityExtensions
 {
-    private const string DefaultServiceName = "myshop-backend-dotnet";
+    private const string DefaultServiceName = "mygreeter-backend-dotnet";
 
     /// <summary>
     /// Structured JSON logs to stdout (always on), each line carrying the current trace_id/span_id.

@@ -13,9 +13,9 @@ checkstyle {
 	configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
 }
 
-group = 'com.mycompany.myshop.backend'
+group = 'com.mycompany.mygreeter.backend'
 version = '0.0.1-SNAPSHOT'
-description = 'MyShop - Backend'
+description = 'MyGreeter - Backend'
 
 java {
 	toolchain {
@@ -164,8 +164,8 @@ pitest {
 	testSourceSets = [sourceSets.componentTest]
 	targetClasses = providers.environmentVariable('PIT_TARGET_CLASSES')
 		.map { it.split(',').collect { c -> c.trim() }.findAll { c -> !c.isEmpty() }.toSet() }
-		.orElse(['com.mycompany.myshop.backend.*'] as Set)
-	targetTests = ['com.mycompany.myshop.backend.component.*']
+		.orElse(['com.mycompany.mygreeter.backend.*'] as Set)
+	targetTests = ['com.mycompany.mygreeter.backend.component.*']
 	outputFormats = ['XML']
 	timestampedReports = false
 	threads = 2
@@ -207,7 +207,7 @@ tasks.register('externalSimulatorImage', Exec) {
 	// scaffold's flattened backend/ layout. If this depth changes, mirror the
 	// rewrite in gh-optivem's internal/scaffolding/steps/apply_template.go.
 	workingDir = file("${rootDir}/../../..")
-	commandLine 'docker', 'build', '-t', 'myshop/external-system-simulators:contract-test', '-f', 'external-systems/simulators/Dockerfile', 'external-systems'
+	commandLine 'docker', 'build', '-t', 'mygreeter/external-system-simulators:contract-test', '-f', 'external-systems/simulators/Dockerfile', 'external-systems'
 	environment 'DOCKER_BUILDKIT', '1'
 }
 

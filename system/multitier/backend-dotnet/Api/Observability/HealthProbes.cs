@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using MyCompany.MyShop.Backend.Data;
+using MyCompany.MyGreeter.Backend.Data;
 
-namespace MyCompany.MyShop.Backend.Api.Observability;
+namespace MyCompany.MyGreeter.Backend.Api.Observability;
 
 /// <summary>
 /// Liveness and readiness probes, public and without component details (parity with the Java backends' actuator

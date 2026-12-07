@@ -105,7 +105,7 @@ public class WhenManageCart : BaseWhen<ManageCartResponse, ManageCartVerificatio
     protected override async Task<ExecutionResult<ManageCartResponse, ManageCartVerification>> Execute(UseCaseDsl app)
     {
         var erpChanges = _changedPriceSku != null || _erpUnavailable || _viewedWhileErpUnavailable;
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var manageCart = shop.ManageCart();
         if (erpChanges)
         {
@@ -130,7 +130,7 @@ public class WhenManageCart : BaseWhen<ManageCartResponse, ManageCartVerificatio
         return new ExecutionResultBuilder<ManageCartResponse, ManageCartVerification>(result).Build();
     }
 
-    private async Task ChangeErpAsync(UseCaseDsl app, MyShopDsl shop)
+    private async Task ChangeErpAsync(UseCaseDsl app, MyGreeterDsl shop)
     {
         if (_changedPriceSku != null)
         {

@@ -17,7 +17,7 @@ suites:
     requiresDocker: true
   - id: component
     name: Component
-    command: .\gradlew.bat componentTest --tests 'com.mycompany.myshop.backend.component.*'
+    command: .\gradlew.bat componentTest --tests 'com.mycompany.mygreeter.backend.component.*'
     sampleTest: "bootsInProcessAndServesHttp"
     requiresDocker: true
   - id: provider-verification
@@ -25,7 +25,7 @@ suites:
     # internal/ only: the counterparty is the frontend, whose consumer stub *is* the pact, so we
     # verify against a .pact file. Covers both the latest/ and legacy/ twins beneath it — see
     # docs/atdd/test-taxonomy.md.
-    command: .\gradlew.bat contractTest --tests 'com.mycompany.myshop.backend.contract.internal.*'
+    command: .\gradlew.bat contractTest --tests 'com.mycompany.mygreeter.backend.contract.internal.*'
     sampleTest: "verify"
     requiresDocker: true
   - id: external-contract

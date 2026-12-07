@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using MyCompany.MyShop.Backend.Core.Dtos;
+using MyCompany.MyGreeter.Backend.Core.Dtos;
 
-namespace MyCompany.MyShop.Backend.Api.Security;
+namespace MyCompany.MyGreeter.Backend.Api.Security;
 
 /// <summary>
 /// Resolves the caller from the authenticated principal (the token's <c>sub</c>, <c>preferred_username</c>,

@@ -32,7 +32,7 @@ public class DefaultGivensTest
         var erp = new RecordingErpDriver();
         var tax = new RecordingTaxDriver();
         var clock = new RecordingClockDriver();
-        await using var app = CreateApp(erp, tax, clock, new FakeMyShopDriver());
+        await using var app = CreateApp(erp, tax, clock, new FakeMyGreeterDriver());
 
         await new ScenarioDsl(channel, app)
             .Given().Order()
@@ -47,7 +47,7 @@ public class DefaultGivensTest
     public async Task DeclaredClockShouldReplaceTheDefaultClock(Channel channel)
     {
         var clock = new RecordingClockDriver();
-        await using var app = CreateApp(new RecordingErpDriver(), new RecordingTaxDriver(), clock, new FakeMyShopDriver());
+        await using var app = CreateApp(new RecordingErpDriver(), new RecordingTaxDriver(), clock, new FakeMyGreeterDriver());
 
         await new ScenarioDsl(channel, app)
             .Given().Clock().WithTime("2024-01-02T09:00:00Z")
@@ -57,7 +57,7 @@ public class DefaultGivensTest
         Assert.Equal("2024-01-02T09:00:00Z", Assert.Single(clock.TimeCalls).Time);
     }
 
-    private static UseCaseDsl CreateApp(IErpDriver erp, ITaxDriver tax, IClockDriver clock, IMyShopDriver shop)
+    private static UseCaseDsl CreateApp(IErpDriver erp, ITaxDriver tax, IClockDriver clock, IMyGreeterDriver shop)
     {
         var configuration = new Configuration("http://ui", "http://api", "http://erp", "http://tax", "http://clock",
             null, ExternalSystemMode.Stub, ChannelMode.Static);
@@ -68,8 +68,8 @@ public class DefaultGivensTest
         Field("_tax").SetValue(app, new TaxDsl(tax, context));
         Field("_clock").SetValue(app, new ClockDsl(clock, context));
 
-        var shops = (Dictionary<string, MyShopDsl>)Field("_shops").GetValue(app)!;
-        shops["API"] = MyShopDsl.CreateAsync(shop, context).Result;
+        var shops = (Dictionary<string, MyGreeterDsl>)Field("_shops").GetValue(app)!;
+        shops["API"] = MyGreeterDsl.CreateAsync(shop, context).Result;
         return app;
     }
 
@@ -160,13 +160,13 @@ public class DefaultGivensTest
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
-    private sealed class FakeMyShopDriver : IMyShopDriver
+    private sealed class FakeMyGreeterDriver : IMyGreeterDriver
     {
         public void ActAs(UserIdentity identity) { }
 
         public void UseScenarioAdmin(Func<Task<UserIdentity>> admin) { }
 
-        public Task<Result<GoToMyShopResponse, SystemError>> GoToMyShopAsync(GoToMyShopRequest request) =>
+        public Task<Result<GoToMyGreeterResponse, SystemError>> GoToMyGreeterAsync(GoToMyGreeterRequest request) =>
             throw new NotSupportedException();
 
         public Task<Result<PlaceOrderResponse, SystemError>> PlaceOrderAsync(PlaceOrderRequest request) =>

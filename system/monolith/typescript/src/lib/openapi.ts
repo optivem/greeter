@@ -191,7 +191,7 @@ export function buildOpenApiDocument(): Schema {
   );
   return {
     openapi: '3.1.0',
-    info: { title: 'MyShop API', description: 'REST API for the MyShop backend', version: '1.0.0' },
+    info: { title: 'MyGreeter API', description: 'REST API for the MyGreeter backend', version: '1.0.0' },
     security: [{ bearerAuth: [] }],
     paths,
     components: {

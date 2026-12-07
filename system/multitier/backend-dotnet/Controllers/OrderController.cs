@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyCompany.MyShop.Backend.Api.Security;
-using MyCompany.MyShop.Backend.Core.Dtos;
-using MyCompany.MyShop.Backend.Core.Services;
+using MyCompany.MyGreeter.Backend.Api.Security;
+using MyCompany.MyGreeter.Backend.Core.Dtos;
+using MyCompany.MyGreeter.Backend.Core.Services;
 
-namespace MyCompany.MyShop.Backend.Controllers;
+namespace MyCompany.MyGreeter.Backend.Controllers;
 
 [ApiController]
 [Route("api/orders")]

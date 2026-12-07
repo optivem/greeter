@@ -1,8 +1,8 @@
 {
   "stryker-config": {
-    "project": "MyCompany.MyShop.Backend.csproj",
+    "project": "MyCompany.MyGreeter.Backend.csproj",
     "test-projects": [
-      "MyCompany.MyShop.Backend.Tests.csproj"
+      "MyCompany.MyGreeter.Backend.Tests.csproj"
     ],
     "reporters": [
       "html",

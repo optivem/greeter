@@ -3,7 +3,7 @@ import { expiryCutoff } from './idempotency';
 import { logger } from './logger';
 
 const DEFAULT_PURGE_INTERVAL_MS = 60 * 60 * 1000;
-const STARTED = Symbol.for('myshop.idempotencyKeyPurge');
+const STARTED = Symbol.for('mygreeter.idempotencyKeyPurge');
 
 /**
  * Purges expired idempotency_keys rows every IDEMPOTENCY_PURGE_INTERVAL_MS (default one hour; the first run waits

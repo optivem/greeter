@@ -245,7 +245,7 @@ namespace Dsl.Core.Scenario.Given
             await SetupPromotion();
             await SetupErp();
             await SetupTax();
-            await SetupMyShop();
+            await SetupMyGreeter();
             _app.ActAs(await _loggedIn());
         }
 
@@ -298,7 +298,7 @@ namespace Dsl.Core.Scenario.Given
             }
         }
 
-        private async Task SetupMyShop()
+        private async Task SetupMyGreeter()
         {
             await SetupCoupons();
             await SetupOrders();

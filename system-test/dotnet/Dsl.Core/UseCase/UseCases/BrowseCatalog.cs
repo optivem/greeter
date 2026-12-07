@@ -5,7 +5,7 @@ using Driver.Port.Dtos;
 
 namespace Dsl.Core.UseCase.UseCases;
 
-public class BrowseCatalog : BaseMyShopUseCase<BrowseCatalogResponse, BrowseCatalogVerification>
+public class BrowseCatalog : BaseMyGreeterUseCase<BrowseCatalogResponse, BrowseCatalogVerification>
 {
     private string? _headerCategory;
     private string? _search;
@@ -14,7 +14,7 @@ public class BrowseCatalog : BaseMyShopUseCase<BrowseCatalogResponse, BrowseCata
     private string? _sort;
     private string? _followUp;
 
-    public BrowseCatalog(IMyShopDriver driver, UseCaseContext context)
+    public BrowseCatalog(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
@@ -61,7 +61,7 @@ public class BrowseCatalog : BaseMyShopUseCase<BrowseCatalogResponse, BrowseCata
         return this;
     }
 
-    public override async Task<MyShopUseCaseResult<BrowseCatalogResponse, BrowseCatalogVerification>> Execute()
+    public override async Task<MyGreeterUseCaseResult<BrowseCatalogResponse, BrowseCatalogVerification>> Execute()
     {
         var request = new BrowseCatalogRequest
         {
@@ -75,7 +75,7 @@ public class BrowseCatalog : BaseMyShopUseCase<BrowseCatalogResponse, BrowseCata
 
         var result = await _driver.BrowseCatalogAsync(request);
 
-        return new MyShopUseCaseResult<BrowseCatalogResponse, BrowseCatalogVerification>(
+        return new MyGreeterUseCaseResult<BrowseCatalogResponse, BrowseCatalogVerification>(
             result,
             _context,
             (response, ctx) => new BrowseCatalogVerification(response, ctx));

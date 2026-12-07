@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Core.Dtos.External;
+namespace MyCompany.MyGreeter.Monolith.Core.Dtos.External;
 
 public class ErpProductDetailsResponse
 {

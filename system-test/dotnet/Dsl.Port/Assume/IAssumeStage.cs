@@ -4,7 +4,7 @@ using Dsl.Port.Assume.Steps;
 
 public interface IAssumeStage
 {
-    IAssumeRunning MyShop();
+    IAssumeRunning MyGreeter();
 
     IAssumeRunning Erp();
 

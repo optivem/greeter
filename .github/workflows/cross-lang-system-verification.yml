@@ -243,8 +243,8 @@ jobs:
             # SUTs without one leave KEYCLOAK_URL_* unset, which keeps auth opt-out.
             KEYCLOAK_URL=$(jq -r --arg lbl "$label" '.systems[] | select(.label == $lbl) | .components[] | select(.name == "Keycloak") | .url' <<< "$SYSTEM_JSON" | sed 's|/realms/.*$||')
             {
-              echo "MYSHOP_UI_BASE_URL_${SUFFIX}=${UI_URL}"
-              echo "MYSHOP_API_BASE_URL_${SUFFIX}=${API_URL}"
+              echo "MYGREETER_UI_BASE_URL_${SUFFIX}=${UI_URL}"
+              echo "MYGREETER_API_BASE_URL_${SUFFIX}=${API_URL}"
               echo "ERP_API_BASE_URL_${SUFFIX}=${ERP_URL}"
               echo "CLOCK_API_BASE_URL_${SUFFIX}=${CLOCK_URL}"
               echo "TAX_API_BASE_URL_${SUFFIX}=${TAX_URL}"
@@ -252,7 +252,7 @@ jobs:
             } >> "$GITHUB_ENV"
           done
           echo "::group::Exported URL env vars"
-          grep -E '^(MYSHOP|ERP|CLOCK|TAX|KEYCLOAK)_' "$GITHUB_ENV" || true
+          grep -E '^(MYGREETER|ERP|CLOCK|TAX|KEYCLOAK)_' "$GITHUB_ENV" || true
           echo "::endgroup::"
 
       # Cross-lang combos test (test-lang) suites against (system-lang)'s SUT,

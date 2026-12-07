@@ -30,7 +30,7 @@ function write(level: Level, message: string, error?: unknown): void {
     ...(spanContext ? { trace_id: spanContext.traceId, span_id: spanContext.spanId } : {}),
   };
   process.stdout.write(`${JSON.stringify(entry)}\n`);
-  logs.getLogger('myshop').emit({
+  logs.getLogger('mygreeter').emit({
     severityNumber: SEVERITY[level],
     severityText: level.toUpperCase(),
     body: message,

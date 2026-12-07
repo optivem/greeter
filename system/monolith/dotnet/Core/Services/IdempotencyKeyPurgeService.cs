@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Monolith.Data;
+using MyCompany.MyGreeter.Monolith.Data;
 
-namespace MyCompany.MyShop.Monolith.Core.Services;
+namespace MyCompany.MyGreeter.Monolith.Core.Services;
 
 /// <summary>
 /// Deletes <c>idempotency_keys</c> rows older than the 24 h TTL on a fixed interval (<c>Idempotency:PurgeIntervalMinutes</c>,

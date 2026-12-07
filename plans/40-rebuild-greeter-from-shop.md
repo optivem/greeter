@@ -36,7 +36,7 @@
 
 ## ▶ Next executable step (resume here)
 
-Step 3: rename the product tokens listed in Step 3 across every tracked file (skip `bin/`, `obj/`, `build/`, `node_modules/`), move the `com/mycompany/myshop` package folders (main and test, every Java project and system-test/java) to `mygreeter`, rename the dotnet `MyCompany.MyShop.*` csproj/sln/namespace files, and the TypeScript `my-shop-*` files. Then refresh lockfiles only if a package name changed. Gate: `./compile-all.sh` passes and `dotnet test` passes in `system/monolith/dotnet/Tests` and `system/multitier/backend-dotnet/Tests`. Unblocks Step 4.
+Step 4: drop sign-in in one coordinated change: Keycloak services/realm/actions (`docker/keycloak/`, `.github/actions/deploy-keycloak`, `reconcile-sign-up.sh`, `shop-realm.json`), auth code and pages in every system, testkit identity ports/adapters, workflow Keycloak vars. Gate: `./compile-all.sh` passes and `--sample` passes for monolith java. Unblocks Step 5.
 
 ## Findings (Step 2 inventory, 2026-12-07)
 
@@ -54,7 +54,6 @@ Step 3: rename the product tokens listed in Step 3 across every tracked file (sk
 
 ## Steps
 
-- [ ] Step 3: Rename product tokens everywhere (`MyShop`→`MyGreeter`, `myshop`→`mygreeter`, `myShop`→`myGreeter`, `my-shop`→`my-greeter`, `MyCompany.MyShop`→`MyCompany.MyGreeter`, `shop-backend|frontend|monolith|qa|prod`→`greeter-…`, GHCR `shop-*`→`greeter-*`), incl. moving `myshop` package folders and renaming csproj/sln files; no behaviour change. Done when `./compile-all.sh` passes and `.NET dotnet test` passes.
 - [ ] Step 4: Drop sign-in in one coordinated change: Keycloak services/realm/actions, auth code and pages in every system, testkit identity ports/adapters, workflow Keycloak vars. Done when `./compile-all.sh` passes and `--sample` passes for monolith java.
 - [ ] Step 5: Shrink monolith-java to the greeting use case + JSONPlaceholder + greetings table (reference implementation), with its system tests (latest + legacy) and the stub mappings. Done when its `./gradlew build` and `system-test run --sample` (monolith java) pass.
 - [ ] Step 6: Same for monolith-dotnet and monolith-typescript, matching Step 5's names and layers. Done when their gates and `--sample` runs pass.

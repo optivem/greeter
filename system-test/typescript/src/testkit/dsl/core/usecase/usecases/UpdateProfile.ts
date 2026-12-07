@@ -1,13 +1,13 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import type { UpdateProfileRequest } from '../../../../driver/port/dtos/UpdateProfileRequest.js';
 import type { ViewProfileResponse } from '../../../../driver/port/dtos/ViewProfileResponse.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 import { ViewProfileVerification } from './ViewProfileVerification.js';
 
 /** Profile values are literals (the profile accepts only US, DE or GB), so nothing is alias-resolved. */
-export class UpdateProfile extends BaseMyShopUseCase<ViewProfileResponse, ViewProfileVerification> {
+export class UpdateProfile extends BaseMyGreeterUseCase<ViewProfileResponse, ViewProfileVerification> {
   private readonly request: UpdateProfileRequest = {
     firstName: null,
     lastName: null,
@@ -17,7 +17,7 @@ export class UpdateProfile extends BaseMyShopUseCase<ViewProfileResponse, ViewPr
     country: null,
   };
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

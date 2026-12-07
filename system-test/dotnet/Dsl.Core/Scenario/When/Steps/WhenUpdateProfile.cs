@@ -71,7 +71,7 @@ public class WhenUpdateProfile : BaseWhen<ViewProfileResponse, ViewProfileVerifi
 
     protected override async Task<ExecutionResult<ViewProfileResponse, ViewProfileVerification>> Execute(UseCaseDsl app)
     {
-        var shop = await app.MyShop(ChannelMode.Dynamic, Channel);
+        var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var result = await shop.UpdateProfile()
             .FirstName(_firstName)
             .LastName(_lastName)

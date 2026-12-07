@@ -71,7 +71,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/smoke-stub.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: smoke-real
     name: latest - Smoke (real)
     command: npx --no-install playwright test --project=smoke-test tests/latest/smoke
@@ -82,7 +82,7 @@ suites:
     path: .
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/smoke-real.json
-    sampleTest: shouldBeAbleToGoToMyShop
+    sampleTest: shouldBeAbleToGoToMyGreeter
   - id: acceptance-parallel-api
     name: latest - Acceptance Parallel (stub) - API
     command: npx --no-install playwright test --pass-with-no-tests --project=acceptance-test --grep-invert '@isolated' tests/latest/acceptance

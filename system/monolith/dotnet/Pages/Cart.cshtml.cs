@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using MyCompany.MyShop.Monolith.Pages.Storefront;
+using MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
-namespace MyCompany.MyShop.Monolith.Pages
+namespace MyCompany.MyGreeter.Monolith.Pages
 {
     /// <summary>
     /// `/cart` (storefront-ux §4.3, UC-008): the session cart at current catalog prices. Changes are plain form posts

@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Backend.Api;
+namespace MyCompany.MyGreeter.Backend.Api;
 
 /// <summary>
 /// Refuses to start with <c>APP_PROFILE=prod</c> (set by the production deploy only) when a secret or endpoint is missing

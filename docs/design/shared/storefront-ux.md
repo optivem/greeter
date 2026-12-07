@@ -1,6 +1,6 @@
 # Storefront UX
 
-The shared UX spec for all four MyShop UIs:
+The shared UX spec for all four MyGreeter UIs:
 
 | UI | Project | Rendering |
 |---|---|---|
@@ -65,14 +65,14 @@ Auth rules:
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ [■] MyShop    [ Search products…                   ] [Search]   🛒 Cart (3)  │
+│ [■] MyGreeter    [ Search products…                   ] [Search]   🛒 Cart (3)  │
 │                                                         Sign in  |  user ▾   │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ All products · Laptops · …            Quick order · My orders · Admin        │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Logo / "MyShop"** links to `/`.
+- **Logo / "MyGreeter"** links to `/`.
 - **Search** is a `form` with `method=get action=/`, `aria-label="Search Products"` on the input and `aria-label="Search"` on the button.
 - **Cart** is a link to `/cart`, named by its visible "Cart" text. The badge `aria-label="Cart Item Count"` shows the total quantity and is hidden when that is 0.
 - **Anonymous visitors:** a "Sign in" link, `a[href^='/sign-in']`, `data-testid="sign-in"`.
@@ -210,7 +210,7 @@ Quick order (`/new-order`), My orders (`/order-history`), Order details and Admi
 - **Base:** Bootstrap 5, already in all four UIs. No new CSS framework.
 - **Tokens** (CSS custom properties on `:root`):
   - `--shop-brand` `#1f6feb` and `--shop-brand-contrast` `#ffffff`
-  - `--shop-accent` `#f59e0b` (sale and highlight)
+  - `--greeter-accent` `#f59e0b` (sale and highlight)
   - `--shop-surface` `#ffffff`, `--shop-muted-surface` `#f6f8fa`
   - `--shop-text` `#1f2328`, `--shop-muted-text` `#59636e`
   - `--shop-radius` `0.5rem`
@@ -254,7 +254,7 @@ The server-rendered monoliths call their own service layer directly; the HTTP AP
 
 ### 6.3 Cart store
 
-- **SPA:** `CartContext` persisted to `localStorage["myshop.cart"]` as `[{ sku, quantity }]`. Every read and write is wrapped in try/catch, and the cart falls back to memory when storage is unavailable.
+- **SPA:** `CartContext` persisted to `localStorage["mygreeter.cart"]` as `[{ sku, quantity }]`. Every read and write is wrapped in try/catch, and the cart falls back to memory when storage is unavailable.
 - **Server-rendered:** the cart lives in the HTTP session (Spring `HttpSession`, ASP.NET `ISession`, or a Next.js cookie). Mutations are plain `POST /cart/add`, `/cart/update` and `/cart/remove` with a redirect back (PRG pattern), so the page works without JavaScript.
 - Adding a SKU that's already in the cart increases its quantity. Quantity is capped at 99 per line.
 
@@ -315,7 +315,7 @@ Today `openHomePage()` navigates to `/` and waits for **either** the Keycloak fo
 2. If a login is configured and `[data-testid='sign-in']` is visible, click it.
 3. `ensureLoggedIn(HOME_READY_SELECTOR)` as before.
 
-The change lives in `MyShopUiClient` (Java), its .NET and TS equivalents, and `KeycloakUiLogin`. It ships **in the same commit** as the first UI that drops the global login.
+The change lives in `MyGreeterUiClient` (Java), its .NET and TS equivalents, and `KeycloakUiLogin`. It ships **in the same commit** as the first UI that drops the global login.
 
 ## 8. Customer profile and tax country
 

@@ -7,14 +7,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using MyCompany.MyShop.Backend.Core.Dtos.External;
-using MyCompany.MyShop.Backend.Core.Exceptions;
-using MyCompany.MyShop.Backend.Core.Services.External;
-using MyCompany.MyShop.Backend.Data;
-using MyCompany.MyShop.Backend.Tests.Support;
+using MyCompany.MyGreeter.Backend.Core.Dtos.External;
+using MyCompany.MyGreeter.Backend.Core.Exceptions;
+using MyCompany.MyGreeter.Backend.Core.Services.External;
+using MyCompany.MyGreeter.Backend.Data;
+using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
-namespace MyCompany.MyShop.Backend.Tests.Component;
+namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
 /// <summary>
 /// The public catalog over HTTP: every product route answers without a token, the list is a bare JSON

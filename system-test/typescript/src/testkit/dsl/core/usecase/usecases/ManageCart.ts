@@ -1,4 +1,4 @@
-import type { MyShopDriver } from '../../../../driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../driver/port/my-greeter-driver.js';
 import {
   ADD_FROM_CATALOG,
   ADD_FROM_PRODUCT_PAGE,
@@ -15,7 +15,7 @@ import {
 import type { ManageCartResponse } from '../../../../driver/port/dtos/ManageCartResponse.js';
 import { UseCaseResult } from '../../shared/use-case-result.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
-import { BaseMyShopUseCase } from './base/BaseMyShopUseCase.js';
+import { BaseMyGreeterUseCase } from './base/BaseMyGreeterUseCase.js';
 import { ManageCartVerification } from './ManageCartVerification.js';
 
 interface CartLineEntry {
@@ -24,14 +24,14 @@ interface CartLineEntry {
 }
 
 /** SKUs are aliases, resolved to the values the ERP was given. Without an action, only the cart is filled. */
-export class ManageCart extends BaseMyShopUseCase<ManageCartResponse, ManageCartVerification> {
+export class ManageCart extends BaseMyGreeterUseCase<ManageCartResponse, ManageCartVerification> {
   private readonly _cartLines: CartLineEntry[] = [];
   private _continueSession: boolean | null = null;
   private _action: string | null = null;
   private _skuAlias: string | null = null;
   private _quantity: string | null = null;
 
-  constructor(driver: MyShopDriver, context: UseCaseContext) {
+  constructor(driver: MyGreeterDriver, context: UseCaseContext) {
     super(driver, context);
   }
 

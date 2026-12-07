@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Backend.Core.Exceptions;
+namespace MyCompany.MyGreeter.Backend.Core.Exceptions;
 
 public class NotExistValidationException : ValidationException
 {

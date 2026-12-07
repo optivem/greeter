@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using MyCompany.MyShop.Monolith.Api.Security;
-using MyCompany.MyShop.Monolith.Core.Services;
+using MyCompany.MyGreeter.Monolith.Api.Security;
+using MyCompany.MyGreeter.Monolith.Core.Services;
 
-namespace MyCompany.MyShop.Monolith.Pages
+namespace MyCompany.MyGreeter.Monolith.Pages
 {
     [Authorize(Roles = Roles.Customer)]
     public class NewOrderModel : PageModel

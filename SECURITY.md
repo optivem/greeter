@@ -1,6 +1,6 @@
 # Security policy
 
-MyShop is a teaching reference, not a hosted product: the cloud environments run test data only. Reports are still welcome, because students copy this code.
+MyGreeter is a teaching reference, not a hosted product: the cloud environments run test data only. Reports are still welcome, because students copy this code.
 
 ## Reporting a vulnerability
 
@@ -26,4 +26,4 @@ You can expect a first reply within a week. Fixes land on `main`; there are no m
 
 ## Test credentials in this repository
 
-The committed passwords and secrets (Keycloak test users such as `customer1`/`admin1`, the `shop-monolith-test-secret` client secret, the database password `app`) belong to the local and pipeline test stacks only. They are not vulnerabilities. The production realm has no test users, and production secrets live in GCP Secret Manager.
+The committed passwords and secrets (Keycloak test users such as `customer1`/`admin1`, the `greeter-monolith-test-secret` client secret, the database password `app`) belong to the local and pipeline test stacks only. They are not vulnerabilities. The production realm has no test users, and production secrets live in GCP Secret Manager.

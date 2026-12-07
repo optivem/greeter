@@ -80,7 +80,7 @@ export class ThenCartResultStage implements PromiseLike<void> {
   }
 
   private newManageCart(): ManageCart {
-    return new ManageCart(this.app.myShop('dynamic'), this.useCaseContext);
+    return new ManageCart(this.app.myGreeter('dynamic'), this.useCaseContext);
   }
 
   private async changeErp(): Promise<void> {

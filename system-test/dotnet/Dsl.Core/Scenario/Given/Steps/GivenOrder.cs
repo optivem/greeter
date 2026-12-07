@@ -144,7 +144,7 @@ public class GivenOrder : BaseGiven, IGivenOrder
 
         if (_status == OrderStatus.Delivered)
         {
-            var shop = await app.MyShop(Channel!);
+            var shop = await app.MyGreeter(Channel!);
             (await shop.DeliverOrder()
                 .OrderNumber(_orderNumber)
                 .Execute())
@@ -154,7 +154,7 @@ public class GivenOrder : BaseGiven, IGivenOrder
 
     private async Task PlaceAndCancel(UseCaseDsl app)
     {
-        var shop = await app.MyShop(Channel!);
+        var shop = await app.MyGreeter(Channel!);
 
         (await shop.PlaceOrder()
             .OrderNumber(_orderNumber)

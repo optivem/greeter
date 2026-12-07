@@ -55,7 +55,7 @@ management:
       probability: 1.0
   opentelemetry:
     resource-attributes:
-      "[service.name]": ${OTEL_SERVICE_NAME:myshop-backend-clean-java}
+      "[service.name]": ${OTEL_SERVICE_NAME:mygreeter-backend-clean-java}
 
 logging:
   structured:

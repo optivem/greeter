@@ -2,16 +2,16 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Monolith.Api;
-using MyCompany.MyShop.Monolith.Api.OpenApi;
-using MyCompany.MyShop.Monolith.Api.Exception;
-using MyCompany.MyShop.Monolith.Api.Observability;
-using MyCompany.MyShop.Monolith.Api.Resilience;
-using MyCompany.MyShop.Monolith.Api.Security;
-using MyCompany.MyShop.Monolith.Core.Services;
-using MyCompany.MyShop.Monolith.Core.Services.External;
-using MyCompany.MyShop.Monolith.Data;
-using MyCompany.MyShop.Monolith.Pages.Storefront;
+using MyCompany.MyGreeter.Monolith.Api;
+using MyCompany.MyGreeter.Monolith.Api.OpenApi;
+using MyCompany.MyGreeter.Monolith.Api.Exception;
+using MyCompany.MyGreeter.Monolith.Api.Observability;
+using MyCompany.MyGreeter.Monolith.Api.Resilience;
+using MyCompany.MyGreeter.Monolith.Api.Security;
+using MyCompany.MyGreeter.Monolith.Core.Services;
+using MyCompany.MyGreeter.Monolith.Core.Services.External;
+using MyCompany.MyGreeter.Monolith.Data;
+using MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 var builder = WebApplication.CreateBuilder(args);
 // No "Server: Kestrel" header: it only tells a scanner what to aim at.
@@ -77,7 +77,7 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.Cookie.Name = "myshop.session";
+    options.Cookie.Name = "mygreeter.session";
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
     options.Cookie.SameSite = SameSiteMode.Lax;

@@ -32,7 +32,7 @@ inputs:
     default: ''
   reconcile-prod-realm:
     description: >-
-      'true' in the production stage: create or update the shop-prod realm's shop-monolith client
+      'true' in the production stage: create or update the greeter-prod realm's greeter-monolith client
       through the admin API and set its secret from Secret Manager, and turn on the realm's brute-force
       detection. Needs the repo checked out.
     required: false
@@ -43,15 +43,15 @@ inputs:
       (docker/keycloak/system-test-admin-client.json) through the admin API, set its secret to
       system-test-admin-secret, and give its service account exactly realm-management's manage-users,
       view-users and query-users. The system tests use it to create fresh customers. Never touches
-      shop-qa or shop-prod. Needs the repo checked out.
+      greeter-qa or greeter-prod. Needs the repo checked out.
     required: false
     default: 'false'
   reconcile-sign-up:
     description: >-
       'true' in the acceptance and QA stages: apply sign-up (UC-013) from docker/keycloak/shop-realm.json
-      to the existing frontend-realm (shop or shop-qa): registration on, the user profile with the required
+      to the existing frontend-realm (shop or greeter-qa): registration on, the user profile with the required
       shipping country, Verify Profile off, CUSTOMER as a default role, the country claim on both login
-      clients. Refuses shop-prod, where sign-up stays off. Needs the repo checked out.
+      clients. Refuses greeter-prod, where sign-up stays off. Needs the repo checked out.
     required: false
     default: 'false'
   system-test-admin-secret:
@@ -62,14 +62,14 @@ inputs:
     default: ''
   frontend-origins:
     description: >-
-      Extra origins (space-separated, e.g. https://shop-acc.example.com) the frontend-realm's
-      shop-frontend client must accept: added to its redirect URIs, post-logout redirect URIs and web
+      Extra origins (space-separated, e.g. https://greeter-acc.example.com) the frontend-realm's
+      greeter-frontend client must accept: added to its redirect URIs, post-logout redirect URIs and web
       origins through the admin API, because the realm file never reaches a realm that already exists.
       Add-only and idempotent. Empty (the default) changes nothing.
     required: false
     default: ''
   frontend-realm:
-    description: 'Realm whose shop-frontend client gets frontend-origins: shop (acceptance), shop-qa or shop-prod'
+    description: 'Realm whose greeter-frontend client gets frontend-origins: shop (acceptance), greeter-qa or greeter-prod'
     required: false
     default: 'shop'
 
@@ -142,8 +142,8 @@ runs:
         endpoints: |
           [
             {"name": "Keycloak shop", "url": "https://${{ inputs.system }}-keycloak-${{ inputs.project-number }}.${{ inputs.region }}.run.app/realms/shop/.well-known/openid-configuration"},
-            {"name": "Keycloak shop-qa", "url": "https://${{ inputs.system }}-keycloak-${{ inputs.project-number }}.${{ inputs.region }}.run.app/realms/shop-qa/.well-known/openid-configuration"},
-            {"name": "Keycloak shop-prod", "url": "https://${{ inputs.system }}-keycloak-${{ inputs.project-number }}.${{ inputs.region }}.run.app/realms/shop-prod/.well-known/openid-configuration"}
+            {"name": "Keycloak greeter-qa", "url": "https://${{ inputs.system }}-keycloak-${{ inputs.project-number }}.${{ inputs.region }}.run.app/realms/greeter-qa/.well-known/openid-configuration"},
+            {"name": "Keycloak greeter-prod", "url": "https://${{ inputs.system }}-keycloak-${{ inputs.project-number }}.${{ inputs.region }}.run.app/realms/greeter-prod/.well-known/openid-configuration"}
           ]
         max-attempts: '180'
         wait-seconds: '10'
@@ -164,10 +164,10 @@ runs:
         timeout-seconds: '300'
 
     # --import-realm skips realms that already exist, so a realm file change never reaches the live
-    # shop-prod. This step applies the shop-monolith client from the same filters the image uses
+    # greeter-prod. This step applies the greeter-monolith client from the same filters the image uses
     # (stage-realm.jq | prod-realm.jq) and sets its secret, which is never in git or in the image.
     # Create-or-update only: it never deletes a client or a realm. PUT leaves protocol mappers as they are.
-    - name: Reconcile shop-prod monolith client
+    - name: Reconcile greeter-prod monolith client
       if: inputs.reconcile-prod-realm == 'true'
       shell: bash
       env:
@@ -187,14 +187,14 @@ runs:
           -d grant_type=password -d client_id=admin-cli -d username=admin \
           --data-urlencode "password=${admin_password}" | jq -r .access_token)"
         echo "::add-mask::${token}"
-        prod_realm="$(jq -L "$dir" --arg realm shop-prod --arg stage production --arg system "$SYSTEM" --arg suffix "$suffix" \
+        prod_realm="$(jq -L "$dir" --arg realm greeter-prod --arg stage production --arg system "$SYSTEM" --arg suffix "$suffix" \
             -f "${dir}/stage-realm.jq" "${dir}/shop-realm.json" \
           | jq -f "${dir}/prod-realm.jq")"
-        client="$(jq -c --arg secret "$secret" '.clients[] | select(.clientId == "shop-monolith") | .secret = $secret' <<< "$prod_realm")"
-        [[ -n "$client" ]] || { echo "::error::shop-monolith is missing from the production realm filters"; exit 1; }
-        api="${kc}/admin/realms/shop-prod/clients"
+        client="$(jq -c --arg secret "$secret" '.clients[] | select(.clientId == "greeter-monolith") | .secret = $secret' <<< "$prod_realm")"
+        [[ -n "$client" ]] || { echo "::error::greeter-monolith is missing from the production realm filters"; exit 1; }
+        api="${kc}/admin/realms/greeter-prod/clients"
         auth=(-H "Authorization: Bearer ${token}" -H "Content-Type: application/json")
-        lookup() { curl -fsS "${auth[@]}" "${api}?clientId=shop-monolith" | jq -r '.[0].id // empty'; }
+        lookup() { curl -fsS "${auth[@]}" "${api}?clientId=greeter-monolith" | jq -r '.[0].id // empty'; }
         id="$(lookup)"
         if [[ -z "$id" ]]; then
           # Every prod-stage variant shares this realm and meta-release promotes them in parallel, so
@@ -202,9 +202,9 @@ runs:
           # 42260249107): then fall through to updating the client it created.
           code="$(curl -sS -o /dev/null -w '%{http_code}' "${auth[@]}" -X POST "$api" -d "$client")"
           case "$code" in
-            201) echo "Created shop-monolith in shop-prod." ;;
-            409) id="$(lookup)"; [[ -n "$id" ]] || { echo "::error::POST returned 409 but shop-monolith is not in shop-prod"; exit 1; } ;;
-            *) echo "::error::Creating shop-monolith in shop-prod returned HTTP ${code}"; exit 1 ;;
+            201) echo "Created greeter-monolith in greeter-prod." ;;
+            409) id="$(lookup)"; [[ -n "$id" ]] || { echo "::error::POST returned 409 but greeter-monolith is not in greeter-prod"; exit 1; } ;;
+            *) echo "::error::Creating greeter-monolith in greeter-prod returned HTTP ${code}"; exit 1 ;;
           esac
         fi
         if [[ -n "$id" ]]; then
@@ -214,11 +214,11 @@ runs:
           for attempt in 1 2 3 4 5; do
             code="$(curl -sS -o "$body" -w '%{http_code}' "${auth[@]}" -X PUT "${api}/${id}" -d "$(jq -c --arg id "$id" '.id = $id' <<< "$client")")"
             [[ "$code" == 409 && "$attempt" -lt 5 ]] || break
-            echo "PUT shop-monolith returned 409 (concurrent update); retrying (${attempt}/5)."
+            echo "PUT greeter-monolith returned 409 (concurrent update); retrying (${attempt}/5)."
             sleep $((attempt * 2 + RANDOM % 3))
           done
-          [[ "$code" == 2* ]] || { echo "::error::Updating shop-monolith in shop-prod returned HTTP ${code}: $(head -c 2000 "$body")"; exit 1; }
-          echo "Updated shop-monolith in shop-prod."
+          [[ "$code" == 2* ]] || { echo "::error::Updating greeter-monolith in greeter-prod returned HTTP ${code}: $(head -c 2000 "$body")"; exit 1; }
+          echo "Updated greeter-monolith in greeter-prod."
         fi
         # Brute-force detection (B-PRG 4.2), production realm only (prod-realm.jq): the import never updates an
         # existing realm, so set it here too. A partial realm PUT changes only the fields it carries.
@@ -227,13 +227,13 @@ runs:
             maxFailureWaitSeconds, maxDeltaTimeSeconds, quickLoginCheckMilliSeconds, minimumQuickLoginWaitSeconds}' <<< "$prod_realm")"
         realm_body="$(mktemp)"
         for attempt in 1 2 3 4 5; do
-          code="$(curl -sS -o "$realm_body" -w '%{http_code}' "${auth[@]}" -X PUT "${kc}/admin/realms/shop-prod" -d "$brute_force")"
+          code="$(curl -sS -o "$realm_body" -w '%{http_code}' "${auth[@]}" -X PUT "${kc}/admin/realms/greeter-prod" -d "$brute_force")"
           [[ "$code" == 409 && "$attempt" -lt 5 ]] || break
-          echo "PUT shop-prod realm returned 409 (concurrent update); retrying (${attempt}/5)."
+          echo "PUT greeter-prod realm returned 409 (concurrent update); retrying (${attempt}/5)."
           sleep $((attempt * 2 + RANDOM % 3))
         done
-        [[ "$code" == 2* ]] || { echo "::error::Setting brute-force detection on shop-prod returned HTTP ${code}: $(head -c 2000 "$realm_body")"; exit 1; }
-        echo "Brute-force detection on in shop-prod."
+        [[ "$code" == 2* ]] || { echo "::error::Setting brute-force detection on greeter-prod returned HTTP ${code}: $(head -c 2000 "$realm_body")"; exit 1; }
+        echo "Brute-force detection on in greeter-prod."
 
     # The acceptance stage's system tests create a fresh customer per test. On a shared Keycloak they
     # sign in as this client's service account (client credentials in realm shop), never as the master
@@ -362,7 +362,7 @@ runs:
         REALM: ${{ inputs.frontend-realm }}
       run: |
         set -euo pipefail
-        [[ "$REALM" =~ ^shop(-qa)?$ ]] || { echo "::error::Sign-up is only for the shop and shop-qa realms, not ${REALM}"; exit 1; }
+        [[ "$REALM" =~ ^shop(-qa)?$ ]] || { echo "::error::Sign-up is only for the shop and greeter-qa realms, not ${REALM}"; exit 1; }
         kc="https://${SYSTEM}-keycloak-${PROJECT_NUMBER}.${REGION}.run.app"
         admin_password="$(gcloud secrets versions access latest --secret="${SYSTEM}-keycloak-admin-password")"
         echo "::add-mask::${admin_password}"
@@ -373,7 +373,7 @@ runs:
 
     # The custom domains of the permanent environments (docs/environments.md).
     # Add-only: never removes a URI, so other variants' run.app URLs stay as the realm file made them.
-    - name: Allow custom-domain origins on shop-frontend
+    - name: Allow custom-domain origins on greeter-frontend
       if: inputs.frontend-origins != ''
       shell: bash
       env:
@@ -400,8 +400,8 @@ runs:
         [[ "$REALM" =~ ^shop(-qa|-prod)?$ ]] || { echo "::error::Unknown realm: $REALM"; exit 1; }
         api="${kc}/admin/realms/${REALM}/clients"
         auth=(-H "Authorization: Bearer ${token}" -H "Content-Type: application/json")
-        client="$(curl -fsS "${auth[@]}" "${api}?clientId=shop-frontend" | jq -c '.[0] // empty')"
-        [[ -n "$client" ]] || { echo "::error::shop-frontend is missing from the ${REALM} realm"; exit 1; }
+        client="$(curl -fsS "${auth[@]}" "${api}?clientId=greeter-frontend" | jq -c '.[0] // empty')"
+        [[ -n "$client" ]] || { echo "::error::greeter-frontend is missing from the ${REALM} realm"; exit 1; }
         updated="$(jq -c --argjson o "$origins" '
           ($o | map(. + "/*")) as $patterns
           | .redirectUris = ((.redirectUris // []) + ($patterns - (.redirectUris // [])))
@@ -410,8 +410,8 @@ runs:
               ((. // "") | split("##") | map(select(. != ""))) as $have
               | $have + ($patterns - $have) | join("##"))' <<< "$client")"
         if [[ "$(jq -S . <<< "$updated")" == "$(jq -S . <<< "$client")" ]]; then
-          echo "shop-frontend (${REALM}) already accepts: ${ORIGINS}"
+          echo "greeter-frontend (${REALM}) already accepts: ${ORIGINS}"
         else
           curl -fsS "${auth[@]}" -X PUT "${api}/$(jq -r .id <<< "$client")" -d "$updated" > /dev/null
-          echo "shop-frontend (${REALM}) now accepts: ${ORIGINS}"
+          echo "greeter-frontend (${REALM}) now accepts: ${ORIGINS}"
         fi

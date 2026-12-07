@@ -105,7 +105,7 @@ export class ThenCheckoutResultStage implements PromiseLike<void> {
   /** The customer's profile as saved, read once. */
   async _profile(): Promise<ViewProfileResponse> {
     if (this._savedProfile) return this._savedProfile;
-    const result = await this.app.myShop().viewProfile({});
+    const result = await this.app.myGreeter().viewProfile({});
     expect(result.success, JSON.stringify(result)).toBe(true);
     if (!result.success) throw new Error('The profile could not be read');
     this._savedProfile = result.value;
@@ -115,7 +115,7 @@ export class ThenCheckoutResultStage implements PromiseLike<void> {
   /** Only an admin can browse the coupons, whoever the scenario acts as (here the customer who checked out). */
   async _coupon(couponCode: string): Promise<BrowseCouponItem> {
     const resolvedCouponCode = this.useCaseContext.getParamValue(couponCode);
-    const result = await this.app.actingAs(await this.app.scenarioAdmin(), () => this.app.myShop().browseCoupons({}));
+    const result = await this.app.actingAs(await this.app.scenarioAdmin(), () => this.app.myGreeter().browseCoupons({}));
     expect(result.success, JSON.stringify(result)).toBe(true);
     if (!result.success) throw new Error('The coupons could not be browsed');
     const coupon = result.value.coupons.find((c) => c.code === resolvedCouponCode);
@@ -126,7 +126,7 @@ export class ThenCheckoutResultStage implements PromiseLike<void> {
   private async _order(orderNumber: string): Promise<ViewOrderResponse> {
     const cached = this._orders.get(orderNumber);
     if (cached) return cached;
-    const result = await this.app.myShop().viewOrder({ orderNumber });
+    const result = await this.app.myGreeter().viewOrder({ orderNumber });
     expect(result.success, JSON.stringify(result)).toBe(true);
     if (!result.success) throw new Error(`Order ${orderNumber} could not be viewed`);
     this._orders.set(orderNumber, result.value);
@@ -149,9 +149,9 @@ export class ThenCheckoutResultStage implements PromiseLike<void> {
 
     const { cartLines, changedPrice, withdrawnSkuAlias } = this.checkout;
     const erpChanges = changedPrice !== null || withdrawnSkuAlias !== null;
-    let checkOut = new CheckOut(this.app.myShop('dynamic'), this.useCaseContext);
+    let checkOut = new CheckOut(this.app.myGreeter('dynamic'), this.useCaseContext);
     if (erpChanges) {
-      const fillCart = new ManageCart(this.app.myShop('dynamic'), this.useCaseContext);
+      const fillCart = new ManageCart(this.app.myGreeter('dynamic'), this.useCaseContext);
       for (const line of cartLines) fillCart.cartLine(line.skuAlias, line.quantity);
       (await fillCart.execute()).shouldSucceed();
       const stagedProducts = new StagedProducts(this.app, this.ctx, this.useCaseContext);

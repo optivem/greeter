@@ -46,7 +46,7 @@ export class ThenCancelOrderResultStage implements PromiseLike<void> {
 
   private async _runOrderAssertions(targetOrderNumber: string): Promise<void> {
     if (this._orderAssertions.length === 0) return;
-    const orderResult = await this.app.myShop().viewOrder({ orderNumber: targetOrderNumber });
+    const orderResult = await this.app.myGreeter().viewOrder({ orderNumber: targetOrderNumber });
     expect(orderResult.success).toBe(true);
     if (orderResult.success) {
       for (const fn of this._orderAssertions) fn(orderResult.value);
@@ -58,7 +58,7 @@ export class ThenCancelOrderResultStage implements PromiseLike<void> {
 
     const targetOrderNumber = this.ctx.orderConfigs[0]?.orderNumber ?? this.orderNumber;
 
-    const result = await this.app.myShop('dynamic').cancelOrder({ orderNumber: targetOrderNumber });
+    const result = await this.app.myGreeter('dynamic').cancelOrder({ orderNumber: targetOrderNumber });
 
     if (this._expectSuccess) {
       expect(result.success, JSON.stringify(result)).toBe(true);

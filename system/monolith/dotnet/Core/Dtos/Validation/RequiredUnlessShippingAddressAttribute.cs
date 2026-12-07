@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MyCompany.MyShop.Monolith.Core.Dtos.Validation;
+namespace MyCompany.MyGreeter.Monolith.Core.Dtos.Validation;
 
 /// <summary>
 /// The Quick-order country: required (null, empty and whitespace-only are empty) unless the order carries

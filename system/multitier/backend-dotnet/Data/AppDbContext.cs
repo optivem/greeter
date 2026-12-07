@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyShop.Backend.Core.Entities;
+using MyCompany.MyGreeter.Backend.Core.Entities;
 
-namespace MyCompany.MyShop.Backend.Data;
+namespace MyCompany.MyGreeter.Backend.Data;
 
 public class AppDbContext : DbContext
 {

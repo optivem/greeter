@@ -9,11 +9,11 @@ export class AppService {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyShop</title>
+    <title>MyGreeter</title>
 </head>
 <body>
     <h1>Hello World!</h1>
-    <p>Welcome to the MyShop - TypeScript</p>
+    <p>Welcome to the MyGreeter - TypeScript</p>
 </body>
 </html>
     `;

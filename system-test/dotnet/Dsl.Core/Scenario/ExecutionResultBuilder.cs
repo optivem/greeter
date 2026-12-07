@@ -13,15 +13,15 @@ namespace Dsl.Core.Scenario
     public class ExecutionResultBuilder<TSuccessResponse, TSuccessVerification>
         where TSuccessVerification : ResponseVerification<TSuccessResponse>
     {
-        private readonly MyShopUseCaseResult<TSuccessResponse, TSuccessVerification> _result;
+        private readonly MyGreeterUseCaseResult<TSuccessResponse, TSuccessVerification> _result;
         private string? _orderNumber;
         private string? _couponCode;
         private Func<string, string>? _customerUsernames;
 
         internal ExecutionResultBuilder(UseCaseResult<TSuccessResponse, SystemError, TSuccessVerification, SystemErrorFailureVerification> result)
         {
-            // Cast to derived type - the result is always a MyShopUseCaseResult at runtime
-            _result = (MyShopUseCaseResult<TSuccessResponse, TSuccessVerification>)result;
+            // Cast to derived type - the result is always a MyGreeterUseCaseResult at runtime
+            _result = (MyGreeterUseCaseResult<TSuccessResponse, TSuccessVerification>)result;
         }
 
         public ExecutionResultBuilder<TSuccessResponse, TSuccessVerification> OrderNumber(string? orderNumber)

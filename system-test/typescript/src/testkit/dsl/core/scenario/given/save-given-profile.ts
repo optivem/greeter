@@ -7,7 +7,7 @@ import type { ProfileConfig, ScenarioContext } from '../scenario-context.js';
 export async function saveGivenProfile(app: AppContext, ctx: ScenarioContext, profile: ProfileConfig): Promise<void> {
   app.actAs(ctx.savingIdentity(profile));
   try {
-    const result = await app.myShop().updateProfile({
+    const result = await app.myGreeter().updateProfile({
       firstName: profile.firstName,
       lastName: profile.lastName,
       street: profile.street,

@@ -13,30 +13,30 @@ function newCouponRequest() {
     return { code: `AUTH-${randomUUID().substring(0, 8).toUpperCase()}`, discountRate: '0.10' };
 }
 
-test('shouldNotRequireTokenForHealth', async ({ myShopApiClient }) => {
-    const result = await myShopApiClient.as(ApiIdentity.ANONYMOUS).health().checkHealth();
+test('shouldNotRequireTokenForHealth', async ({ myGreeterApiClient }) => {
+    const result = await myGreeterApiClient.as(ApiIdentity.ANONYMOUS).health().checkHealth();
 
     assertThatResult(result).isSuccess();
 });
 
-test('shouldRejectRequestWithoutToken', async ({ myShopApiClient }) => {
-    const result = await myShopApiClient.as(ApiIdentity.ANONYMOUS).orders().viewOrder('ORD-NONEXISTENT');
+test('shouldRejectRequestWithoutToken', async ({ myGreeterApiClient }) => {
+    const result = await myGreeterApiClient.as(ApiIdentity.ANONYMOUS).orders().viewOrder('ORD-NONEXISTENT');
 
     expect(assertThatResult(result).isFailure().getError().status).toBe(401);
 });
 
-test('shouldRejectCustomerPublishingCoupon', async ({ myShopApiClient }) => {
-    const result = await myShopApiClient.as(ApiIdentity.CUSTOMER).coupons().publishCoupon(newCouponRequest());
+test('shouldRejectCustomerPublishingCoupon', async ({ myGreeterApiClient }) => {
+    const result = await myGreeterApiClient.as(ApiIdentity.CUSTOMER).coupons().publishCoupon(newCouponRequest());
 
     expect(assertThatResult(result).isFailure().getError().status).toBe(403);
 });
 
-test('shouldAllowAdminToPublishCoupon', async ({ myShopApiClient }) => {
+test('shouldAllowAdminToPublishCoupon', async ({ myGreeterApiClient }) => {
     const identityProvider = new KeycloakIdentityProviderDriver(config.keycloakUrl);
     try {
         const admin = UserIdentity.admin(await identityProvider.createAdmin('Test', 'Admin'));
 
-        const result = await myShopApiClient.asUser(testUserOf(admin)).coupons().publishCoupon(newCouponRequest());
+        const result = await myGreeterApiClient.asUser(testUserOf(admin)).coupons().publishCoupon(newCouponRequest());
 
         assertThatResult(result).isSuccess();
     } finally {

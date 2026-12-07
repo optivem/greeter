@@ -12,7 +12,7 @@
 #   ./run-local.sh logs                     # follow the logs
 #   ./run-local.sh down                     # stop (the database volume is kept)
 #
-# It uses the same compose file and project name as `gh optivem system start` (my-shop-real), so the
+# It uses the same compose file and project name as `gh optivem system start` (my-greeter-real), so the
 # two share containers and data: a later `gh optivem system stop` also stops this one.
 set -euo pipefail
 
@@ -26,7 +26,7 @@ case "$language" in typescript|java|dotnet) ;; *) echo "Unknown language '$langu
 
 root="$(git rev-parse --show-toplevel)"
 dir="${root}/docker/${language}/${architecture}"
-compose=(docker compose -p my-shop-real -f "${dir}/docker-compose.local.real.yml")
+compose=(docker compose -p my-greeter-real -f "${dir}/docker-compose.local.real.yml")
 
 case "$action" in
   down) "${compose[@]}" down; exit 0 ;;

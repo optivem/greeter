@@ -9,9 +9,9 @@ namespace SystemTests.Legacy.Mod03.E2eTests;
 
 public partial class PlaceOrderPositiveUiTest : BaseE2eTest
 {
-    protected override async Task SetMyShopRawAsync()
+    protected override async Task SetMyGreeterRawAsync()
     {
-        await SetUpMyShopBrowserAsync();
+        await SetUpMyGreeterBrowserAsync();
     }
 
     [Fact]
@@ -25,8 +25,8 @@ public partial class PlaceOrderPositiveUiTest : BaseE2eTest
         var createProductResponse = await _erpHttpClient!.PostAsync(createProductUri, createProductContent);
         ((int)createProductResponse.StatusCode).ShouldBe(201);
 
-        await shopUiPage!.GotoAsync(_configuration.MyShopUiBaseUrl);
-        await LoginToMyShopUiIfRequiredAsync();
+        await shopUiPage!.GotoAsync(_configuration.MyGreeterUiBaseUrl);
+        await LoginToMyGreeterUiIfRequiredAsync();
         await shopUiPage.Locator("a[href='/new-order']").ClickAsync();
 
         await shopUiPage.Locator("[aria-label=\"SKU\"]").FillAsync(sku);
@@ -40,7 +40,7 @@ public partial class PlaceOrderPositiveUiTest : BaseE2eTest
         var orderNumber = match.Groups[1].Value;
         orderNumber.ShouldStartWith("ORD-");
 
-        await shopUiPage.GotoAsync(_configuration.MyShopUiBaseUrl);
+        await shopUiPage.GotoAsync(_configuration.MyGreeterUiBaseUrl);
         await shopUiPage.Locator("a[href='/order-history']").ClickAsync();
         await shopUiPage.Locator("[aria-label='Order Number']").FillAsync(orderNumber);
         await shopUiPage.Locator("[aria-label='Refresh Order List']").ClickAsync();

@@ -57,7 +57,7 @@ export class ThenCatalogResultStage implements PromiseLike<void> {
 
   /** Opens the acting user's order history on the same channel. */
   async _browseOrderHistory(): Promise<void> {
-    const result = await this.app.myShop('dynamic').browseOrderHistory({ orderNumber: '' });
+    const result = await this.app.myGreeter('dynamic').browseOrderHistory({ orderNumber: '' });
     expect(result.success, JSON.stringify(result)).toBe(true);
   }
 
@@ -75,7 +75,7 @@ export class ThenCatalogResultStage implements PromiseLike<void> {
   private async _doExecute(): Promise<void> {
     await arrangeGiven(this.app, this.ctx, this.useCaseContext, { declaredOnly: true });
 
-    const browseCatalog = new BrowseCatalog(this.app.myShop('dynamic'), this.useCaseContext)
+    const browseCatalog = new BrowseCatalog(this.app.myGreeter('dynamic'), this.useCaseContext)
       .headerCategory(this.browse.headerCategory)
       .search(this.browse.search)
       .category(this.browse.category)

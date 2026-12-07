@@ -2,9 +2,9 @@ namespace SystemTests.Legacy.Mod05.E2eTests;
 
 public class PlaceOrderNegativeApiTest : PlaceOrderNegativeBaseTest
 {
-    protected override Task SetMyShopDriverAsync()
+    protected override Task SetMyGreeterDriverAsync()
     {
-        SetUpMyShopApiDriver();
+        SetUpMyGreeterApiDriver();
         return Task.CompletedTask;
     }
 }

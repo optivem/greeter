@@ -171,7 +171,7 @@ REGION=$(terraform output -raw region)
 WIF_PROVIDER=$(terraform output -raw workload_identity_provider)
 SA_EMAIL=$(terraform output -raw service_account_email)
 SYSTEM=$(terraform output -raw system_name)
-DB_PREFIX="${SYSTEM//-/_}"   # Postgres identifiers can't hold the hyphen: my-shop -> my_shop
+DB_PREFIX="${SYSTEM//-/_}"   # Postgres identifiers can't hold the hyphen: my-greeter -> my_greeter
 
 # The project exists now, so Application Default Credentials can use it as their quota project
 set_adc_quota_project "$PROJECT_ID"
@@ -270,7 +270,7 @@ else
 fi
 
 # Production monolith OIDC client secret: random, never typed or committed. deploy-keycloak sets it on the
-# shop-prod realm's shop-monolith client and the production monolith reads it via --set-secrets.
+# greeter-prod realm's greeter-monolith client and the production monolith reads it via --set-secrets.
 if secret_has_version "$SYSTEM-monolith-client-secret"; then
   echo "  ✅ Monolith production client secret already stored"
 else

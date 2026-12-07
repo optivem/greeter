@@ -15,11 +15,11 @@ public class AssumeStage : IAssumeStage
         _channel = channel;
     }
 
-    public IAssumeRunning MyShop()
+    public IAssumeRunning MyGreeter()
     {
         return new AssumeRunningAction(async () =>
         {
-            (await (await _app.MyShop(_channel!)).GoToMyShop().Execute()).ShouldSucceed();
+            (await (await _app.MyGreeter(_channel!)).GoToMyGreeter().Execute()).ShouldSucceed();
         }, this);
     }
 

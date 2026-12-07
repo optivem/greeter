@@ -17,7 +17,7 @@ public class ArchitectureRulesTest
 {
     private static readonly Architecture TestKit = new ArchLoader()
         .LoadAssemblies(
-            typeof(Driver.Port.IMyShopDriver).Assembly,
+            typeof(Driver.Port.IMyGreeterDriver).Assembly,
             typeof(Dsl.Core.Shared.VoidVerification).Assembly,
             typeof(Dsl.Core.UseCase.UseCases.ViewOrderVerification).Assembly)
         .Build();
@@ -99,13 +99,13 @@ public class ArchitectureRulesTest
         rule.Check(TestKit);
     }
 
-    // A10 — every IMyShopDriver method takes a single *Request and returns Result<*Response, …> (strict).
+    // A10 — every IMyGreeterDriver method takes a single *Request and returns Result<*Response, …> (strict).
     [Fact]
     [Trait("Category", "Architecture")]
     public void EveryDriverMethodTakesRequestAndReturnsResponse()
     {
         IArchRule rule = Interfaces().That()
-            .HaveName("IMyShopDriver")
+            .HaveName("IMyGreeterDriver")
             .Should().FollowCustomCondition(driver =>
             {
                 var problems = new List<string>();
@@ -128,7 +128,7 @@ public class ArchitectureRulesTest
 
                 var pass = problems.Count == 0;
                 return new ConditionResult(driver, pass, string.Join("; ", problems));
-            }, "Every IMyShopDriver method must take a single *Request and return Result<*Response, …>");
+            }, "Every IMyGreeterDriver method must take a single *Request and return Result<*Response, …>");
 
         rule.Check(TestKit);
     }

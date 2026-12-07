@@ -56,7 +56,7 @@ export class ThenPublishCouponResultStage implements PromiseLike<void> {
   private async _runCouponAssertions(): Promise<void> {
     for (const couponEntry of this._couponAssertions) {
       const resolvedCouponCode = this.useCaseContext.getParamValue(couponEntry.code);
-      const browseResult = await this.app.myShop().browseCoupons({});
+      const browseResult = await this.app.myGreeter().browseCoupons({});
       expect(browseResult.success).toBe(true);
       if (!browseResult.success) continue;
       const coupon = browseResult.value.coupons.find((c) => c.code === resolvedCouponCode);
@@ -72,7 +72,7 @@ export class ThenPublishCouponResultStage implements PromiseLike<void> {
     await arrangeGiven(this.app, this.ctx, this.useCaseContext, { declaredOnly: true });
 
     const resolvedCode = this.useCaseContext.getParamValue(this.code);
-    const result = await this.app.myShop('dynamic').publishCoupon({
+    const result = await this.app.myGreeter('dynamic').publishCoupon({
       code: resolvedCode,
       discountRate: this.discountRate,
       validFrom: this.validFrom,

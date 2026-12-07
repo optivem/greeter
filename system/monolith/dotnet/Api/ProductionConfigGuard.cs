@@ -1,4 +1,4 @@
-namespace MyCompany.MyShop.Monolith.Api;
+namespace MyCompany.MyGreeter.Monolith.Api;
 
 /// <summary>
 /// Refuses to start with <c>APP_PROFILE=prod</c> (set by the production deploy only) when a secret or endpoint is missing
@@ -11,7 +11,7 @@ public static class ProductionConfigGuard
     public const string ProdProfile = "prod";
     public const string RealMode = "real";
     public const string TestDbPassword = "app";
-    public const string TestClientSecret = "shop-monolith-test-secret";
+    public const string TestClientSecret = "greeter-monolith-test-secret";
 
     public static bool IsProdProfile(IConfiguration configuration) => configuration[ProfileVariable] == ProdProfile;
 

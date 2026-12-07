@@ -12,8 +12,8 @@ public abstract class BaseClientTest : BaseConfigurableTest, IAsyncLifetime
 {
     protected readonly Dsl.Core.Configuration _configuration;
 
-    protected MyShopUiClient? _shopUiClient;
-    protected MyShopApiClient? _shopApiClient;
+    protected MyGreeterUiClient? _shopUiClient;
+    protected MyGreeterApiClient? _shopApiClient;
 
     protected ErpRealClient? _erpClient;
     protected TaxRealClient? _taxClient;
@@ -28,14 +28,14 @@ public abstract class BaseClientTest : BaseConfigurableTest, IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    protected async Task SetUpMyShopUiClientAsync()
+    protected async Task SetUpMyGreeterUiClientAsync()
     {
-        _shopUiClient = await MyShopUiClient.CreateAsync(_configuration.MyShopUiBaseUrl, _configuration.KeycloakBaseUrl);
+        _shopUiClient = await MyGreeterUiClient.CreateAsync(_configuration.MyGreeterUiBaseUrl, _configuration.KeycloakBaseUrl);
     }
 
-    protected void SetUpMyShopApiClient()
+    protected void SetUpMyGreeterApiClient()
     {
-        _shopApiClient = new MyShopApiClient(_configuration.MyShopApiBaseUrl, _configuration.KeycloakBaseUrl);
+        _shopApiClient = new MyGreeterApiClient(_configuration.MyGreeterApiBaseUrl, _configuration.KeycloakBaseUrl);
     }
 
     protected void SetUpExternalClients()

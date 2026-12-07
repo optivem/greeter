@@ -94,7 +94,7 @@ public sealed class DefaultGivens
 
         if (_hasOrder && !_hasCoupon)
         {
-            var shop = await _app.MyShop(_channel!);
+            var shop = await _app.MyGreeter(_channel!);
             (await shop.PublishCoupon()
                 .CouponCode(DefaultCouponCode)
                 .DiscountRate(DefaultDiscountRate)

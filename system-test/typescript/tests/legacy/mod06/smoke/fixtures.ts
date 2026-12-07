@@ -4,11 +4,11 @@ import { bindTestEach } from '../../../../src/testkit/fixtures/bindTestEach.js';
 import { chromium } from '@playwright/test';
 import type { Browser } from '@playwright/test';
 import { loadConfiguration } from '../../../../config/configuration-loader.js';
-import type { MyShopDriver } from '../../../../src/testkit/driver/port/my-shop-driver.js';
+import type { MyGreeterDriver } from '../../../../src/testkit/driver/port/my-greeter-driver.js';
 import type { ErpDriver } from '../../../../src/testkit/driver/port/external/erp/erp-driver.js';
 import type { TaxDriver } from '../../../../src/testkit/driver/port/external/tax/tax-driver.js';
-import { MyShopApiDriver } from '../../../../src/testkit/driver/adapter/api/my-shop-api-driver.js';
-import { MyShopUiDriver } from '../../../../src/testkit/driver/adapter/ui/my-shop-ui-driver.js';
+import { MyGreeterApiDriver } from '../../../../src/testkit/driver/adapter/api/my-greeter-api-driver.js';
+import { MyGreeterUiDriver } from '../../../../src/testkit/driver/adapter/ui/my-greeter-ui-driver.js';
 import { ErpRealDriver } from '../../../../src/testkit/driver/adapter/external/erp/erp-real-driver.js';
 import { TaxRealDriver } from '../../../../src/testkit/driver/adapter/external/tax/tax-real-driver.js';
 import { ChannelType } from '../../../../src/testkit/channel/channel-type.js';
@@ -16,19 +16,19 @@ import { nonEmptyOr } from '../../../../src/testkit/common/fallback.js';
 
 const config = loadConfiguration();
 
-const _test = base.extend<{ myShopDriver: MyShopDriver; erpDriver: ErpDriver; taxDriver: TaxDriver; _myShopBrowser: Browser }>({
-    _myShopBrowser: async ({}, use) => {
+const _test = base.extend<{ myGreeterDriver: MyGreeterDriver; erpDriver: ErpDriver; taxDriver: TaxDriver; _myGreeterBrowser: Browser }>({
+    _myGreeterBrowser: async ({}, use) => {
         const browser = await chromium.launch();
         await use(browser);
         await browser.close();
     },
-    myShopDriver: async ({ _myShopBrowser }, use) => {
+    myGreeterDriver: async ({ _myGreeterBrowser }, use) => {
         const channel = nonEmptyOr(ChannelContext.get(), ChannelType.API);
-        let driver: MyShopDriver;
+        let driver: MyGreeterDriver;
         if (channel === ChannelType.UI) {
-            driver = new MyShopUiDriver(config.myShop.frontendUrl, _myShopBrowser, config.keycloakUrl);
+            driver = new MyGreeterUiDriver(config.myGreeter.frontendUrl, _myGreeterBrowser, config.keycloakUrl);
         } else {
-            driver = new MyShopApiDriver(config.myShop.backendApiUrl, config.keycloakUrl);
+            driver = new MyGreeterApiDriver(config.myGreeter.backendApiUrl, config.keycloakUrl);
         }
         await use(driver);
         await driver.close();

@@ -1,0 +1,11 @@
+package com.mycompany.mygreeter.backend.testkit.dsl.port.then.steps;
+
+import com.mycompany.mygreeter.backend.testkit.dsl.port.then.steps.base.ThenStep;
+
+public interface ThenCoupon extends ThenStep<ThenCoupon> {
+    ThenCoupon hasDiscountRate(String expectedDiscountRate);
+
+    ThenCoupon hasUsageLimit(int expectedUsageLimit);
+
+    ThenCoupon hasUsedCount(int expectedUsedCount);
+}
