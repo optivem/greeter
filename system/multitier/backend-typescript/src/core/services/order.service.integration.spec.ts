@@ -67,10 +67,6 @@ describe('OrderService [integration]', () => {
     process.env.POSTGRES_DB_NAME = postgres.getDatabase();
     process.env.POSTGRES_DB_USER = postgres.getUsername();
     process.env.POSTGRES_DB_PASSWORD = postgres.getPassword();
-    process.env.AUTH_ISSUER_URI = 'http://localhost:0/realms/shop';
-    process.env.AUTH_JWK_SET_URI =
-      'http://localhost:0/realms/shop/protocol/openid-connect/certs';
-    process.env.AUTH_AUDIENCE = 'greeter-backend';
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(ErpGateway)
