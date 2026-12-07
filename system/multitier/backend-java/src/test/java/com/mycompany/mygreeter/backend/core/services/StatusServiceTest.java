@@ -33,6 +33,6 @@ class StatusServiceTest {
 
     @Test
     void unknownSystemIsEmpty() {
-        assertThat(service.isUp("erp")).isEmpty();
+        assertThat(service.isUp("unknown")).isEmpty();
     }
 }

@@ -6,7 +6,7 @@ import java.time.Duration;
 
 // Bound from resilience.* in application.yml and shared by every outbound gateway. The settings are
 // shared, the state is not: each gateway builds its own GatewayHttpClient, so each external system
-// gets its own circuit breaker and a failing ERP cannot open the tax service's breaker.
+// gets its own circuit breaker and a failing external system cannot open another one's breaker.
 //
 // DEFAULTS mirrors application.yml for code that builds a gateway outside a Spring context (the
 // narrow-integration tests); keep the two in step.

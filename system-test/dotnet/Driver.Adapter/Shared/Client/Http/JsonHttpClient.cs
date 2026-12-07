@@ -62,7 +62,7 @@ public class JsonHttpClient<E> : IDisposable
 
     /// <summary>
     /// GETs a non-JSON resource such as an image. The URL is resolved against the base URL the way a browser
-    /// resolves a link, so a root-relative URL ("/erp/images/X.jpg") keeps only the base URL's scheme and host.
+    /// resolves a link, so a root-relative URL ("/jsonplaceholder/images/X.jpg") keeps only the base URL's scheme and host.
     /// </summary>
     public async Task<Result<BinaryResponse, E>> GetBinaryAsync(string url)
     {

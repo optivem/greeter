@@ -1,26 +1,24 @@
-// k6 load test: a customer browses the catalog, views a product and places an order.
+// k6 load test: a visitor asks to be greeted by user id.
 //
-// Runs against a local docker stack in stub mode, with the stubs' demo data (products, promotion, tax rates,
-// clock time) loaded, since the stubs serve none on their own. Start one first, e.g. the Java monolith:
+// Runs against a local docker stack in stub mode, with the stub's demo data (JSONPlaceholder user 1) loaded,
+// since the stub serves none on its own. Start one first, e.g. the Java monolith:
 //
 //   docker compose -f docker/java/monolith/docker-compose.local.stub.yml up -d --build --wait
 //   external-systems/stubs/load-demo-mappings.sh http://localhost:9112
-//   k6 run perf/k6/browse-and-place-order.js
+//   k6 run perf/k6/greet-user.js
 //
 // Without a local k6, run it from the pinned image (as load-test.yml does). On Linux use --network host.
 // On Docker Desktop (Windows/macOS) map localhost to the host gateway instead:
 //
 //   echo '{"hosts":{"localhost":"'$(docker run --rm alpine getent hosts host.docker.internal | cut -d' ' -f1)'"}}' > k6-hosts.json
-//   docker run --rm -v "$PWD/perf/k6:/scripts:ro" -v "$PWD/k6-hosts.json:/k6-hosts.json:ro" -e VUS=1 -e DURATION=10s \
-//     -e SUMMARY_DIR=/tmp grafana/k6:1.0.0 run --config /k6-hosts.json /scripts/browse-and-place-order.js
+//   docker run --rm -v "$PWD/perf/k6:/scripts:ro" -v "$PWD/k6-hosts.json:/k6-hosts.json:ro" -e VUS=1 -e DURATION=10s //     -e SUMMARY_DIR=/tmp grafana/k6:1.0.0 run --config /k6-hosts.json /scripts/greet-user.js
 //
 // Defaults target the Java monolith stub stack (API 8112). For the others set
 // BASE_URL: .NET 8212, TypeScript 8312 (see docker/<language>/monolith).
 //
 // Env vars (all optional):
 //   BASE_URL      backend API base URL                 (default http://localhost:8112)
-//   SKU           product to view and order            (default HP-15, a demo stub product)
-//   COUNTRY       Quick order tax country              (default DE, a demo stub country)
+//   USER_ID       user to greet                        (default 1, the demo stub user Leanne Graham)
 //   VUS           concurrent virtual users             (default 5)
 //   DURATION      how long to hold the load            (default 1m)
 //   SUMMARY_DIR   where handleSummary writes its files (default the current directory)
@@ -29,18 +27,17 @@
 // Only a broken system (errors) or a pathological slowdown fails the run.
 
 import http from 'k6/http';
-import { check, group, sleep } from 'k6';
+import { check, sleep } from 'k6';
 
 const BASE_URL = (__ENV.BASE_URL || 'http://localhost:8112').replace(/\/+$/, '');
-const SKU = __ENV.SKU || 'HP-15';
-const COUNTRY = __ENV.COUNTRY || 'DE';
+const USER_ID = __ENV.USER_ID || '1';
 const SUMMARY_DIR = (__ENV.SUMMARY_DIR || '.').replace(/\/+$/, '');
 
-const REQUESTS = ['browse_catalog', 'view_product', 'place_order'];
+const REQUESTS = ['greet_user'];
 
 export const options = {
   scenarios: {
-    shopper: {
+    visitor: {
       executor: 'constant-vus',
       vus: Number(__ENV.VUS || 5),
       duration: __ENV.DURATION || '1m',
@@ -55,37 +52,17 @@ export const options = {
 };
 
 export function setup() {
-  const health = http.get(`${BASE_URL}/api/products/${SKU}`, { tags: { name: 'preflight' } });
+  const health = http.get(`${BASE_URL}/api/greetings/${USER_ID}`, { tags: { name: 'preflight' } });
   if (health.status !== 200) {
-    throw new Error(`Preflight failed: GET ${BASE_URL}/api/products/${SKU} answered HTTP ${health.status}; is the stub stack up?`);
+    throw new Error(`Preflight failed: GET ${BASE_URL}/api/greetings/${USER_ID} answered HTTP ${health.status}; is the stub stack up, with the demo mappings loaded?`);
   }
 }
 
 export default function () {
-  group('browse', () => {
-    const catalog = http.get(`${BASE_URL}/api/products`, { tags: { name: 'browse_catalog' } });
-    check(catalog, { 'catalog is 200': (r) => r.status === 200 });
-
-    const product = http.get(`${BASE_URL}/api/products/${SKU}`, { tags: { name: 'view_product' } });
-    check(product, { 'product is 200': (r) => r.status === 200 });
-  });
-
-  sleep(1);
-
-  group('place order', () => {
-    const order = http.post(
-      `${BASE_URL}/api/orders`,
-      JSON.stringify({ sku: SKU, quantity: 1, country: COUNTRY }),
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          // Unique per request, so a client-side retry could never place a duplicate order.
-          'Idempotency-Key': `k6-${__VU}-${__ITER}-${Date.now()}`,
-        },
-        tags: { name: 'place_order' },
-      },
-    );
-    check(order, { 'order is 201': (r) => r.status === 201 });
+  const greeting = http.get(`${BASE_URL}/api/greetings/${USER_ID}`, { tags: { name: 'greet_user' } });
+  check(greeting, {
+    'greeting is 200': (r) => r.status === 200,
+    'greeting says hello': (r) => String(r.body).includes('Hello, '),
   });
 
   sleep(1);

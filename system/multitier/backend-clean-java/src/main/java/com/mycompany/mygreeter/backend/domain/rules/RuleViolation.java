@@ -9,9 +9,8 @@ package com.mycompany.mygreeter.backend.domain.rules;
 // field and a message. Handing it back as a value would make every frame between the rule and that
 // 422 re-implement stack unwinding by hand, to arrive where a throw arrives on its own.
 //
-// The narrow exception is OrderNumber.parse, which returns a Result because its two callers really
-// do disagree -- DeliverOrder answers a malformed number with "malformed", CancelOrder with "no such
-// order". That is the bar: a branch someone actually takes, not one someone might.
+// The narrow exception would be a parse whose callers really do disagree on the answer to a malformed
+// input. That is the bar: a branch someone actually takes, not one someone might.
 //
 // Being a sealed type is what makes the single catch safe. The boundary translates by switching over
 // this interface, so a new kind of refusal is a compile error there rather than a string nobody

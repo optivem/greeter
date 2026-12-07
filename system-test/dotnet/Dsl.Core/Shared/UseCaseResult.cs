@@ -29,7 +29,7 @@ public class UseCaseResult<TSuccessResponse, TFailureResponse, TSuccessVerificat
 
     /// <summary>
     /// Asserts the operation succeeded and returns its response as is, for lookups the scenario layer needs (such as
-    /// which product an order is for); assertions go through <see cref="ShouldSucceed"/>.
+    /// which user a greeting is for); assertions go through <see cref="ShouldSucceed"/>.
     /// </summary>
     public TSuccessResponse SuccessResponse()
     {

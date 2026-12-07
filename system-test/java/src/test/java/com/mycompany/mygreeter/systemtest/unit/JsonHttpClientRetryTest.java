@@ -65,7 +65,7 @@ class JsonHttpClientRetryTest {
         replies.add(new Reply(200, "application/json", "{\"id\":\"1\"}"));
 
         try (var client = startServer()) {
-            var result = client.get("/orders/1", Map.class);
+            var result = client.get("/users/1", Map.class);
 
             assertThat(result.isSuccess()).isTrue();
             assertThat(result.getValue()).containsEntry("id", "1");
@@ -78,7 +78,7 @@ class JsonHttpClientRetryTest {
         replies.add(new Reply(502, "application/problem+json", APP_PROBLEM));
 
         try (var client = startServer()) {
-            var result = client.get("/orders/1", Map.class);
+            var result = client.get("/users/1", Map.class);
 
             assertThat(result.isFailure()).isTrue();
             assertThat(result.getError().detail).isEqualTo("Upstream failed");
@@ -91,7 +91,7 @@ class JsonHttpClientRetryTest {
         replies.add(new Reply(503, "text/html", PLATFORM_PAGE));
 
         try (var client = startServer()) {
-            assertThatThrownBy(() -> client.post("/orders", Map.of("sku", "A"), Map.class))
+            assertThatThrownBy(() -> client.post("/users", Map.of("name", "A"), Map.class))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("Platform error: HTTP 503")
                     .hasMessageNotContaining("deserialize");

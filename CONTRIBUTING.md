@@ -143,17 +143,16 @@ one suite run:
 
 - **Parallel (non-isolated)** tests run concurrently, several test classes or
   files at once, for speed. They may share the running system, so each one
-  creates its own data (its own orders, coupons, customers) and never changes
-  anything another test reads.
-- **Isolated** tests change state that every test shares: the clock (a
-  scenario sets the time to place an order "on Dec 31"), the ERP stub's product
-  list, a stub taken down, the shared test customer's profile. Run next to
+  stages its own data (its own JSONPlaceholder user id and name) and never
+  changes anything another test reads.
+- **Isolated** tests change state that every test shares: a stub taken down or
+  made slow (JSONPlaceholder unavailable or slow), the stub's default user. Run next to
   other tests, they would make those tests flaky, and two of them would clash
   with each other. So they run on their own, one at a time.
 
 Isolated classes and files are named `*IsolatedTest` (`*-isolated-test` in
 TypeScript) and should say which shared state they touch (e.g.
-`@Isolated("sets the shared clock ...")` in Java, a comment above the
+`@Isolated("takes the shared JSONPlaceholder stub down ...")` in Java, a comment above the
 `@isolated` describe in TypeScript). When a new test touches shared state, mark
 it isolated; otherwise leave it in the parallel partition.
 
@@ -172,8 +171,8 @@ Local stacks keep their Postgres data between runs, also across
 `my-greeter-stub_postgres-data` and `my-greeter-real_postgres-data`, and every
 language and architecture shares the same two (the compose project names are
 `my-greeter-stub` / `my-greeter-real` everywhere). Over many runs they fill up with
-test orders and coupons (5k+ orders seen), which slows the admin list pages and
-makes a local run differ from CI, where every runner starts empty.
+greetings recorded by test runs, so a local run differs from CI, where every
+runner starts empty.
 
 To start from an empty database:
 
@@ -208,9 +207,9 @@ git rm --cached -r -q . && git reset --hard
 
 ## Schema changes
 
-How to change the shop database schema safely.
+How to change the greeter database schema safely.
 
-The shop has a single canonical schema in `system/db/migrations/`, applied to every Postgres instance by the `db-migrate` Flyway sidecar before any app starts. All six SUT implementations (3 languages × 2 architectures) are pure schema consumers — none of them create, drop, or alter tables on boot.
+The greeter has a single canonical schema in `system/db/migrations/`, applied to every Postgres instance by the `db-migrate` Flyway sidecar before any app starts. All six SUT implementations (3 languages × 2 architectures) are pure schema consumers — none of them create, drop, or alter tables on boot.
 
 Every schema change is a new SQL migration file. Read this whole section before opening a PR that touches `system/db/migrations/`.
 
@@ -281,11 +280,11 @@ Before merging a PR that touches `system/db/migrations/`:
 
 ### 5. Open work
 
-- **Previous-version smoke test** is not yet implemented. The shop has no production deploys today, so rolling-deploy safety is theoretical. When shop adopts release tagging for deploys, add a CI job that runs the previous release's image against the current migration set. Until then, rollback-safety is enforced by review against the table above.
+- **Previous-version smoke test** is not yet implemented. The greeter has no production deploys today, so rolling-deploy safety is theoretical. When greeter adopts release tagging for deploys, add a CI job that runs the previous release's image against the current migration set. Until then, rollback-safety is enforced by review against the table above.
 
 ### References
 
 - Humble & Farley, *Continuous Delivery*, ch. 12 ("Managing Data")
 - Sadalage & Fowler, *Refactoring Databases* — full expand-contract catalogue
-- Origin incident: Issue #61 acceptance retry (rehearsal-20260513), `coupons.used_count` NULL constraint
+- Origin incident: Issue #61 acceptance retry (rehearsal-20260513), a NOT NULL constraint violated by an acceptance retry
 - Migration set conventions: [`system/db/migrations/README.md`](system/db/migrations/README.md)

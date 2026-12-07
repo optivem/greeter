@@ -19,11 +19,11 @@ For the full commit-stage pyramid and CI wiring see
 
 | # | Suite (`id`) | Frontend | Backend (Java / .NET / TS) |
 |---|---|---|---|
-| 1 | **Unit** (`unit`) | Real in-memory domain logic: mappers, validation, formatting. `1+1` is used only as a placeholder where a component has no pure logic. | Real in-memory domain logic: `Order` constructor validation, pricing / discount / tax calculations. `1+1` placeholder only. |
-| 2 | **Narrow integration** (`integration`) | One adapter (`orderService`) against the Pact mock server. No React render. | One adapter, **inbound or outbound**. Outbound: `OrderRepository` against Testcontainers-Postgres, `TaxGateway`/`ErpGateway` against WireMock. Inbound: `OrderController` sliced via `@WebMvcTest` with `OrderService` faked. No app boot. |
-| 3 | **Component** (`component`) | Full UI render against the Pact mock server. | Full service boot, hit the REST API. Postgres real (Testcontainers) + ERP/Tax mocked (WireMock-in-Testcontainers). |
+| 1 | **Unit** (`unit`) | Real in-memory domain logic: mappers, validation, formatting. `1+1` is used only as a placeholder where a component has no pure logic. | Real in-memory domain logic: `UserId` validation, greeting message formatting. `1+1` placeholder only. |
+| 2 | **Narrow integration** (`integration`) | One adapter (`greetingService`) against the Pact mock server. No React render. | One adapter, **inbound or outbound**. Outbound: `GreetingRepository` against Testcontainers-Postgres, the JSONPlaceholder client against WireMock. Inbound: `GreetingApiController` sliced via `@WebMvcTest` with `GreetingService` faked. No app boot. |
+| 3 | **Component** (`component`) | Full UI render against the Pact mock server. | Full service boot, hit the REST API. Postgres real (Testcontainers) + JSONPlaceholder mocked (WireMock-in-Testcontainers). |
 | 4 | **Provider verification** (`provider-verification`) | **None** — the frontend is consumer-only. Contract emission lives in suites 2 + 3. | Counterparty = the frontend, an **internal** one we control. Verify the backend satisfies its `.pact` (`BackendPactVerificationTest`). |
-| 5 | **External system contract** (`external-contract`) | **None** — the frontend talks to no external system directly. | Counterparty = an **external** system that will not run our verification (ERP, tax, clock). Agreement is pinned by stub-vs-real parity pairs and stub-consumability tests. Backend-java only so far. |
+| 5 | **External system contract** (`external-contract`) | **None** — the frontend talks to no external system directly. | Counterparty = an **external** system that will not run our verification (JSONPlaceholder). Agreement is pinned by stub-vs-real parity pairs and stub-consumability tests. Backend-java only so far. |
 
 ---
 
@@ -39,8 +39,8 @@ The mocking stack — Pact mock server, WireMock, Testcontainers — is **orthog
 to this line. Both middle layers use mock servers; the mock server alone cannot tell
 you which layer a test belongs to.
 
-"One adapter" means either direction. An outbound adapter (`ErpGateway`) driven against
-a faked external system and an inbound adapter (`OrderController`) driven with its
+"One adapter" means either direction. An outbound adapter (the JSONPlaceholder client) driven against
+a faked external system and an inbound adapter (`GreetingApiController`) driven with its
 service faked are the same shape — one adapter, real framework wiring, collaborator
 faked — and both are layer 2.
 
@@ -51,8 +51,8 @@ faked — and both are layer 2.
 > - No, the far side is someone else's system → **external**, suite 5 (`external-contract`)
 
 This is a deliberate exception to the scope axis: a suite-5 test may be a bare gateway
-call with no Spring context (`ErpStubParityContractTest`) or a full SUT boot
-(`ErpStubConsumabilityContractTest`), and both live in the same folder anyway. Scope is
+call with no Spring context (`JsonPlaceholderStubParityContractTest`) or a full SUT boot
+(`JsonPlaceholderStubConsumabilityContractTest`), and both live in the same folder anyway. Scope is
 what a contract test costs; counterparty is what it can prove, and for these tests the
 latter is what has to drive placement — you cannot use Pact against a system that will
 never replay your pact file.
@@ -67,21 +67,17 @@ class name, and each is forced by the counterparty:
 | Where | What it proves | Binding mechanism | Name marker |
 |---|---|---|---|
 | `contract/internal/frontend/{latest,legacy}/` | Pact provider verification — we are the provider to the frontend | Derivation: the consumer's stub *is* the pact | `*PactVerificationTest` |
-| `contract/external/{clock,erp,tax}/` | Stub consumability — does our own stub's JSON parse through the production gateway | Boot-and-read-back through the SUT | `*StubConsumabilityContractTest` |
-| `contract/external/{clock,erp,tax}/` | Stub-vs-real parity — does the gateway's parse agree with the real system | Twin tests sharing one set of assertions | `*StubParityContractTest` / `*RealParityContractTest` |
+| `contract/external/jsonplaceholder/` | Stub consumability — does our own stub's JSON parse through the production gateway | Boot-and-read-back through the SUT | `*StubConsumabilityContractTest` |
+| `contract/external/jsonplaceholder/` | Stub-vs-real parity — does the gateway's parse agree with the real system | Twin tests sharing one set of assertions | `*StubParityContractTest` / `*RealParityContractTest` |
 
-Pact is available only where we control both ends. For ERP, tax and clock we do not, so
+Pact is available only where we control both ends. For JSONPlaceholder we do not, so
 parity is pinned by running the same assertions twice — once against our stub, once
-against the real simulator — from a shared base class.
+against the real public test instance — from a shared base class.
 
 The `Stub` / `Real` marker is load-bearing, not decorative: `component-tests.yaml`'s
 `external-contract` suite selects on it (`--tests '*StubParityContractTest' --tests
 '*StubConsumabilityContractTest'`), which is what keeps the `Real` twins — they need a
-live simulator — out of the commit stage.
-
-### Real-simulator image build needs BuildKit
-
-The real-parity contract suite builds the simulator image with a separate Gradle task, not Testcontainers' `ImageFromDockerfile`. That class drives docker-java's classic builder, which rejects the simulator's `RUN --mount=type=cache` ("the --mount option requires BuildKit"). Testcontainers still owns the container lifecycle; only the image build moves out. The task is not a `dependsOn` of `contractTest`, so other contract suites don't pay for it.
+live external system — out of the commit stage.
 
 ### Why counterparty comes first in the path, and why `external/` has no twin
 
@@ -92,29 +88,29 @@ records a real difference.
 
 **The `internal/` twin is genuine.** `BackendPactVerificationTest` predates the stub DSL, so
 there is an actual prior shape to recover. It is also where the lesson lands hardest: 14
-state handlers, and the same four-line ERP+Tax+Clock stub block re-typed verbatim three
+state handlers, and the same JSONPlaceholder stub block re-typed verbatim several
 times. Because pact-jvm replays every interaction and fails on a missing state handler, the
 twin cannot be a representative subset the way `component/legacy/` can — the duplication is
 demonstrated at full scale.
 
 **The `external/` tests have no "before" by construction.** They did not exist pre-DSL and
 could not have: they are the *price* of the refactor, not a subject of it. The chain is —
-the DSL moves stub JSON out of test bodies into `ErpStubDriver`; that file can now drift
+the DSL moves stub JSON out of test bodies into `JsonPlaceholderStubDriver`; that file can now drift
 from what the production gateway parses; the consumability test is what catches the drift.
 Before the DSL the stub JSON sat three lines above the assertion, so there was no second
 artifact and nothing to check. (History bears this out: the DSL landed in `5c82b1e0`
 2026-07-08, the stub-consumability tests in `139ed581` nine days later, whose message reads
-"Verified: a price->cost drift makes the ERP test fail".)
+"Verified: a field-rename drift makes the JSONPlaceholder test fail".)
 
 Writing a `legacy/external/` twin therefore means inventing a test that never existed and
 that nobody would have written. It reads as circular — a JSON literal asserted against a
 parse a few lines below it — because that is exactly what it is.
 
-**Parity is the subtler case.** "Does our stub resemble the real ERP?" is a live question
+**Parity is the subtler case.** "Does our stub resemble the real JSONPlaceholder?" is a live question
 with or without a DSL — it comes from hand-writing a double for a system we do not control.
 What the DSL changes is whether the answer is worth having: pre-DSL the stub JSON is
 scattered across N test bodies, so pinning one of them proves nothing about the other N−1.
-Post-DSL every arrangement funnels through `ErpStubDriver`, so pinning that single artifact
+Post-DSL every arrangement funnels through `JsonPlaceholderStubDriver`, so pinning that single artifact
 covers every test that uses it. The DSL does not create the parity question; it creates the
 choke point that makes it answerable once instead of N times — which is a better argument
 for the DSL than duplication-removal alone.
@@ -137,12 +133,12 @@ frontend accumulates real mapper / validation logic worth isolating.
 
 ### Suite 2 — `integration` (narrow)
 
-`OrderService` is called directly with no React render. The Pact mock server (in-process
+`GreetingService` is called directly with no React render. The Pact mock server (in-process
 FFI, no Docker) intercepts the HTTP request, replies with the configured response, and
 writes the interaction into `contracts/frontend-backend.json`.
 
 ```
-test → OrderService → fetch → Pact mock server (in-process)
+test → GreetingService → fetch → Pact mock server (in-process)
                                       ↓ writes
                               contracts/frontend-backend.json
 ```
@@ -174,7 +170,7 @@ The committed `contracts/frontend-backend.json` is the **union** of the interact
 emitted by both `integration` and `component`. This is intentional:
 
 - The narrow-integration suite can cover adapter interactions the UI never exercises
-  directly (e.g. cancel-order, deliver-order flows). These interactions simply append to
+  directly (e.g. error flows such as an unknown user). These interactions simply append to
   the contract; they do not appear in the component suite.
 - The component suite covers the same happy-path requests to prove the real UI renders
   them correctly.
@@ -198,15 +194,15 @@ Each suite imports the same builder and supplies only the data point:
 
 ```typescript
 // integration suite
-provider.addInteraction(placeOrderInteraction());
+provider.addInteraction(greetUserInteraction());
 await provider.executeTest(async (mockserver) => { /* call service directly */ });
 
 // component suite
 provider
-  .given('product BOOK-123 exists and US is taxable')
-  .uponReceiving('a place-order request for BOOK-123')
+  .given('user 1 exists and is named Leanne Graham')
+  .uponReceiving('a greeting request for user 1')
   ...
-await provider.executeTest(async (mockserver) => { /* render <NewOrder /> */ });
+await provider.executeTest(async (mockserver) => { /* render <GreetingPage /> */ });
 ```
 
 One definition per `description` + provider state guarantees no duplication even when
@@ -242,10 +238,10 @@ emits the interaction.
 | Test state | Suite |
 |---|---|
 | Validation short-circuit (empty form, bad input — no request fires) | `unit` |
-| Pure formatting (price display, date formatting) | `unit` |
-| Single-adapter request/response: place order, browse history | `integration` |
-| Single-adapter request/response: cancel order, deliver order | `integration` |
-| Full render happy-path: place order, browse history, view details | `component` |
+| Pure formatting (the greeting message) | `unit` |
+| Single-adapter request/response: greet a known user | `integration` |
+| Single-adapter request/response: greet an unknown user | `integration` |
+| Full render happy-path: greet a user | `component` |
 | Full render contracted-error flows: 404 not found, 422 rejected | `component` |
 | Loading spinner / network-down states (no real backend) | `component` (vi.fn() stub — not Pact) |
 
@@ -260,32 +256,27 @@ package (`contract.internal.*` vs `contract.external.*`), not by task.
 For the detailed backend pyramid description and CI wiring see
 [docs/pipeline/commit-stage.md](../pipeline/commit-stage.md).
 
-`ErpGateway`'s product read has a `Real`-mode twin —
-`contract/external/erp/ErpRealParityContractTest`, run against the ERP simulator
-(`external-systems/simulators`) instead of WireMock, alongside its `Stub` twin
-(`ErpStubParityContractTest`). It proves the stub is still an honest guess about the real
-thing, not just internally consistent with the production gateway.
+The JSONPlaceholder client has a `Real`-mode twin —
+`contract/external/jsonplaceholder/JsonPlaceholderRealParityContractTest`, run against the public JSONPlaceholder
+test instance instead of WireMock, alongside its `Stub` twin (`JsonPlaceholderStubParityContractTest`). It proves the
+stub is still an honest guess about the real thing, not just internally consistent with the production client.
 
 Suite 5 therefore executes as **two** commit-stage steps rather than one: `external-contract`
 (the stub half) and `external-contract-real` (the real half). The split is a runner concern,
-not a taxonomy one — the real half needs a simulator image built and a container started, so
-it carries its own suite id and is kept out of `suiteGroups.all`, runnable only via explicit
-`--suite external-contract-real`.
+not a taxonomy one — the real half calls a service on the internet, so it carries its own suite id and is kept out
+of `suiteGroups.all`, runnable only via explicit `--suite external-contract-real`.
 
 Both halves are blocking, and both run in **commit stage**. That placement is deliberate: a
 parity test establishes that the stub is trustworthy enough for the `component` suite to
 assert against, and a test guarding a suite's validity must not run later than the suite it
 guards — otherwise a green commit stage can ship on a stub already known-wrong downstream. A
 red `external-contract-real` beside a green `component` means the stub is lying and every
-component test leaning on it is currently proving nothing; the fix is the pair. The simulator
-comes from Testcontainers on a random port (no compose stack, no fixed `9111`, fresh per run),
-so this does not loosen commit stage's self-provisioning contract. See
-`plans/20260812-1600-erp-real-contract-ci-wiring.md` for the full rationale.
+component test leaning on it is currently proving nothing; the fix is the pair.
 
-Parity is scoped to products only: the simulator's promotion endpoint is hardcoded and
-its error responses cannot be provoked on demand, so real-mode twins for those are not
+Parity is scoped to reading a user: the public test instance is read-only for practical purposes (it fakes writes)
+and its error responses cannot be provoked on demand, so real-mode twins for those are not
 buildable. The real drivers' `returns*` seeding steps are deliberate no-ops (a real system
-cannot be configured); only `returnsProduct` does real work, by POSTing to the simulator.
+cannot be configured).
 
 `external-contract` is currently **backend-java only**. `backend-dotnet` and
 `backend-typescript` still keep their stub-consumability tests inside the `component`
@@ -293,16 +284,16 @@ suite; porting them is a follow-up, not a gap in the model.
 
 ### Known gap: the demo stub mappings are unverified
 
-`external-systems/stubs/demo-mappings/erp-products-*.json` is demo data for hand-driven stub
+`external-systems/stubs/demo-mappings/jsonplaceholder-users-*.json` is demo data for hand-driven stub
 stacks (the k6 load test, the ZAP scan; loaded by `load-demo-mappings.sh`). WireMock loads only
-`mappings/` (health checks and product images), so no test run serves it: a call no test stubbed
-gets WireMock's 404. All three ERP stub definitions (the demo mappings, `ErpStubDriver`'s runtime
-registration, and `ErpStubParityContractTest`'s inline stub) currently agree — same
-`{id, price}` shape, same 404-on-unknown — but the agreement is hand-maintained: renaming
-`price` in the JSON turns nothing red.
+`mappings/` (the health check), so no test run serves it: a call no test stubbed
+gets WireMock's 404. The three JSONPlaceholder stub definitions (the demo mappings, `JsonPlaceholderStubDriver`'s runtime
+registration, and the parity test's inline stub) currently agree — same
+`{id, name}` shape, same 404-on-unknown — but the agreement is hand-maintained: renaming
+`name` in the JSON turns nothing red.
 
 This is drift risk for the demo runs only, not a live defect. Closing it would mean having the parity test
-arrange through `ErpStubDriver` so one artifact serves both roles, the way the pact does
+arrange through `JsonPlaceholderStubDriver` so one artifact serves both roles, the way the pact does
 structurally on the frontend side.
 
 ---
@@ -310,7 +301,7 @@ structurally on the frontend side.
 ## Contract location
 
 The `.pact` file is written to the repo-owned `contracts/` folder
-(`shop/contracts/` in this template). The backend points `@PactFolder` at the same
+(`greeter/contracts/` in this template). The backend points `@PactFolder` at the same
 path. Both tiers read and write `contracts/` during development without a Pact Broker.
 
 A Pact Broker (or PactFlow) is the cost-labelled **opt-in** for multi-repo setups —

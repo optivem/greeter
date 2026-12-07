@@ -28,7 +28,7 @@ import java.time.Duration;
 // If a POST ever needs to go through here, it must not be retried.
 //
 // Only transient failures are retried and counted by the breaker: a timeout, a refused or dropped
-// connection, a 5xx. A 4xx -- the ERP's 404 "no such product" included -- is an answer about our
+// connection, a 5xx. A 4xx -- JSONPlaceholder's 404 "no such user" included -- is an answer about our
 // request; repeating it cannot change it, and it says nothing about the other system's health.
 //
 // It deliberately does not interpret the response. Status meaning is the caller's: a 5xx that is

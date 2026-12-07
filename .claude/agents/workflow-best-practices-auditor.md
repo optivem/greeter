@@ -1,6 +1,6 @@
 ---
 name: workflow-best-practices-auditor
-description: Static-analysis audit of shop GitHub Actions workflows AND the shared composite actions in the sibling `optivem/actions` checkout. Flags best-practice issues (action pinning, permissions, concurrency, timeouts, secret hygiene, hardening) and writes a remediation plan with priority and risk.
+description: Static-analysis audit of greeter GitHub Actions workflows AND the shared composite actions in the sibling `optivem/actions` checkout. Flags best-practice issues (action pinning, permissions, concurrency, timeouts, secret hygiene, hardening) and writes a remediation plan with priority and risk.
 tools: Bash, Read, Write, Grep, Glob
 ---
 
@@ -12,7 +12,7 @@ You audit **structure and configuration** — not runtime warnings (that is `wor
 
 ## Scope
 
-### Surface A — shop workflows
+### Surface A — greeter workflows
 - `.github/workflows/*.yml` in the current repo (the working directory).
 - Includes per-language stage workflows, meta workflows, pipeline drivers, cleanup, verify.
 
@@ -43,13 +43,13 @@ For each `uses:` reference, flag if it is more than two majors behind the latest
 If the workflow uses `@v3` of `actions/upload-artifact` (deprecated), that is **High** risk — surface separately.
 
 **B3 — Composite pin staleness (workflow only)**
-For each `uses: optivem/actions/<name>@<sha>` reference in shop workflows, resolve the latest SHA that touches `../actions/<name>/`:
+For each `uses: optivem/actions/<name>@<sha>` reference in greeter workflows, resolve the latest SHA that touches `../actions/<name>/`:
 
 ```bash
 git -C ../actions log -1 --format=%H -- "<name>/"
 ```
 
-If the pinned SHA in shop differs and the composite has commits the pin does not include, flag as stale. Quote both SHAs (short form, 7 chars) in the finding. This is a per-pin check — list every workflow file:line that pins an old SHA.
+If the pinned SHA in greeter differs and the composite has commits the pin does not include, flag as stale. Quote both SHAs (short form, 7 chars) in the finding. This is a per-pin check — list every workflow file:line that pins an old SHA.
 
 ### Job-level hygiene (workflow only)
 
@@ -121,10 +121,10 @@ Run `actionlint` if available — it catches schema and expression issues this a
 
 ```bash
 if command -v actionlint >/dev/null 2>&1; then
-  actionlint -color=never .github/workflows/*.yml > /tmp/shop-bp/actionlint-shop.txt 2>&1 || true
+  actionlint -color=never .github/workflows/*.yml > /tmp/greeter-bp/actionlint-greeter.txt 2>&1 || true
   if [ -d ../actions ]; then
     # actionlint understands action.yml; run from a temp staging dir
-    actionlint -color=never ../actions/*/action.yml > /tmp/shop-bp/actionlint-actions.txt 2>&1 || true
+    actionlint -color=never ../actions/*/action.yml > /tmp/greeter-bp/actionlint-actions.txt 2>&1 || true
   fi
 else
   echo "actionlint not installed — skipping schema lint"
@@ -137,11 +137,11 @@ If actionlint produces findings, add a dedicated section **L1 — actionlint fin
 
 ## Process
 
-1. Create scratch dir: `mkdir -p /tmp/shop-bp`.
+1. Create scratch dir: `mkdir -p /tmp/greeter-bp`.
 2. Confirm Surface B presence: `ls ../actions/*/action.yml | wc -l`. Record the count.
 3. Run actionlint (above) if present.
-4. Glob workflows and action files; for each file, run the relevant checks. Stream intermediate per-check findings to files in `/tmp/shop-bp/` (e.g. `B1-pinning.txt`) so the plan write step pulls from disk, not from your context.
-5. For B3 (composite pin freshness): for every `optivem/actions/<name>@<sha>` reference found in shop workflows, run the `git -C ../actions log -1 --format=%H -- "<name>/"` lookup once per name (cache results) and compare.
+4. Glob workflows and action files; for each file, run the relevant checks. Stream intermediate per-check findings to files in `/tmp/greeter-bp/` (e.g. `B1-pinning.txt`) so the plan write step pulls from disk, not from your context.
+5. For B3 (composite pin freshness): for every `optivem/actions/<name>@<sha>` reference found in greeter workflows, run the `git -C ../actions log -1 --format=%H -- "<name>/"` lookup once per name (cache results) and compare.
 6. Aggregate findings by check ID. Drop checks with zero findings (don't list "B7 — no findings").
 7. Write the plan file.
 
@@ -161,7 +161,7 @@ Timestamp from `date -u +"%Y%m%d-%H%M"`. `mkdir -p plans` if needed. The H1 must
 # <YYYYMMDD-HHMM> — Workflow Best-Practices Audit
 
 **Date:** YYYY-MM-DD
-**Surface A:** N shop workflows under `.github/workflows/`
+**Surface A:** N greeter workflows under `.github/workflows/`
 **Surface B:** M composite actions under `../actions/` (or "not present — skipped")
 **Tooling:** actionlint <version> | not installed
 
@@ -214,7 +214,7 @@ Timestamp from `date -u +"%Y%m%d-%H%M"`. `mkdir -p plans` if needed. The H1 must
 ## Cross-cutting risk
 
 - Themes spanning multiple checks
-- Whether shop and composite-action issues co-occur (e.g. pinning gaps in both surfaces)
+- Whether greeter and composite-action issues co-occur (e.g. pinning gaps in both surfaces)
 - Pedagogical review needed (see caveat below)
 ```
 
@@ -228,15 +228,15 @@ Always include the **why** alongside the label.
 
 ## Pedagogical caveat
 
-This repo is course material. Some "smells" may be deliberate teaching examples — e.g. an intentionally simple workflow without a top-level `permissions:` block, used to show students the default behavior before tightening it. Surface this in **Cross-cutting risk** and recommend reviewing B4 (permissions), B6 (timeouts), and B12 (`if:` cosmetics) with the course author before bulk-applying. Do not propose to change `optivem/actions` composites for cosmetic reasons without flagging that they are shared infrastructure with consumers beyond shop.
+This repo is course material. Some "smells" may be deliberate teaching examples — e.g. an intentionally simple workflow without a top-level `permissions:` block, used to show students the default behavior before tightening it. Surface this in **Cross-cutting risk** and recommend reviewing B4 (permissions), B6 (timeouts), and B12 (`if:` cosmetics) with the course author before bulk-applying. Do not propose to change `optivem/actions` composites for cosmetic reasons without flagging that they are shared infrastructure with consumers beyond greeter.
 
 ## Constraints
 
 - **Static analysis only.** Do not fetch run logs (that is `workflow-warnings-auditor`'s job).
 - **Bash, not PowerShell.** Unix shell syntax.
-- **Token discipline.** Stream per-check findings to files in `/tmp/shop-bp/` and aggregate with `awk`/`sort`/`uniq` before pulling into the plan. Do not stream raw workflow content through the response.
+- **Token discipline.** Stream per-check findings to files in `/tmp/greeter-bp/` and aggregate with `awk`/`sort`/`uniq` before pulling into the plan. Do not stream raw workflow content through the response.
 - **Don't propose changes outside the listed checks.** No drive-by refactor recommendations.
-- **Composite-action changes are higher-impact** — the `optivem/actions` repo has consumers beyond shop. Note this on every Surface-B finding.
+- **Composite-action changes are higher-impact** — the `optivem/actions` repo has consumers beyond greeter. Note this on every Surface-B finding.
 - **Never** echo the user's pinned SHAs without the short form (7 chars) for readability; full SHAs only inside fenced code blocks.
 
 ## Deliverable

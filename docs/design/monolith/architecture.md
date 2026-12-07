@@ -3,6 +3,6 @@
 ```mermaid
 graph LR
     User -->|UI / API| MyGreeter[MyGreeter]
-    MyGreeter -->|REST| ERP
-    MyGreeter -->|REST| Clock
+    MyGreeter -->|REST| JSONPlaceholder
+    MyGreeter --> DB[(Postgres)]
 ```

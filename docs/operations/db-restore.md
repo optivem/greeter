@@ -19,11 +19,11 @@
    PROJECT_ID=$(neon_find_project <system>)
    neon_cli branches create --project-id "$PROJECT_ID" --name restore-check --parent 2026-11-18T10:00:00Z   # a timestamp on the default branch
    neon_cli connection-string restore-check --project-id "$PROJECT_ID" --role-name neondb_owner --database-name <database>
-   psql "<that connection string>" -c 'select count(*) from orders;'
+   psql "<that connection string>" -c 'select count(*) from greetings;'
    ```
 
 4. When the branch looks right, restore the default branch to that point: in the console, **Branches → <default branch> → Restore** (point in time), or `neon_cli branches restore <default branch> "^self@<timestamp>" --project-id "$PROJECT_ID"`. Neon keeps a backup branch of the state it replaced, so the restore itself can be undone.
-5. Bring the app back ([deploy](deploy.md) or `update-traffic`), check `/readyz` and the order list.
+5. Bring the app back ([deploy](deploy.md) or `update-traffic`), check `/readyz` and a greeting.
 6. Delete the `restore-check` branch (`neon_cli branches delete restore-check --project-id "$PROJECT_ID"`). Branches count against the free plan's limits.
 
 The connection host stays the same after a restore, so Secret Manager and the services need no change.
@@ -41,5 +41,5 @@ Keep the file off the repository: production data is not committed.
 
 Do it once per quarter, and after any change to the Neon setup. It only creates and deletes a branch, so it costs nothing and does not touch production data.
 
-1. Steps 3 and 6 above with a point in time from an hour ago: create `restore-check`, connect, run `select count(*) from orders;` and `select max(version) from flyway_schema_history;` (the schema version must match the release running in production), delete the branch.
+1. Steps 3 and 6 above with a point in time from an hour ago: create `restore-check`, connect, run `select count(*) from greetings;` and `select max(version) from flyway_schema_history;` (the schema version must match the release running in production), delete the branch.
 2. Write down the date, the restore point, the counts and how long it took (the recovery time). If the restore window was too short for the point you wanted, that is the finding: take a `pg_dump` on a schedule you can keep.

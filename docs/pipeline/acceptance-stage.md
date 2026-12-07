@@ -104,7 +104,7 @@ flowchart TD
     classDef conditional fill:#e8f0ff,stroke:#4070c0,color:#1a3a6a;
 ```
 
-- **Build Shared Images** builds db-migrate, simulators and stubs into public GHCR (`ghcr.io/<owner>/<repo>/shop-*`), only when their tree-hash tag is missing, and checks that every image Cloud Run will pull is anonymously pullable.
+- **Build Shared Images** builds db-migrate and stubs into public GHCR (`ghcr.io/<owner>/<repo>/<system>-*`), only when their tree-hash tag is missing, and checks that every image Cloud Run will pull is anonymously pullable.
 - **Deploy: Real / Stub Stacks** deploys, per stack, the external systems, runs the database migrations (Neon) and deploys the system (monolith) or backend and frontend (multitier), straight from the tested GHCR digests.
 - **Run System Tests** runs the same latest suites as the gate, in the flavor's test language, against the Cloud Run URLs. When the `ACC_DOMAIN` / `E2E_DOMAIN` repo variables are set, multitier-typescript's UI tests use its custom domains instead (see [Environments](../environments.md)).
 - **Tag Release Candidate**, **Publish Git Tag** and **Verify RC Tag** run on `main` only: the tested images get the `<flavor>-v<x.y.z>-rc.N` tag, the git tag is published, and the run fails if the tested SHA ends up with no RC tag.

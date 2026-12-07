@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Compile every shop variant defined by a gh-optivem-*.yaml in the repo root.
+# Compile every greeter variant defined by a gh-optivem-*.yaml in the repo root.
 #
-# Each YAML is one variant of the shop template. Most are `kind: system` — a
+# Each YAML is one variant of the greeter template. Most are `kind: system` — a
 # whole SUT (architecture, tiers, system tests, channels, external systems),
 # e.g. monolith-java, multitier-dotnet. A `kind: component` YAML declares a
 # standalone component with no system tier, no compose stack and no acceptance

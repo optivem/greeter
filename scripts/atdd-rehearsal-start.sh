@@ -74,7 +74,7 @@ echo
 echo "(A new session is required so Claude Code's working directory is the worktree;"
 echo " otherwise sub-agents would commit into your real repo, not the rehearsal.)"
 echo
-echo "When this rehearsal is no longer needed, from any shop checkout run:"
+echo "When this rehearsal is no longer needed, from any greeter checkout run:"
 echo
 echo "  scripts/atdd-rehearsal-end.sh $NAME"
 echo

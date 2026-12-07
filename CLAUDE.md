@@ -2,7 +2,7 @@
 
 ## Git hooks (one-time setup per clone)
 
-After cloning shop, run this once to enable the tracked pre-commit hook:
+After cloning greeter, run this once to enable the tracked pre-commit hook:
 
 ```bash
 git config core.hooksPath .githooks
@@ -12,7 +12,7 @@ The hook at `.githooks/pre-commit` rejects commits matching the accidental-rehea
 
 ## Rehearsal branches: keep permanently — NEVER delete
 
-`rehearsal/*` branches (e.g. `rehearsal/69-reject-order-with-line-quantity-of-100`, `rehearsal/76-bug-order-cancellation-blackout-on-dec`) are kept **permanently** because they are used for student demos. Never delete them — not on the remote, not locally — and never propose them for cleanup, even when they look stale (months old, unmerged, far behind `main`). This applies to branch cleanups, stale-branch audits, and any helper script that prunes branches.
+`rehearsal/*` branches (e.g. `rehearsal/69-reject-user-id-of-zero`, `rehearsal/76-bug-greeting-blackout-on-dec`) are kept **permanently** because they are used for student demos. Never delete them — not on the remote, not locally — and never propose them for cleanup, even when they look stale (months old, unmerged, far behind `main`). This applies to branch cleanups, stale-branch audits, and any helper script that prunes branches.
 
 ## Documentation: No GitHub Pages
 
@@ -76,6 +76,6 @@ Before treating a red inner run as "the fix didn't work", check which commit it 
 When fixing a failing CI workflow, always follow this sequence:
 
 1. **Reproduce locally first**: Before making any code changes, run `gh optivem system-test run` locally with the appropriate flags to reproduce the failure. Report whether the failure was reproduced or not.
-2. **Check all languages for the same issue**: The shop repo has parallel implementations in .NET, Java, and TypeScript. When a test fails in one language, check the equivalent test in the other languages for the same problem or inconsistency. Fix all affected languages, not just the one that failed.
+2. **Check all languages for the same issue**: The greeter repo has parallel implementations in .NET, Java, and TypeScript. When a test fails in one language, check the equivalent test in the other languages for the same problem or inconsistency. Fix all affected languages, not just the one that failed.
 3. **Test locally after fixing**: After applying the fix, run `gh optivem system-test run` again locally to verify the fix works.
 4. **Then commit**: Only commit and push after local verification passes.

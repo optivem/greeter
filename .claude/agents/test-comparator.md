@@ -31,7 +31,7 @@ The legacy modules represent a **pedagogical progression** through abstraction l
 | mod06 | Channel Driver (unified channel-aware tests) |
 | mod07 | Use-Case DSL (fluent use-case builders) |
 | mod08 | Scenario DSL (given/when/then scenario builders) |
-| mod09 | Scenario DSL + Clock (adds clock external system) |
+| mod09 | Scenario DSL + external system (adds the JSONPlaceholder external system) |
 | mod10 | Scenario DSL + Isolated (adds stub-based isolated tests) |
 | mod11 | Scenario DSL + Contract (adds contract tests) |
 
@@ -47,11 +47,11 @@ The four-layer architecture lives alongside the tests. There is one shared set o
 Low-level typed HTTP/UI/external-system clients that wrap raw API calls, plus driver adapters.
 
 - **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter/`
-  - `shop/` — shop API/UI client adapters
-  - `external/` — external system client adapters (clock, ERP, tax via WireMock)
+  - `api/` and `ui/` — MyGreeter API/UI client adapters
+  - `external/` — external system client adapters (JSONPlaceholder via WireMock)
   - `shared/` — shared HTTP/Playwright/WireMock infrastructure
 - **.NET:** `system-test/dotnet/Driver.Adapter/`
-  - `MyGreeter/` — shop API/UI client adapters
+  - `MyGreeter/` — MyGreeter API/UI client adapters
   - `External/` — external system client adapters
   - `Shared/` — shared HTTP/Playwright/WireMock infrastructure
 - **TypeScript:** `system-test/typescript/src/testkit/driver/adapter/`
@@ -61,7 +61,7 @@ Interfaces and DTOs that define the contract between tests and drivers.
 
 - **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/port/`
 - **.NET:** `system-test/dotnet/Driver.Port/`
-  - `MyGreeter/` — shop port DTOs (request/response types)
+  - `MyGreeter/` — MyGreeter port DTOs (request/response types)
   - `External/` — external system port DTOs
 - **TypeScript:** `system-test/typescript/src/testkit/driver/port/`
 
@@ -73,7 +73,7 @@ Channel types (API, UI) and multi-channel test support infrastructure.
 - **TypeScript:** (check for channel-related files in `system-test/typescript/src/testkit/`)
 
 #### Use Case DSL Layer
-Fluent use-case builders for shop operations and external systems (clock, ERP, tax).
+Fluent use-case builders for MyGreeter operations and external systems (JSONPlaceholder).
 
 - **Java:** `system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/usecase/`
 - **.NET:** `system-test/dotnet/Dsl.Core/UseCase/`
@@ -163,15 +163,15 @@ For each non-logical transition, provide an action item describing the gap (e.g.
 ### 2. Test Method Names
 - For each matching test class, list all test method names side by side.
 - Flag methods that exist in one language but not another.
-- Flag methods with similar intent but different names (e.g. `orderPrefixShouldBeORD` vs `orderNumberShouldStartWithORD`).
+- Flag methods with similar intent but different names (e.g. `greetingShouldStartWithHello` vs `messageShouldBeginWithHello`).
 
 ### 3. Test Body Logic
 - For each matching test method, compare the scenario DSL calls (given/when/then chains).
 - Flag differences in:
-  - Setup steps (`.given()` calls — products, coupons, countries)
-  - Action steps (`.when()` calls — placeOrder, cancelOrder, etc.)
-  - Assertion steps (`.then()` / `.and()` calls — shouldSucceed, hasStatus, hasBasePrice, etc.)
-  - Test data values (SKUs, prices, quantities, country codes, etc.)
+  - Setup steps (`.given()` calls — the JSONPlaceholder user, its availability)
+  - Action steps (`.when()` calls — greet, etc.)
+  - Assertion steps (`.then()` / `.and()` calls — shouldSucceed, hasMessage, etc.)
+  - Test data values (user ids, user names, etc.)
   - Channel annotations (API, UI, or both)
   - Parameterized data sources
 
@@ -197,15 +197,15 @@ Compare the four-layer architecture infrastructure across languages. For each la
 
 ### 4. Use Case DSL Layer
 - Use case driver interfaces and implementations
-- MyGreeter use cases (orders, coupons, products)
-- External system use cases (clock, ERP, tax)
+- MyGreeter use cases (greet user)
+- External system use cases (JSONPlaceholder)
 - Stub vs real driver variants
 
 ### 5. Scenario DSL Layer
 - Scenario builder classes (given/when/then step definitions)
-- Available step methods (e.g. `product()`, `coupon()`, `country()`, `placeOrder()`, `cancelOrder()`)
+- Available step methods (e.g. `user()`, `jsonPlaceholder()`, `greet()`)
 - Fluent API method signatures and return types
-- Assertion methods (e.g. `hasStatus()`, `hasBasePrice()`, `hasTaxRate()`)
+- Assertion methods (e.g. `hasMessage()`, `shouldFail()`, `errorMessage()`)
 - Assume/precondition support
 
 ### 6. Common Layer
@@ -318,33 +318,33 @@ Mode: [latest | legacy | both]
 #### Class Coverage
 | Class Name                       | Java | .NET | TypeScript |
 |----------------------------------|------|------|------------|
-| PlaceOrderPositiveTest           |  Y   |  Y   |     Y      |
-| BrowseCouponsPositiveTest        |  Y   |  Y   |     N      |
+| GreetUserPositiveTest           |  Y   |  Y   |     Y      |
+| GreetUserNegativeTest           |  Y   |  Y   |     N      |
 
 Missing classes:
-  - BrowseCouponsPositiveTest — missing in TypeScript
+  - GreetUserNegativeTest — missing in TypeScript
     Action: Add TypeScript test class matching Java/C# version
 
-#### Method Differences — PlaceOrderPositiveTest
+#### Method Differences — GreetUserPositiveTest
 
 | Method Name (Java)                              | .NET | TypeScript | Match? |
 |-------------------------------------------------|------|------------|--------|
-| shouldBeAbleToPlaceOrderForValidInput           |  Y   |     Y      |  Full  |
-| orderStatusShouldBePlacedAfterPlacingOrder      |  Y   |     N      |  —     |
+| shouldGreetTheDefaultUser                       |  Y   |     Y      |  Full  |
+| shouldGreetUserWithAnyName                     |  Y   |     N      |  —     |
 
 Missing methods:
-  - orderStatusShouldBePlacedAfterPlacingOrder — missing in TypeScript
-    Action: Add to TypeScript PlaceOrderPositiveTest
+  - shouldGreetUserWithAnyName — missing in TypeScript
+    Action: Add to TypeScript GreetUserPositiveTest
 
-#### Body Differences — PlaceOrderPositiveTest
+#### Body Differences — GreetUserPositiveTest
 
-  Method: shouldBeAbleToPlaceOrderForValidInput
-  - Java: uses .withSku("ABC"), .withUnitPrice(20.00)
-  - .NET: uses .withSku("ABC"), .withUnitPrice(20.00)
-  - TypeScript: uses .withSku("XYZ"), .withUnitPrice(25.00)
-    Action: Align TypeScript test data to match Java/C# ("ABC", 20.00)
+  Method: shouldGreetUserByTheNameJsonPlaceholderHas
+  - Java: uses .withUserId("2"), .withName("Ervin Howell")
+  - .NET: uses .withUserId("2"), .withName("Ervin Howell")
+  - TypeScript: uses .withUserId("3"), .withName("Clementine Bauch")
+    Action: Align TypeScript test data to match Java/C# ("2", "Ervin Howell")
 
-  Method: discountRateShouldBeAppliedForCoupon
+  Method: shouldGreetTheDefaultUser
   - Java: @Channel({UI, API})
   - .NET: [Channel(UI, API)]
   - TypeScript: only tests API channel

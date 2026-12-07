@@ -2,7 +2,9 @@
 
 [![Latest release](https://img.shields.io/github/v/release/optivem/greeter?label=release)](https://github.com/optivem/greeter/releases/latest)
 
-A catalog of project templates organized by two independent dimensions: **system** (the application) and **system-test** (the test harness). Each template is self-contained and copy-paste-ready.
+MyGreeter (`greeter`) is a minimal "Hello, <name>!" system, built to be copied: a catalog of project templates organized by two independent dimensions, **system** (the application: monolith or multitier, in Java, .NET or TypeScript) and **system-test** (the test harness, in Java, .NET or TypeScript), plus the CI/CD pipelines, perf test, and cloud setup around them. Each template is self-contained and copy-paste-ready.
+
+`gh optivem init` copies greeter as the starting point of a new project ([optivem/gh-optivem#165](https://github.com/optivem/gh-optivem/issues/165)); `gh optivem kickoff` then moves the copy from this sample to your own product.
 
 **Interviewing or reviewing this repo?** Start with the [guided tour](docs/tour.md).
 
@@ -46,13 +48,15 @@ The full environment then looks like this: allowed hosts `dot.net`, `builds.dotn
 
 ## Architecture
 
+The system under test is deliberately tiny: one use case, `GET /api/greetings/{userId}`, which answers `{ "message": "Hello, <name>!" }` with the name of that user from JSONPlaceholder. It keeps one table in Postgres (the greetings it served). The point is the pipeline and the test architecture around it, not the domain.
+
 ### Monolith
 
 ```mermaid
 graph LR
     User -->|UI / API| Monolith
-    Monolith -->|REST| ERP
-    Monolith -->|REST| Clock
+    Monolith -->|REST| JSONPlaceholder
+    Monolith --> DB[(Postgres)]
 ```
 
 ### Multitier
@@ -62,72 +66,26 @@ graph LR
     User -->|UI| Frontend
     User -->|API| Backend
     Frontend -->|REST| Backend
-    Backend -->|REST| ERP
-    Backend -->|REST| Clock
+    Backend -->|REST| JSONPlaceholder
+    Backend --> DB[(Postgres)]
 ```
+
+JSONPlaceholder is the only external system. In the E2E, QA and production stages it is the public test instance (`jsonplaceholder.typicode.com`); in the acceptance stage it is a WireMock stub (`external-systems/stubs`).
 
 ## Use Cases
 
-All use cases, with their narratives, business rules and acceptance criteria, are indexed in [Use Cases](docs/shared/specs/use-cases/README.md).
+There is one use case, UC-001 Greet User, with its narrative, business rules and acceptance criteria, indexed in [Use Cases](docs/shared/specs/use-cases/README.md).
 
 ```mermaid
 graph LR
-    Customer([Customer])
-    ERP([ERP])
-    Clock([Clock])
+    Visitor([Visitor])
+    JSONPlaceholder([JSONPlaceholder])
 
-    Customer --> PlaceOrder(Place Order)
-    Customer --> ViewOrder(View Order)
-    Customer --> BrowseOrders(Browse Orders)
-    Customer --> CancelOrder(Cancel Order)
-
-    PlaceOrder --> ERP
-    PlaceOrder --> Clock
+    Visitor --> GreetUser(UC-001 Greet User)
+    GreetUser --> JSONPlaceholder
 ```
 
-### Use case dependencies
-
-An acceptance test of one use case often runs others: to set the scenario up (Given) or to check its outcome (Then). The tree reads leaves first: every arrow points from a use case to the use cases whose tests run it. Solid arrows are Givens, dotted arrows are Thens. Arrows implied by others are left out, and so are a use case's runs of itself. Each use case's narrative lists its full **Dependencies**, including the external systems it stubs; see [how they are derived](docs/shared/specs/use-cases/README.md#dependencies).
-
-```mermaid
-graph LR
-    PublishCoupon(UC-004 Publish Coupon)
-    PlaceOrder(UC-001 Place Order)
-    ViewOrder(UC-002 View Order)
-    CancelOrder(UC-003 Cancel Order)
-    DeliverOrder(UC-012 Deliver Order)
-    BrowseCoupons(UC-005 Browse Coupons)
-    ViewAllOrders(UC-011 View All Orders)
-    ManageProfile(UC-010 Manage Profile)
-    CheckOut(UC-009 Check Out)
-
-    PublishCoupon --> PlaceOrder
-    PublishCoupon --> CheckOut
-    PlaceOrder --> ViewOrder
-    PlaceOrder --> CancelOrder
-    PlaceOrder --> DeliverOrder
-    PlaceOrder --> BrowseCoupons
-    PlaceOrder --> ViewAllOrders
-    CancelOrder <--> DeliverOrder
-    CancelOrder --> ViewOrder
-    DeliverOrder --> ViewOrder
-    ManageProfile --> CheckOut
-
-    ViewOrder -.-> PlaceOrder
-    ViewOrder -.-> CancelOrder
-    ViewOrder -.-> DeliverOrder
-    ViewOrder -.-> CheckOut
-    ViewOrder -.-> ManageProfile
-    BrowseCoupons -.-> PlaceOrder
-    BrowseCoupons -.-> PublishCoupon
-    BrowseCoupons -.-> CheckOut
-```
-
-Browse Catalog (UC-006), View Product (UC-007) and Manage Cart (UC-008) run no other use case; their tests stub only the ERP.
-
-## UX
-
-The four UIs share one storefront UX spec: [Storefront UX](docs/design/shared/storefront-ux.md). It covers routes, page wireframes, visual tokens, and the selector contract the system-test UI drivers depend on.
+Failures are part of the use case: an invalid user id is a 422, an unknown user a 404, and JSONPlaceholder being down or slow a 503 with `Retry-After`.
 
 ## System Templates
 

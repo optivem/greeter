@@ -1,6 +1,6 @@
 // OpenTelemetry Node SDK, loaded by instrumentation.ts only when OTLP export is configured. Next.js creates the
 // server spans for routes itself (continuing an incoming W3C traceparent); this adds the exporters plus client
-// spans and traceparent propagation for the outbound fetch calls to ERP/Clock/Tax (Node's fetch is undici) and
+// spans and traceparent propagation for the outbound fetch calls to JSONPlaceholder (Node's fetch is undici) and
 // DB spans for pg. The OTLP/HTTP (protobuf) exporters read OTEL_EXPORTER_OTLP_ENDPOINT and append /v1/traces,
 // /v1/metrics, /v1/logs. Logs come from lib/logger.ts, which mirrors each stdout line to the OTel logs API.
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-proto';

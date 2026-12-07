@@ -12,7 +12,7 @@ import com.mycompany.mygreeter.backend.usecases.UseCaseError;
 // error one layer out. Translate first and the rollback would have nothing to see.
 //
 // The commit predicate covers the other way a use case can answer badly -- returning an error rather
-// than throwing, as ViewOrderDetails and CancelOrder do for a missing order. None of them write
+// than throwing, as GreetUser does for an unknown user. None of them write
 // before doing so today, but the rule costs nothing and is the stronger one: a use case that answers
 // with an error commits nothing.
 public class TransactionalUseCase<TRequest, TResponse> implements UseCase<TRequest, TResponse> {

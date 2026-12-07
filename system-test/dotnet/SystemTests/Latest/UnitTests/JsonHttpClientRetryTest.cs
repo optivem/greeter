@@ -18,7 +18,7 @@ public class JsonHttpClientRetryTest
         public int? Status { get; set; }
     }
 
-    public class TestOrder
+    public class TestUser
     {
         public string? Id { get; set; }
     }
@@ -54,7 +54,7 @@ public class JsonHttpClientRetryTest
             new Reply(HttpStatusCode.OK, "application/json", "{\"id\":\"1\"}"));
         using var client = CreateClient(handler);
 
-        var result = await client.GetAsync<TestOrder>("/orders/1");
+        var result = await client.GetAsync<TestUser>("/users/1");
 
         result.IsSuccess.ShouldBeTrue();
         result.Value.Id.ShouldBe("1");
@@ -67,7 +67,7 @@ public class JsonHttpClientRetryTest
         var handler = new ScriptedHandler(new Reply(HttpStatusCode.BadGateway, "application/problem+json", AppProblem));
         using var client = CreateClient(handler);
 
-        var result = await client.GetAsync<TestOrder>("/orders/1");
+        var result = await client.GetAsync<TestUser>("/users/1");
 
         result.IsFailure.ShouldBeTrue();
         result.Error.Detail.ShouldBe("Upstream failed");
@@ -81,7 +81,7 @@ public class JsonHttpClientRetryTest
         using var client = CreateClient(handler);
 
         var exception = await Should.ThrowAsync<InvalidOperationException>(
-            () => client.PostAsync<TestOrder>("/orders", new { sku = "A" }));
+            () => client.PostAsync<TestUser>("/users", new { name = "A" }));
 
         exception.Message.ShouldContain("Platform error: HTTP 503");
         handler.Hits.ShouldBe(3);
@@ -94,9 +94,9 @@ public class JsonHttpClientRetryTest
         using var client = CreateClient(handler);
 
         var exception = await Should.ThrowAsync<InvalidOperationException>(
-            () => client.GetAsync<TestOrder>("/orders/1"));
+            () => client.GetAsync<TestUser>("/users/1"));
 
-        exception.Message.ShouldContain("HTTP 500 from GET http://localhost/orders/1");
+        exception.Message.ShouldContain("HTTP 500 from GET http://localhost/users/1");
         exception.Message.ShouldContain("<html>Server Error</html>");
         handler.Hits.ShouldBe(1);
     }

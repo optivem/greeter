@@ -1,6 +1,6 @@
 # GCP Infrastructure with Terraform
 
-This directory contains the Terraform configuration and helper scripts that set up the GCP and Neon infrastructure for the shop project, including:
+This directory contains the Terraform configuration and helper scripts that set up the GCP and Neon infrastructure for the greeter project, including:
 
 - **GCP Project** with automatic naming
 - **Workload Identity Federation** for GitHub Actions authentication
@@ -69,15 +69,15 @@ terraform output
 
 ## Naming
 
-Every name derives from the GitHub repo, or from the `SYSTEM_NAME` environment variable given to `./setup-gcp.sh`, so each system scaffolded from shop gets its own. For `optivem/greeter`:
+Every name derives from the GitHub repo, or from the `SYSTEM_NAME` environment variable given to `./setup-gcp.sh`, so each system scaffolded from greeter gets its own. For `optivem/greeter`:
 
 | What | Name |
 |------|------|
-| System name | `shop` |
-| GCP project | `shop-<random 6 hex>` |
-| Neon project | `shop` |
+| System name | `greeter` |
+| GCP project | `greeter-<random 6 hex>` |
+| Neon project | `greeter` |
 | Secrets | `greeter-db` |
-| Databases | `shop_<arch>_<language>_<real\|stub\|qa\|production>` for every variant (`multitier`/`monolith` × `java`/`dotnet`/`typescript`, e.g. `shop_multitier_java_real`) |
+| Databases | `greeter_<arch>_<language>_<real\|stub\|qa\|production>` for every variant (`multitier`/`monolith` × `java`/`dotnet`/`typescript`, e.g. `greeter_multitier_java_real`) |
 
 Hyphens are valid in GCP names but not in unquoted Postgres identifiers, so database names replace them with underscores. The system name is limited to 14 characters because it prefixes Cloud Run service names, which are limited to 49 (e.g. `<system>-multitier-typescript-real-frontend`). The longest names, `<system>-multitier-typescript-production-{frontend,backend}`, leave only 8 (12 for multitier-dotnet): Terraform warns at plan time and the deploy fails early with the name if it's longer.
 
@@ -86,9 +86,9 @@ Hyphens are valid in GCP names but not in unquoted Postgres identifiers, so data
 | Variable | Description | Required | Example |
 |----------|-------------|----------|---------|
 | `region` | GCP region | No | `us-central1` |
-| `github_repo` | GitHub repo in `owner/repo` format | Yes | `myorg/shop` |
+| `github_repo` | GitHub repo in `owner/repo` format | Yes | `myorg/greeter` |
 | `billing_account_id` | GCP billing account ID | Yes | `01ABCD-EFGHIJ-KLMNOP` |
-| `system_name` | Overrides the name derived from the repo (4-14 chars) | No | `shop` |
+| `system_name` | Overrides the name derived from the repo (4-14 chars) | No | `greeter` |
 | `billing_kill_switch_amount` | Monthly cost (billing account currency) at which billing is unlinked; `BILLING_KILL_SWITCH_AMOUNT` for `./setup-gcp.sh` | No | `5` |
 
 Find your billing account ID:
@@ -153,7 +153,7 @@ Google Cloud bills **per resource, by usage**. Each service has its own meter (t
 |---|---|---|
 | **Cloud Run** requests (vCPU-s, GiB-s, requests) | Only while a cloud stage runs tests or someone uses QA/production. Every cloud stage is manual (`workflow_dispatch`); the cloud acceptance cron is commented out, and QA/prod have none. | Request-based billing: an instance is billed only while it handles a request, and every service scales to zero (`--min-instances 0`). The free tier is 180,000 vCPU-s, 360,000 GiB-s and 2M requests a month. A cloud acceptance run keeps roughly 4–6 services (two stacks of system or backend+frontend, simulators, stubs) busy for the length of its suites, about 5,000–10,000 vCPU-s at 1 vCPU, so a few dozen runs a month fit. QA and production runs are only a deploy plus smoke tests. |
 | **Network egress** | Responses leaving Google: pages and API responses to the test runners and browsers, and Cloud Run's queries to Neon (AWS us-east-2), which also leave Google. | The free allowance is about 1 GiB a month from North America. Database traffic is a few MB per run; UI suites loading the frontend bundle are the larger part. Past the allowance, egress costs about $0.12/GiB, i.e. cents. |
-| **Image storage** | — | None: Cloud Run deploys the public GHCR images directly (`ghcr.io/<owner>/<repo>/...`, including the shared `shop-*` images), and Cloud Run imports an image once per deploy, not per instance. GitHub doesn't bill public package storage or pulls. The only Artifact Registry storage left is the kill-switch function's build image (a few MB, 0.5 GB free). |
+| **Image storage** | — | None: Cloud Run deploys the public GHCR images directly (`ghcr.io/<owner>/<repo>/...`, including the shared `<system>-*` images), and Cloud Run imports an image once per deploy, not per instance. GitHub doesn't bill public package storage or pulls. The only Artifact Registry storage left is the kill-switch function's build image (a few MB, 0.5 GB free). |
 | **Secret Manager** | Every deploy reads `<system>-db`. | 4 secret versions (6 free) and a few accesses per run (10,000 free). |
 | **Cloud Logging** | Cloud Run request and container logs. | 50 GiB per project free. |
 | **Kill-switch** (budget, Pub/Sub, Cloud Function) | A few budget notifications a day. | Budgets are free; Pub/Sub carries a few KB (10 GiB free); the function runs a few times a day (2M invocations free), and its source zip sits in a small Cloud Storage bucket (5 GB free). |

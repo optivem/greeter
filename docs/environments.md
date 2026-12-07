@@ -8,14 +8,14 @@ environment that has been idle answers its first request after a cold start, and
 | Environment | Used by | Stack | Reference-variant URL (multitier-typescript) |
 |---|---|---|---|
 | Acceptance | acceptance suites in the cloud acceptance stage | `stub`: system + stubs | `https://greeter-acc.optivem.com` (custom domain, opt-in) |
-| E2E | e2e suites in the cloud acceptance stage | `real`: system + simulators | `https://greeter-e2e.optivem.com` (custom domain, opt-in) |
-| QA | QA stage and QA sign-off | system + simulators | `https://greeter-qa.optivem.com` (custom domain, opt-in) |
-| Production | production stage | system + simulators | `https://shop.optivem.com` (custom domain, opt-in) |
+| E2E | e2e suites in the cloud acceptance stage | `real`: system + the public JSONPlaceholder test instance | `https://greeter-e2e.optivem.com` (custom domain, opt-in) |
+| QA | QA stage and QA sign-off | system + the public JSONPlaceholder test instance | `https://greeter-qa.optivem.com` (custom domain, opt-in) |
+| Production | production stage | system + the public JSONPlaceholder test instance | `https://greeter.optivem.com` (custom domain, opt-in) |
 
-**Clock.** Only the `stub` stacks (Acceptance, and the local and pipeline `stub` compose stacks) read "now" from
-the external clock stub, so tests can set the date. Every other stack runs `EXTERNAL_SYSTEM_MODE=real`, where each
-backend reads its local system clock. Production must: under the prod profile every backend refuses to start with
-`EXTERNAL_SYSTEM_MODE` set to anything but `real`.
+**JSONPlaceholder.** Only the `stub` stacks (Acceptance, and the local and pipeline `stub` compose stacks) get user
+names from the WireMock stub, so tests can stage any user, an outage or a slow answer. Every other stack runs
+`EXTERNAL_SYSTEM_MODE=real` (a system-test setting), where the system's `JSONPLACEHOLDER_API_URL` points at the public
+JSONPlaceholder test instance (`https://jsonplaceholder.typicode.com`) directly; there is no simulator.
 
 Service names, with `<system>` from the `SYSTEM_NAME` repo variable and `<flavor>` as `<architecture>-<language>`:
 
@@ -31,7 +31,7 @@ Each has the `run.app` URL `https://<service>-<project-number>.<region>.run.app`
 ## Quick deploy
 
 `quick-deploy-multitier-typescript.yml` puts a change on the reference variant's **real production**
-(`https://shop.optivem.com`) in minutes, for checking small UI changes live without going through commit,
+(`https://greeter.optivem.com`) in minutes, for checking small UI changes live without going through commit,
 acceptance, QA and prod:
 
 ```bash
@@ -41,13 +41,13 @@ gh workflow run quick-deploy-multitier-typescript.yml -f ref=main
 It builds `multitier-backend-typescript` and `multitier-frontend-react` from `ref`, tagged `quick-<sha>`,
 runs the DB migrations from that commit, and swaps the image of the existing production backend and
 frontend (`gcloud run services update`, so they keep their settings). Their dependencies come along: the
-simulators (ERP, tax, clock) are built from that commit and deployed too. A
+stubs are built from that commit when they changed. A
 production must already exist (one regular prod-stage run).
 
 - **Only what changed.** It compares `ref` with what production serves now and builds and deploys only the
   parts that changed: the frontend if `system/multitier/frontend-react` changed, the backend if
-  `system/multitier/backend-typescript` changed, the migrations if `system/db` changed, the simulators if
-  `external-systems` changed (ERP data and product photos included).
+  `system/multitier/backend-typescript` changed, the migrations if `system/db` changed, the stubs if
+  `external-systems` changed (the JSONPlaceholder stub mappings).
   A UI-only change is frontend only. Anything it cannot determine is deployed; `-f deploy-all=true` forces
   all of them.
 - **Untested.** No test of any kind runs: no commit-stage, acceptance, QA or smoke suite.
@@ -71,7 +71,7 @@ The domains are opt-in through four repo variables, which `setup-custom-domains.
 | `ACC_DOMAIN` | `greeter-acc.optivem.com` | `<system>-multitier-typescript-stub-frontend` |
 | `E2E_DOMAIN` | `greeter-e2e.optivem.com` | `<system>-multitier-typescript-real-frontend` |
 | `QA_DOMAIN` | `greeter-qa.optivem.com` | `<system>-multitier-typescript-qa-frontend` |
-| `PROD_DOMAIN` | `shop.optivem.com` | `<system>-multitier-typescript-production-frontend` |
+| `PROD_DOMAIN` | `greeter.optivem.com` | `<system>-multitier-typescript-production-frontend` |
 
 If a variable is set, the stage workflow passes it on: `multitier-typescript-acceptance-stage.yml` (acc, E2E) to
 `_acceptance-stage.yml`, and `multitier-typescript-qa-stage.yml` / `multitier-typescript-prod-stage.yml` (QA, production)
@@ -93,13 +93,13 @@ account, and it stays in place across redeploys.
    domain (e.g. `optivem.com`) for the Google account that gcloud uses (a TXT record at your DNS provider).
    Check it with `gcloud domains list-user-verified --project=<project>`.
 2. **Add the DNS records.** Add a CNAME for each subdomain, pointing to `ghs.googlehosted.com`
-   (e.g. `greeter-acc`, `greeter-e2e`, `greeter-qa`, `shop`).
+   (e.g. `greeter-acc`, `greeter-e2e`, `greeter-qa`, `greeter`).
 3. **Deploy once.** Run the acceptance, QA and production stages of multitier-typescript once, so the services to map exist.
 4. **Map and set the variables:**
 
    ```bash
    ACC_DOMAIN=greeter-acc.optivem.com E2E_DOMAIN=greeter-e2e.optivem.com \
-   QA_DOMAIN=greeter-qa.optivem.com PROD_DOMAIN=shop.optivem.com ./setup-custom-domains.sh
+   QA_DOMAIN=greeter-qa.optivem.com PROD_DOMAIN=greeter.optivem.com ./setup-custom-domains.sh
    ```
 
    The script creates the domain mappings (it needs the gcloud `beta` component). It sets each

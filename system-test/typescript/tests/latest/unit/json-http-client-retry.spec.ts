@@ -50,7 +50,7 @@ test.describe('JsonHttpClient platform error retry', () => {
     ]);
     server = started.server;
 
-    const result = await started.client.get<{ id: string }>('/orders/1');
+    const result = await started.client.get<{ id: string }>('/users/1');
 
     expect(result.success).toBe(true);
     expect(result.success && result.value.id).toBe('1');
@@ -61,7 +61,7 @@ test.describe('JsonHttpClient platform error retry', () => {
     const started = await startServer([{ status: 502, contentType: 'application/problem+json', body: APP_PROBLEM }]);
     server = started.server;
 
-    const result = await started.client.get<{ id: string }>('/orders/1');
+    const result = await started.client.get<{ id: string }>('/users/1');
 
     expect(result.success).toBe(false);
     expect(!result.success && result.error.detail).toBe('Upstream failed');
@@ -72,7 +72,7 @@ test.describe('JsonHttpClient platform error retry', () => {
     const started = await startServer([{ status: 503, contentType: 'text/html', body: PLATFORM_PAGE }]);
     server = started.server;
 
-    await expect(started.client.post('/orders', { sku: 'A' })).rejects.toThrow('Platform error: HTTP 503');
+    await expect(started.client.post('/users', { name: 'A' })).rejects.toThrow('Platform error: HTTP 503');
     expect(started.hits()).toBe(3);
   });
 });

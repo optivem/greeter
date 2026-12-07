@@ -36,9 +36,9 @@ There is no contact point: a firing alert shows in **Alerting → Alert rules** 
 ## Try it
 
 1. Start a stack with the profile ([observability](../observability.md), Try it), e.g. the TypeScript monolith in stub mode.
-2. Stop the ERP stub: `docker stop my-greeter-stub-external-system-stubs-1`.
-3. Call an API that needs ERP about a hundred times: `for i in $(seq 1 100); do curl -s -o /dev/null localhost:3312/api/products; done` (it answers `503`).
-4. In Grafana, **Alerting → Alert rules → SLOs**: the fast burn rule goes Pending, then Firing after two minutes. Checked 2026-11-18 on the TypeScript monolith (the latency rule went Pending too: the failing calls wait for the ERP timeout).
+2. Stop the JSONPlaceholder stub: `docker stop my-greeter-stub-external-system-stubs-1`.
+3. Call the greeting API about a hundred times: `for i in $(seq 1 100); do curl -s -o /dev/null localhost:3312/api/greetings/1; done` (it answers `503`).
+4. In Grafana, **Alerting → Alert rules → SLOs**: the fast burn rule goes Pending, then Firing after two minutes. Checked 2026-11-18 on the TypeScript monolith (the latency rule went Pending too: the failing calls wait for the JSONPlaceholder timeout).
 5. Start the stub again (`docker start ...`); the rules return to Normal once the 5-minute window is clean.
 
 See [dependency outage](dependency-outage.md) for what to do when one fires.

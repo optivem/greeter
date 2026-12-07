@@ -9,7 +9,7 @@ import com.mycompany.mygreeter.backend.domain.rules.RuleViolation;
 // Unchecked, deliberately. Checked would put compile-time enforcement behind the one thing this
 // design gives up -- a refusal is invisible in the signature -- but it would spread `throws` across
 // every method between the rule and the boundary, and it does not survive a lambda, which rules it
-// out for a domain whose call sites read `coupon.map(c -> c.discountAt(at))`. The enforcement is
+// out for a domain whose call sites read `userId.map(id -> id.value())`. The enforcement is
 // bought back structurally instead: nothing catches this except the decorator every use case is
 // wrapped in, so there is no per-use-case catch left to forget.
 public class ValidationException extends RuntimeException {

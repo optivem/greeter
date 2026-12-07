@@ -22,7 +22,7 @@ Production is Cloud Run + Neon + Secret Manager ([Environments](../environments.
 
 1. `check` resolves the RC and refuses a version that is already released.
 2. `snapshot` records the Cloud Run revisions that serve production now.
-3. `deploy` (`_deploy-stage.yml`): the simulators, the Flyway migrations, the services, then the smoke tests.
+3. `deploy` (`_deploy-stage.yml`): the stubs, the Flyway migrations, the services, then the smoke tests.
 4. Green: `release` tags the images and git, signs the images with cosign, and creates the GitHub release; the patch version is bumped. Red: `rollback` puts the traffic back on the recorded revisions and nothing is released.
 
 ## After the run

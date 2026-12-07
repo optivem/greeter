@@ -21,7 +21,7 @@ You can expect a first reply within a week. Fixes land on `main`; there are no m
     --certificate-identity-regexp '^https://github\.com/optivem/greeter/\.github/workflows/_prod-stage\.yml@'
   ```
 
-- Production start-up guards: under the prod profile every backend refuses to start with a test-default secret, a localhost issuer, or the stub clock.
+- Production start-up guards: under the prod profile every backend refuses to start with a missing or test-default database password.
 - Security headers (CSP, HSTS, `nosniff`, `X-Frame-Options`, Referrer-Policy) on every backend. See [edge rate limiting](docs/operations/edge-rate-limiting.md) for what is deliberately not covered.
 
 ## Test credentials in this repository

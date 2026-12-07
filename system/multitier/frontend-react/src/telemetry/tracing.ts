@@ -2,7 +2,7 @@
 // otelExporterOtlpEndpoint, so with tracing off none of this code is fetched or run.
 //
 // Each fetch() becomes a client span, and a W3C traceparent header is added to calls to the backend API, which
-// continues the same trace through to ERP/Clock. The API is same-origin (/api/ is proxied by nginx, or by Vite in
+// continues the same trace through to JSONPlaceholder. The API is same-origin (/api/ is proxied by nginx, or by Vite in
 // dev); propagateTraceHeaderCorsUrls names it explicitly so a cross-origin API base keeps working too.
 //
 // Spans are exported straight from the browser over OTLP/HTTP (JSON) to <endpoint>/v1/traces, so the collector

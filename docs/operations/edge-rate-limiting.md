@@ -4,13 +4,13 @@
 
 There is no sign-in, so there is no login to rate-limit.
 
-**What this does not cover (a deliberate shortcut):** the API endpoints themselves have no request limit. A client can call `GET /api/products` as often as it likes, and Cloud Run scales out to absorb it (up to the service's `--max-instances`). Limiting that belongs at the edge, in front of the app. The default deploy has no edge, to keep it at $0.
+**What this does not cover (a deliberate shortcut):** the API endpoints themselves have no request limit. A client can call `GET /api/greetings/1` as often as it likes, and Cloud Run scales out to absorb it (up to the service's `--max-instances`). Limiting that belongs at the edge, in front of the app. The default deploy has no edge, to keep it at $0.
 
 ## Option A: Cloud Armor rate-based rule (GCP)
 
 Cloud Armor attaches to an external Application Load Balancer, not to Cloud Run directly. So this means putting a global load balancer with a serverless NEG in front of each service you want to protect.
 
-**Monthly cost (approximate, check current GCP pricing):** about $18 for the load balancer's forwarding rule, plus about $5 for the Cloud Armor policy and $1 per rule, plus per-request and data-processing charges that are cents at shop's traffic. **That is far above the project's billing kill-switch (about $5, see [terraform/README.md](../../terraform/README.md#cost)):** raise `BILLING_KILL_SWITCH_AMOUNT` before turning this on, or the kill-switch unlinks billing and every Cloud Run service stops.
+**Monthly cost (approximate, check current GCP pricing):** about $18 for the load balancer's forwarding rule, plus about $5 for the Cloud Armor policy and $1 per rule, plus per-request and data-processing charges that are cents at greeter's traffic. **That is far above the project's billing kill-switch (about $5, see [terraform/README.md](../../terraform/README.md#cost)):** raise `BILLING_KILL_SWITCH_AMOUNT` before turning this on, or the kill-switch unlinks billing and every Cloud Run service stops.
 
 Sketch, once the load balancer and its backend service (`greeter-edge-backend`) exist:
 
