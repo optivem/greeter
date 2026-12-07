@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Loads the demo data in demo-mappings/ (products, a promotion, US/DE/GB tax rates, a fixed clock time)
+# Loads the demo data in demo-mappings/ (JSONPlaceholder user 1, an unknown user, and a faulty one)
 # into a running WireMock stub, for a person or a tool that drives a stub-mode stack by hand
 # (the k6 load test, the ZAP scan, a manual look at the UI).
 #
-# WireMock loads only mappings/ (the health checks and the product images), so in a test run a call
+# WireMock loads only mappings/ (the JSONPlaceholder health check), so in a test run a call
 # that no test stubbed gets WireMock's 404. Tests stage everything they need themselves; never call
 # this script before a system-test run.
 #

@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/jsonplaceholder/users/1"
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": {
+      "id": 1,
+      "name": "Leanne Graham",
+      "username": "Bret",
+      "email": "Sincere@april.biz"
+    },
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  }
+}

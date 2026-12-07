@@ -12,4 +12,3 @@ class MyGreeterSmokeTest extends BaseScenarioDslTest {
         scenario.assume().myGreeter().shouldBeRunning();
     }
 }
-

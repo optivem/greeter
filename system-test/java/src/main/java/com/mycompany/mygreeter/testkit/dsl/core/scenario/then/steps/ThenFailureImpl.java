@@ -1,11 +1,11 @@
 package com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps;
 
-import com.mycompany.mygreeter.testkit.dsl.core.shared.UseCaseResult;
+import com.mycompany.mygreeter.testkit.dsl.core.scenario.ExecutionResultContext;
 import com.mycompany.mygreeter.testkit.dsl.core.shared.ErrorVerification;
 import com.mycompany.mygreeter.testkit.dsl.core.shared.ResponseVerification;
+import com.mycompany.mygreeter.testkit.dsl.core.shared.UseCaseResult;
 import com.mycompany.mygreeter.testkit.dsl.core.shared.VoidVerification;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
-import com.mycompany.mygreeter.testkit.dsl.core.scenario.ExecutionResultContext;
 import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenFailure;
 
 import java.time.Duration;
@@ -27,28 +27,26 @@ public class ThenFailureImpl<R, V extends ResponseVerification<R>>
         this.elapsed = elapsed;
     }
 
+    @Override
     public ThenFailureImpl<R, V> errorMessage(String expectedMessage) {
         failureVerification.errorMessage(expectedMessage);
         return this;
     }
 
-    public ThenFailureImpl<R, V> fieldErrorMessage(
-            String expectedField, String expectedMessage) {
+    @Override
+    public ThenFailureImpl<R, V> fieldErrorMessage(String expectedField, String expectedMessage) {
         failureVerification.fieldErrorMessage(expectedField, expectedMessage);
         return this;
     }
 
-    public ThenFailureImpl<R, V> noOrderPersisted() {
-        failureVerification.noOrderPersisted();
-        return this;
-    }
-
+    @Override
     public ThenFailureImpl<R, V> serviceUnavailable() {
         failureVerification.serviceUnavailable();
         return this;
     }
 
     /** The failure came back within {@code seconds}: the system gave up on its own instead of hanging. */
+    @Override
     public ThenFailureImpl<R, V> failedWithinSeconds(int seconds) {
         assertThat(elapsed)
                 .withFailMessage("Expected the call to fail within %ds, but it took %dms", seconds, elapsed.toMillis())
@@ -61,7 +59,3 @@ public class ThenFailureImpl<R, V extends ResponseVerification<R>>
         return this;
     }
 }
-
-
-
-

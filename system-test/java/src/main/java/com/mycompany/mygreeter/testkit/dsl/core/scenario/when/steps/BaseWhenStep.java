@@ -1,10 +1,10 @@
 package com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps;
 
 import com.mycompany.mygreeter.testkit.dsl.core.ScenarioDslImpl;
-import com.mycompany.mygreeter.testkit.dsl.core.shared.ResponseVerification;
-import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.ExecutionResult;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.ThenResultImpl;
+import com.mycompany.mygreeter.testkit.dsl.core.shared.ResponseVerification;
+import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 
 import java.time.Duration;
 
@@ -27,6 +27,3 @@ public abstract class BaseWhenStep<R, V extends ResponseVerification<R>> {
 
     protected abstract ExecutionResult<R, V> execute(UseCaseDsl app);
 }
-
-
-

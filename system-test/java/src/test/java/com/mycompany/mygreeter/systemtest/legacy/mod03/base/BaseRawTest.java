@@ -10,7 +10,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 
 public abstract class BaseRawTest extends BaseConfigurableTest {
     protected Configuration configuration;
@@ -21,7 +20,7 @@ public abstract class BaseRawTest extends BaseConfigurableTest {
     protected Page myGreeterUiPage;
 
     protected HttpClient myGreeterApiHttpClient;
-    protected HttpClient erpHttpClient;
+    protected HttpClient jsonPlaceholderHttpClient;
 
     protected ObjectMapper httpObjectMapper;
 
@@ -54,7 +53,7 @@ public abstract class BaseRawTest extends BaseConfigurableTest {
     }
 
     protected void setUpExternalHttpClients() {
-        erpHttpClient = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
+        jsonPlaceholderHttpClient = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
         httpObjectMapper = createObjectMapper();
     }
 
@@ -66,8 +65,8 @@ public abstract class BaseRawTest extends BaseConfigurableTest {
         return configuration.getMyGreeterUiBaseUrl();
     }
 
-    protected String getErpBaseUrl() {
-        return configuration.getErpBaseUrl();
+    protected String getJsonPlaceholderBaseUrl() {
+        return configuration.getJsonPlaceholderBaseUrl();
     }
 
     private ObjectMapper createObjectMapper() {
@@ -82,7 +81,7 @@ public abstract class BaseRawTest extends BaseConfigurableTest {
         Closer.close(myGreeterUiBrowserContext);
         Closer.close(myGreeterUiBrowser);
         Closer.close(myGreeterUiPlaywright);
-        Closer.close(erpHttpClient);
+        Closer.close(jsonPlaceholderHttpClient);
         Closer.close(myGreeterApiHttpClient);
     }
 }

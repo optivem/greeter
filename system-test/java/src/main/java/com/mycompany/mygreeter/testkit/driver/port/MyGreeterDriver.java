@@ -1,67 +1,15 @@
 package com.mycompany.mygreeter.testkit.driver.port;
 
-import com.mycompany.mygreeter.testkit.driver.port.dtos.error.SystemError;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCatalogRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCatalogResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCouponsRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseOrderHistoryRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseOrderHistoryResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCouponsResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.CancelOrderRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.CancelOrderResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.DeliverOrderRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.DeliverOrderResponse;
+import com.mycompany.mygreeter.testkit.common.Result;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.GoToMyGreeterRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.GoToMyGreeterResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.ManageCartRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.ManageCartResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.CheckOutRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.CheckOutResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.CheckAccessibilityRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.CheckAccessibilityResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.PlaceOrderRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.PlaceOrderResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.PublishCouponRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.PublishCouponResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewOrderRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewOrderResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.UpdateProfileRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewProfileRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewProfileResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewProductRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewProductResponse;
-import com.mycompany.mygreeter.testkit.common.Result;
+import com.mycompany.mygreeter.testkit.driver.port.dtos.GreetRequest;
+import com.mycompany.mygreeter.testkit.driver.port.dtos.GreetResponse;
+import com.mycompany.mygreeter.testkit.driver.port.dtos.error.SystemError;
 
 public interface MyGreeterDriver extends AutoCloseable {
     Result<GoToMyGreeterResponse, SystemError> goToMyGreeter(GoToMyGreeterRequest request);
 
-    Result<PlaceOrderResponse, SystemError> placeOrder(PlaceOrderRequest request);
-
-    Result<CancelOrderResponse, SystemError> cancelOrder(CancelOrderRequest request);
-
-    Result<DeliverOrderResponse, SystemError> deliverOrder(DeliverOrderRequest request);
-
-    Result<ViewOrderResponse, SystemError> viewOrder(ViewOrderRequest request);
-
-    Result<BrowseOrderHistoryResponse, SystemError> browseOrderHistory(BrowseOrderHistoryRequest request);
-
-    Result<PublishCouponResponse, SystemError> publishCoupon(PublishCouponRequest request);
-
-    Result<BrowseCouponsResponse, SystemError> browseCoupons(BrowseCouponsRequest request);
-
-    Result<ViewProfileResponse, SystemError> viewProfile(ViewProfileRequest request);
-
-    Result<ViewProfileResponse, SystemError> updateProfile(UpdateProfileRequest request);
-
-    Result<BrowseCatalogResponse, SystemError> browseCatalog(BrowseCatalogRequest request);
-
-    Result<ViewProductResponse, SystemError> viewProduct(ViewProductRequest request);
-
-    Result<ManageCartResponse, SystemError> manageCart(ManageCartRequest request);
-
-    /** Checks out the cart (UC-009); the cart lives in the browser, so only the UI channel can. */
-    Result<CheckOutResponse, SystemError> checkOut(CheckOutRequest request);
-
-    /** Runs axe on the page the last step left open (FT Step 4); only the UI channel has pages. */
-    Result<CheckAccessibilityResponse, SystemError> checkAccessibility(CheckAccessibilityRequest request);
+    /** Greets the user with this id: "Hello, <name>!", the name being what JSONPlaceholder has for the id. */
+    Result<GreetResponse, SystemError> greet(GreetRequest request);
 }

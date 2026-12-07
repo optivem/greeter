@@ -1,55 +1,13 @@
 package com.mycompany.mygreeter.testkit.dsl.port.then.steps.base;
 
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenCart;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenCheckout;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenCatalog;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenClock;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenCountry;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenCoupon;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenCouponList;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenOrder;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenOrderHistory;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenProduct;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenProductPage;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenProfile;
+import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenGreeting;
+import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenUser;
 
 public interface ThenStep<T> {
     T and();
 
-    ThenOrder order();
+    /** The greeting the executed operation returned. */
+    ThenGreeting greeting();
 
-    ThenOrder order(String orderNumber);
-
-    ThenOrderHistory orderHistory();
-
-    ThenCoupon coupon();
-
-    /** The profile the operation returned, or the acting user's profile as viewed now. */
-    ThenProfile profile();
-
-    ThenCoupon coupon(String couponCode);
-
-    /** The coupon list the executed browse showed. */
-    ThenCouponList couponList();
-
-    /** The catalog the executed browse showed. */
-    ThenCatalog catalog();
-
-    /** The product page the executed view showed. */
-    ThenProductPage productPage();
-
-    /** The cart as the visitor's action left it. */
-    ThenCart cart();
-
-    /** Where the checkout left the customer. */
-    ThenCheckout checkout();
-
-    /** The order the checkout placed for this product (an alias), as the system shows it now. */
-    ThenOrder orderFor(String skuAlias);
-
-    ThenClock clock();
-
-    ThenProduct product(String skuAlias);
-
-    ThenCountry country(String countryAlias);
+    ThenUser user(String userId);
 }

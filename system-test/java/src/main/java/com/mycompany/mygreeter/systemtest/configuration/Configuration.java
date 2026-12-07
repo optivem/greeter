@@ -10,9 +10,7 @@ import lombok.Getter;
 public class Configuration {
     private final String myGreeterUiBaseUrl;
     private final String myGreeterApiBaseUrl;
-    private final String erpBaseUrl;
-    private final String clockBaseUrl;
-    private final String taxBaseUrl;
+    private final String jsonPlaceholderBaseUrl;
     private final ExternalSystemMode externalSystemMode;
     private final ChannelMode channelMode;
 }

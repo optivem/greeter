@@ -1,19 +1,10 @@
 package com.mycompany.mygreeter.testkit.dsl.port.then;
 
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenClock;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenCountry;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenErp;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenProduct;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenProducts;
+import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenJsonPlaceholder;
+import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenUser;
 
 public interface ThenStage {
-    ThenClock clock();
+    ThenJsonPlaceholder jsonPlaceholder();
 
-    ThenErp erp();
-
-    ThenProduct product(String skuAlias);
-
-    ThenProducts products();
-
-    ThenCountry country(String countryAlias);
+    ThenUser user(String userId);
 }

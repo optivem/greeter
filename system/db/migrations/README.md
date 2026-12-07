@@ -1,6 +1,6 @@
-# Shop canonical DB migrations
+# Greeter canonical DB migrations
 
-Single ordered Flyway migration set, applied by a `db-migrate` sidecar before any app starts. All six SUT implementations (3 languages × 2 architectures) read this schema rather than creating their own.
+Single ordered Flyway migration set, applied by a `db-migrate` sidecar before any app starts. All SUT implementations (3 languages × 2 architectures) read this schema rather than creating their own.
 
 ## Conventions
 
@@ -10,7 +10,7 @@ Single ordered Flyway migration set, applied by a `db-migrate` sidecar before an
 
 ## Runbook
 
-See [`shop/CONTRIBUTING.md`](../../CONTRIBUTING.md#schema-changes) for the forward-only doctrine, expand-contract worked examples, and the rollback-safety table.
+See [`CONTRIBUTING.md`](../../CONTRIBUTING.md#schema-changes) for the forward-only doctrine, expand-contract worked examples, and the rollback-safety table.
 
 ## Background
 

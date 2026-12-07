@@ -11,5 +11,3 @@ public interface GivenStep {
 
     ThenStage then();
 }
-
-

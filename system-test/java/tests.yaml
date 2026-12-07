@@ -56,74 +56,74 @@ suites:
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/smoke-stub
-    sampleTest: shouldBeAbleToGoToClock
+    sampleTest: shouldBeAbleToGoToJsonPlaceholder
   - id: smoke-real
     name: latest - Smoke (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=smoke -DexternalSystemMode=real -PtestResultsDir=test-results/smoke-real
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/smoke-real
-    sampleTest: shouldBeAbleToGoToClock
+    sampleTest: shouldBeAbleToGoToJsonPlaceholder
   - id: acceptance-parallel-api
     name: latest - Acceptance Parallel (stub) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=acceptance -DexcludeTags=isolated -Dchannel=API -PtestResultsDir=test-results/parallel-api
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/parallel-api
-    sampleTest: shouldBeAbleToPlaceOrderForValidInput
+    sampleTest: shouldGreetTheDefaultUser
   - id: acceptance-parallel-ui
     name: latest - Acceptance Parallel (stub) - UI
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=acceptance -DexcludeTags=isolated -Dchannel=UI -DchannelMode=static -PtestResultsDir=test-results/parallel-ui
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/parallel-ui
-    sampleTest: shouldBeAbleToPlaceOrderForValidInput
+    sampleTest: shouldGreetTheDefaultUser
   - id: acceptance-isolated-api
     name: latest - Acceptance Isolated (stub) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=acceptance -DincludeTags=isolated -Dchannel=API -PtestResultsDir=test-results/isolated-api
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/isolated-api
-    sampleTest: shouldRecordPlacementTimestamp
+    sampleTest: shouldRejectGreetingWhenJsonPlaceholderIsUnavailable
   - id: acceptance-isolated-ui
     name: latest - Acceptance Isolated (stub) - UI
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=acceptance -DincludeTags=isolated -Dchannel=UI -DchannelMode=static -PtestResultsDir=test-results/isolated-ui
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/isolated-ui
-    sampleTest: shouldRecordPlacementTimestamp
+    sampleTest: shouldRejectGreetingWhenJsonPlaceholderIsUnavailable
   - id: contract-stub
     name: latest - Contract (stub)
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=contract -DexcludeTags=isolated -DexternalSystemMode=stub -PtestResultsDir=test-results/stub
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/stub
-    sampleTest: shouldBeAbleToGetProduct
+    sampleTest: shouldBeAbleToGetUser
   - id: contract-stub-isolated
     name: latest - Contract Isolated (stub)
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=contract -DincludeTags=isolated -DexternalSystemMode=stub -PtestResultsDir=test-results/stub-isolated
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/stub-isolated
-    sampleTest: shouldBeAbleToGetConfiguredTime
+    sampleTest: shouldBeUnavailableWhenConfiguredUnavailable
   - id: contract-real
     name: latest - Contract (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=contract -DexternalSystemMode=real -PtestResultsDir=test-results/real
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/real
-    sampleTest: shouldBeAbleToGetProduct
+    sampleTest: shouldBeAbleToGetUser
   - id: e2e-api
     name: latest - E2E (real) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=e2e -Dchannel=API -PtestResultsDir=test-results/e2e-api
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/e2e-api
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser
   - id: e2e-ui
     name: latest - E2E (real) - UI
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=e2e -Dchannel=UI -DchannelMode=static -PtestResultsDir=test-results/e2e-ui
     path: .
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/e2e-ui
-    sampleTest: shouldPlaceOrder
+    sampleTest: shouldGreetUser

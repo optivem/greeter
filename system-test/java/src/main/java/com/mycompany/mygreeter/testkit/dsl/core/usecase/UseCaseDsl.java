@@ -1,20 +1,16 @@
 package com.mycompany.mygreeter.testkit.dsl.core.usecase;
 
-import com.mycompany.mygreeter.testkit.common.Closer;
-import com.mycompany.mygreeter.testkit.dsl.core.shared.UseCaseContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.clock.ClockDsl;
-import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.erp.ErpDsl;
-import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.tax.TaxDsl;
 import com.mycompany.mygreeter.testkit.channel.ChannelType;
-import com.mycompany.mygreeter.testkit.driver.port.external.clock.ClockDriver;
-import com.mycompany.mygreeter.testkit.driver.port.external.erp.ErpDriver;
-import com.mycompany.mygreeter.testkit.driver.port.external.tax.TaxDriver;
+import com.mycompany.mygreeter.testkit.common.Closer;
 import com.mycompany.mygreeter.testkit.driver.port.MyGreeterDriver;
+import com.mycompany.mygreeter.testkit.driver.port.external.jsonplaceholder.JsonPlaceholderDriver;
+import com.mycompany.mygreeter.testkit.dsl.core.shared.UseCaseContext;
+import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.jsonplaceholder.JsonPlaceholderDsl;
 import com.mycompany.mygreeter.testkit.dsl.port.ChannelMode;
 import com.mycompany.mygreeter.testkit.dsl.port.ExternalSystemMode;
 import com.optivem.testing.contexts.ChannelContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.Closeable;
 import java.util.HashMap;
@@ -29,61 +25,37 @@ public class UseCaseDsl implements Closeable {
     private final UseCaseContext context;
     private final ChannelMode channelMode;
     private final Function<String, MyGreeterDriver> myGreeterDriverFactory;
-    private final Supplier<ErpDriver> erpDriverSupplier;
-    private final Supplier<ClockDriver> clockDriverSupplier;
-    private final Supplier<TaxDriver> taxDriverSupplier;
+    private final Supplier<JsonPlaceholderDriver> jsonPlaceholderDriverSupplier;
 
-    private final Map<String, MyGreeterDsl> shops = new HashMap<>();
-    private ErpDriver erpDriver;
-    private ClockDriver clockDriver;
-    private TaxDriver taxDriver;
+    private final Map<String, MyGreeterDsl> myGreeters = new HashMap<>();
+    private JsonPlaceholderDriver jsonPlaceholderDriver;
 
-    private ErpDsl erp;
-    private ClockDsl clock;
-    private TaxDsl tax;
+    private JsonPlaceholderDsl jsonPlaceholder;
 
     public UseCaseDsl(ExternalSystemMode externalSystemMode,
                      ChannelMode channelMode,
                      Function<String, MyGreeterDriver> myGreeterDriverFactory,
-                     Supplier<ErpDriver> erpDriverSupplier,
-                     Supplier<ClockDriver> clockDriverSupplier,
-                     Supplier<TaxDriver> taxDriverSupplier) {
+                     Supplier<JsonPlaceholderDriver> jsonPlaceholderDriverSupplier) {
         this.context = new UseCaseContext(externalSystemMode);
         this.channelMode = channelMode;
         this.myGreeterDriverFactory = myGreeterDriverFactory;
-        this.erpDriverSupplier = erpDriverSupplier;
-        this.clockDriverSupplier = clockDriverSupplier;
-        this.taxDriverSupplier = taxDriverSupplier;
+        this.jsonPlaceholderDriverSupplier = jsonPlaceholderDriverSupplier;
     }
 
     @Override
     public void close() {
-        shops.values().forEach(Closer::close);
+        myGreeters.values().forEach(Closer::close);
 
-        if (erp != null) {
-            Closer.close(erp);
+        if (jsonPlaceholder != null) {
+            Closer.close(jsonPlaceholder);
         } else {
-            Closer.close(erpDriver);
+            Closer.close(jsonPlaceholderDriver);
         }
-
-        if (clock != null) {
-            Closer.close(clock);
-        } else {
-            Closer.close(clockDriver);
-        }
-
-        if (tax != null) {
-            Closer.close(tax);
-        } else {
-            Closer.close(taxDriver);
-        }
-
     }
 
     public MyGreeterDsl myGreeter(ChannelMode mode) {
         var channel = resolveMyGreeterChannel(mode);
-        var shop = getOrCreateMyGreeter(channel);
-        return shop;
+        return getOrCreateMyGreeter(channel);
     }
 
     public MyGreeterDsl myGreeter() {
@@ -91,7 +63,7 @@ public class UseCaseDsl implements Closeable {
     }
 
     private MyGreeterDsl getOrCreateMyGreeter(String channel) {
-        return shops.computeIfAbsent(channel, ch -> {
+        return myGreeters.computeIfAbsent(channel, ch -> {
             var driver = myGreeterDriverFactory.apply(ch);
             return new MyGreeterDsl(driver, context);
         });
@@ -107,27 +79,11 @@ public class UseCaseDsl implements Closeable {
         return channel;
     }
 
-    public ErpDsl erp() {
-        return getOrCreate(erp, () -> {
-            erpDriver = getOrCreate(erpDriver, erpDriverSupplier);
-            erp = new ErpDsl(erpDriver, context);
-            return erp;
-        });
-    }
-
-    public ClockDsl clock() {
-        return getOrCreate(clock, () -> {
-            clockDriver = getOrCreate(clockDriver, clockDriverSupplier);
-            clock = new ClockDsl(clockDriver, context);
-            return clock;
-        });
-    }
-
-    public TaxDsl tax() {
-        return getOrCreate(tax, () -> {
-            taxDriver = getOrCreate(taxDriver, taxDriverSupplier);
-            tax = new TaxDsl(taxDriver, context);
-            return tax;
+    public JsonPlaceholderDsl jsonPlaceholder() {
+        return getOrCreate(jsonPlaceholder, () -> {
+            jsonPlaceholderDriver = getOrCreate(jsonPlaceholderDriver, jsonPlaceholderDriverSupplier);
+            jsonPlaceholder = new JsonPlaceholderDsl(jsonPlaceholderDriver, context);
+            return jsonPlaceholder;
         });
     }
 

@@ -1,18 +1,12 @@
 package com.mycompany.mygreeter.testkit.dsl.core.scenario.then;
 
-import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.ExecutionResultContext;
-import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps.ThenClockImpl;
-import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps.ThenCountryImpl;
-import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps.ThenErpImpl;
-import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps.ThenProductImpl;
-import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps.ThenProductsImpl;
+import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps.ThenJsonPlaceholderImpl;
+import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps.ThenUserImpl;
+import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.port.then.ThenStage;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenClock;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenCountry;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenErp;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenProduct;
-import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenProducts;
+import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenJsonPlaceholder;
+import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenUser;
 
 public class ThenImpl implements ThenStage {
     protected final UseCaseDsl app;
@@ -22,32 +16,13 @@ public class ThenImpl implements ThenStage {
     }
 
     @Override
-    public ThenClock clock() {
-        var verification = app.clock().getTime().execute().shouldSucceed();
-        return new ThenClockImpl(app, ExecutionResultContext.empty(), verification);
+    public ThenJsonPlaceholder jsonPlaceholder() {
+        return new ThenJsonPlaceholderImpl(app);
     }
 
     @Override
-    public ThenErp erp() {
-        return new ThenErpImpl(app);
+    public ThenUser user(String userId) {
+        var verification = app.jsonPlaceholder().getUser().userId(userId).execute().shouldSucceed();
+        return new ThenUserImpl(app, ExecutionResultContext.empty(), verification);
     }
-
-    @Override
-    public ThenProduct product(String skuAlias) {
-        var result = app.erp().getProduct().sku(skuAlias).execute();
-        return new ThenProductImpl(app, ExecutionResultContext.empty(), result.successResponse(), result.shouldSucceed());
-    }
-
-    @Override
-    public ThenProducts products() {
-        var verification = app.erp().getProducts().execute().shouldSucceed();
-        return new ThenProductsImpl(verification);
-    }
-
-    @Override
-    public ThenCountry country(String countryAlias) {
-        var verification = app.tax().getTaxRate().country(countryAlias).execute().shouldSucceed();
-        return new ThenCountryImpl(app, ExecutionResultContext.empty(), verification);
-    }
-
 }

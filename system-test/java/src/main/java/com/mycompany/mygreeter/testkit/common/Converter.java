@@ -26,6 +26,10 @@ public class Converter {
         return from(value, BigDecimal::toString);
     }
 
+    public static Long toLong(String value) {
+        return from(value, Long::valueOf);
+    }
+
     public static Integer toInteger(String value) {
         return toInteger(value, new String[0]);
     }

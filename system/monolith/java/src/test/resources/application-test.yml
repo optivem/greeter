@@ -9,13 +9,8 @@ spring:
     enabled: true
     locations: filesystem:../../db/migrations
 
-external:
-  system-mode: real
-
-erp:
-  url: http://localhost:9999/erp
-clock:
-  url: http://localhost:9999/clock
+jsonplaceholder:
+  url: http://localhost:9999/jsonplaceholder
 
 error:
   types:

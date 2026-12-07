@@ -1,20 +1,14 @@
 package com.mycompany.mygreeter.systemtest.configuration;
 
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
-import com.mycompany.mygreeter.testkit.driver.port.external.clock.ClockDriver;
-import com.mycompany.mygreeter.testkit.driver.port.external.erp.ErpDriver;
-import com.mycompany.mygreeter.testkit.driver.port.external.tax.TaxDriver;
+import com.mycompany.mygreeter.testkit.driver.port.external.jsonplaceholder.JsonPlaceholderDriver;
 import com.mycompany.mygreeter.testkit.channel.ChannelType;
 import com.mycompany.mygreeter.testkit.dsl.port.ChannelMode;
 import com.mycompany.mygreeter.testkit.dsl.port.ExternalSystemMode;
 import com.mycompany.mygreeter.testkit.driver.port.MyGreeterDriver;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.clock.ClockRealDriver;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.clock.ClockStubDriver;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.erp.ErpRealDriver;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.erp.ErpStubDriver;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.tax.TaxRealDriver;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.tax.TaxStubDriver;
 import com.mycompany.mygreeter.testkit.driver.adapter.api.MyGreeterApiDriver;
+import com.mycompany.mygreeter.testkit.driver.adapter.external.jsonplaceholder.JsonPlaceholderRealDriver;
+import com.mycompany.mygreeter.testkit.driver.adapter.external.jsonplaceholder.JsonPlaceholderStubDriver;
 import com.mycompany.mygreeter.testkit.driver.adapter.ui.MyGreeterUiDriver;
 import com.mycompany.mygreeter.systemtest.infrastructure.playwright.BrowserLifecycleExtension;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -46,9 +40,7 @@ public abstract class BaseConfigurableTest {
                 configuration.getExternalSystemMode(),
                 configuration.getChannelMode(),
                 channel -> createMyGreeterDriverForChannel(configuration, channel),
-                () -> createErpDriver(configuration),
-                () -> createClockDriver(configuration),
-                () -> createTaxDriver(configuration)
+                () -> createJsonPlaceholderDriver(configuration)
         );
     }
 
@@ -62,24 +54,10 @@ public abstract class BaseConfigurableTest {
         }
     }
 
-    private ErpDriver createErpDriver(Configuration configuration) {
+    private JsonPlaceholderDriver createJsonPlaceholderDriver(Configuration configuration) {
         return switch (configuration.getExternalSystemMode()) {
-            case REAL -> new ErpRealDriver(configuration.getErpBaseUrl());
-            case STUB -> new ErpStubDriver(configuration.getErpBaseUrl());
-        };
-    }
-
-    private ClockDriver createClockDriver(Configuration configuration) {
-        return switch (configuration.getExternalSystemMode()) {
-            case REAL -> new ClockRealDriver();
-            case STUB -> new ClockStubDriver(configuration.getClockBaseUrl());
-        };
-    }
-
-    private TaxDriver createTaxDriver(Configuration configuration) {
-        return switch (configuration.getExternalSystemMode()) {
-            case REAL -> new TaxRealDriver(configuration.getTaxBaseUrl());
-            case STUB -> new TaxStubDriver(configuration.getTaxBaseUrl());
+            case REAL -> new JsonPlaceholderRealDriver(configuration.getJsonPlaceholderBaseUrl());
+            case STUB -> new JsonPlaceholderStubDriver(configuration.getJsonPlaceholderBaseUrl());
         };
     }
 }

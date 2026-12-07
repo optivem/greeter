@@ -5,13 +5,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.mycompany.mygreeter.api.controller.HealthController;
-import com.mycompany.mygreeter.core.services.ProductService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** B-PRG 4.3: every response carries the security headers set in SecurityConfig. */
@@ -22,10 +20,6 @@ class SecurityHeadersTest {
 
     @Autowired
     private MockMvc mockMvc;
-
-    // StorefrontWebConfig's interceptor needs it; the health route never calls it.
-    @MockitoBean
-    private ProductService productService;
 
     @Test
     void responsesCarryTheSecurityHeaders() throws Exception {

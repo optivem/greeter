@@ -20,25 +20,9 @@ public class AssumeImpl implements AssumeStage {
     }
 
     @Override
-    public AssumeRunning erp() {
+    public AssumeRunning jsonPlaceholder() {
         return () -> {
-            app.erp().goToErp().execute().shouldSucceed();
-            return this;
-        };
-    }
-
-    @Override
-    public AssumeRunning tax() {
-        return () -> {
-            app.tax().goToTax().execute().shouldSucceed();
-            return this;
-        };
-    }
-
-    @Override
-    public AssumeRunning clock() {
-        return () -> {
-            app.clock().goToClock().execute().shouldSucceed();
+            app.jsonPlaceholder().goToJsonPlaceholder().execute().shouldSucceed();
             return this;
         };
     }

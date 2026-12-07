@@ -12,7 +12,7 @@ suites:
   - id: integration
     name: Narrow Integration
     command: .\gradlew.bat integrationTest --tests '*IntegrationTest'
-    sampleTest: "savesAndReadsBackOrder"
+    sampleTest: "savesAndReadsBackGreeting"
     requiresDocker: true
   - id: component
     name: Component

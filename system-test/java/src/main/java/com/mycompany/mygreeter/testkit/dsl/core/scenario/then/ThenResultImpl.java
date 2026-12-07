@@ -1,10 +1,10 @@
 package com.mycompany.mygreeter.testkit.dsl.core.scenario.then;
 
-import com.mycompany.mygreeter.testkit.dsl.core.shared.ResponseVerification;
-import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.ExecutionResult;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps.ThenFailureImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.steps.ThenSuccessImpl;
+import com.mycompany.mygreeter.testkit.dsl.core.shared.ResponseVerification;
+import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.port.then.ThenResultStage;
 
 import java.time.Duration;
@@ -31,5 +31,3 @@ public class ThenResultImpl<R, V extends ResponseVerification<R>> extends ThenIm
         return new ThenFailureImpl<>(app, executionResult.getContext(), executionResult.getResult(), elapsed);
     }
 }
-
-

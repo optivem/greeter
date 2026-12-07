@@ -2,8 +2,7 @@ package com.mycompany.mygreeter.systemtest.legacy.mod04.base;
 
 import com.mycompany.mygreeter.systemtest.configuration.BaseConfigurableTest;
 import com.mycompany.mygreeter.systemtest.configuration.Configuration;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.erp.client.ErpRealClient;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.tax.client.TaxRealClient;
+import com.mycompany.mygreeter.testkit.driver.adapter.external.jsonplaceholder.client.JsonPlaceholderRealClient;
 import com.mycompany.mygreeter.testkit.driver.adapter.api.client.MyGreeterApiClient;
 import com.mycompany.mygreeter.testkit.driver.adapter.ui.client.MyGreeterUiClient;
 import com.mycompany.mygreeter.systemtest.infrastructure.playwright.BrowserLifecycleExtension;
@@ -16,8 +15,7 @@ public abstract class BaseClientTest extends BaseConfigurableTest {
 
     protected MyGreeterUiClient myGreeterUiClient;
     protected MyGreeterApiClient myGreeterApiClient;
-    protected ErpRealClient erpClient;
-    protected TaxRealClient taxClient;
+    protected JsonPlaceholderRealClient jsonPlaceholderClient;
 
     @BeforeEach
     protected void setUpConfiguration() {
@@ -33,16 +31,14 @@ public abstract class BaseClientTest extends BaseConfigurableTest {
     }
 
     protected void setUpExternalClients() {
-        erpClient = new ErpRealClient(configuration.getErpBaseUrl());
-        taxClient = new TaxRealClient(configuration.getTaxBaseUrl());
+        jsonPlaceholderClient = new JsonPlaceholderRealClient(configuration.getJsonPlaceholderBaseUrl());
     }
 
     @AfterEach
     void tearDown() {
         Closer.close(myGreeterUiClient);
         Closer.close(myGreeterApiClient);
-        Closer.close(erpClient);
-        Closer.close(taxClient);
+        Closer.close(jsonPlaceholderClient);
     }
 
 }

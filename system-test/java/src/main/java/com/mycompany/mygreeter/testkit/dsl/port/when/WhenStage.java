@@ -1,43 +1,7 @@
 package com.mycompany.mygreeter.testkit.dsl.port.when;
 
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenBrowseCatalog;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenBrowseCoupons;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenBrowseOrderHistory;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenCancelOrder;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenDeliverOrder;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenPlaceOrder;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenPublishCoupon;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenViewOrder;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenUpdateProfile;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenViewProfile;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenViewProduct;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenManageCart;
-import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenCheckOut;
+import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenGreet;
 
 public interface WhenStage {
-    WhenPlaceOrder placeOrder();
-
-    WhenCancelOrder cancelOrder();
-
-    WhenDeliverOrder deliverOrder();
-
-    WhenViewOrder viewOrder();
-
-    WhenPublishCoupon publishCoupon();
-
-    WhenBrowseCoupons browseCoupons();
-
-    WhenBrowseOrderHistory browseOrderHistory();
-
-    WhenViewProfile viewProfile();
-
-    WhenUpdateProfile updateProfile();
-
-    WhenBrowseCatalog browseCatalog();
-
-    WhenViewProduct viewProduct();
-
-    WhenManageCart manageCart();
-
-    WhenCheckOut checkOut();
+    WhenGreet greet();
 }

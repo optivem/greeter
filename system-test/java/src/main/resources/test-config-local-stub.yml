@@ -4,12 +4,6 @@ test:
       baseUrl: http://localhost:3112
     api:
       baseUrl: http://localhost:8112
-  erp:
+  jsonPlaceholder:
     api:
-      baseUrl: http://localhost:9112/erp
-  clock:
-    api:
-      baseUrl: http://localhost:9112/clock
-  tax:
-    api:
-      baseUrl: http://localhost:9112/tax
+      baseUrl: http://localhost:9112/jsonplaceholder

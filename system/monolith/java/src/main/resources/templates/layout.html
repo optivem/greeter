@@ -1,141 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content, account)">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:replace="${title}">MyGreeter</title>
-    <!-- Bootstrap 5.3 (self-hosted copy) re-themed by the Market tokens (market.css) with Manrope self-hosted from Fontsource: the same look
-         as frontend-react and the .NET monolith. -->
+    <!-- Bootstrap 5.3 (self-hosted copy) re-themed by the Market tokens (market.css) with Manrope self-hosted from Fontsource. -->
     <link th:href="@{/css/lib/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
     <link th:href="@{/css/lib/fontsource-manrope/wght.css}" rel="stylesheet">
     <link th:href="@{/css/market.css}" rel="stylesheet">
-    <link th:href="@{/css/storefront.css}" rel="stylesheet">
-    <link th:href="@{/css/pages.css}" rel="stylesheet">
+    <link th:href="@{/css/greeter.css}" rel="stylesheet">
 </head>
 <body>
-<div class="store d-flex flex-column min-vh-100">
-    <!-- The header on every page (storefront-ux §3): utility strip, logo, search (with a category scope), cart,
-         and the category / account nav row. No element is rendered twice, so each driver selector matches once. -->
-    <header class="store-header">
-        <div class="store-utility">
-            <div class="container store-utility-row">
-                <span class="store-utility-item"><svg th:replace="~{fragments/icons :: icon('truck', 14, null, 2)}"></svg> Free shipping over $1,000</span>
-                <span class="store-utility-item"><svg th:replace="~{fragments/icons :: icon('rotate-ccw', 14, null, 2)}"></svg> 30-day returns</span>
-                <span class="store-utility-note">Demo store</span>
-            </div>
+<div class="d-flex flex-column min-vh-100">
+    <header class="greeter-header">
+        <div class="container py-3">
+            <a class="greeter-logo" href="/">MyGreeter<span class="greeter-logo-mark" aria-hidden="true">.</span></a>
         </div>
-        <div class="store-header-top">
-            <div class="container d-flex flex-wrap align-items-center py-3 store-header-row">
-                <a class="store-logo" href="/">MyGreeter<span class="store-logo-mark" aria-hidden="true">.</span></a>
-                <form class="store-search" method="get" action="/" role="search">
-                    <select th:if="${categories != null and !categories.isEmpty()}" name="category"
-                            class="store-search-scope" aria-label="Search category">
-                        <option value="">All</option>
-                        <option th:each="category : ${categories}" th:value="${category}" th:text="${category}">Category</option>
-                    </select>
-                    <input type="search" name="q" class="store-search-input" placeholder="What are you looking for?"
-                           aria-label="Search Products" th:value="${searchQuery}">
-                    <button type="submit" class="store-search-button" aria-label="Search"><svg th:replace="~{fragments/icons :: icon('search', 20, null, 2.2)}"></svg></button>
-                </form>
-                <div class="store-header-actions d-flex align-items-center gap-3">
-                    <a class="store-header-link store-cart" href="/cart">
-                        <span class="store-cart-icon">
-                            <svg th:replace="~{fragments/icons :: icon('shopping-cart', 26, null, 1.8)}"></svg>
-                            <span aria-live="polite"><span th:if="${cartCount != null and cartCount > 0}"
-                                                           class="badge rounded-pill store-cart-badge"
-                                                           aria-label="Cart Item Count" th:text="${cartCount}">0</span></span>
-                        </span>
-                        <span class="store-cart-label">Cart</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <nav class="store-header-nav" aria-label="Store navigation">
-            <div class="container store-nav-row">
-                <div class="store-nav-group">
-                    <a class="store-nav-link" href="/">All products</a>
-                    <a th:each="category : ${categories}" class="store-nav-link"
-                       th:href="${'/?category=' + #uris.escapeQueryParam(category)}" th:text="${category}">Category</a>
-                </div>
-                <div class="store-nav-group store-nav-account">
-                    <a class="store-nav-link" href="/new-order">Quick order</a>
-                    <a class="store-nav-link" href="/order-history">All orders</a>
-                    <a class="store-nav-link" href="/admin-coupons">Admin</a>
-                </div>
-            </div>
-        </nav>
     </header>
 
-    <main class="container store-main flex-grow-1">
-        <!-- The storefront's notification banner, with the same markup as the order pages' own notifications. -->
-        <div th:if="${notice != null}" th:class="${'notification ' + notice.type()}" role="alert"
-             th:attr="data-notification-id=${notice.id()}">
-            <th:block th:if="${notice.isError()}">
-                <div class="error-message" th:text="${notice.message()}">Error</div>
-                <div th:each="fieldError : ${notice.fieldErrors()}" class="field-error" th:text="${fieldError}">Field error</div>
-            </th:block>
-            <th:block th:unless="${notice.isError()}" th:text="${notice.message()}">Success</th:block>
-        </div>
-
-        <th:block th:if="${!account}">
-            <div th:replace="${content}">Page content</div>
-        </th:block>
-
-        <!-- The account area (Quick order, My orders, order details, admin pages, My account) adds the side navigation. -->
-        <div th:if="${account}" class="row g-4">
-            <aside class="col-lg-3">
-                <nav class="account-nav mb-4" aria-label="Account">
-                    <h2 class="account-nav-heading">Account</h2>
-                    <div class="list-group">
-                        <a th:class="${'list-group-item list-group-item-action' + (currentPath == '/order-history' ? ' active' : '')}"
-                           href="/order-history">All orders</a>
-                        <a th:class="${'list-group-item list-group-item-action' + (currentPath == '/admin-coupons' ? ' active' : '')}"
-                           href="/admin-coupons">Coupons</a>
-                        <a th:class="${'list-group-item list-group-item-action' + (currentPath == '/account' ? ' active' : '')}"
-                           href="/account">Profile &amp; address</a>
-                        <a th:class="${'list-group-item list-group-item-action' + (currentPath == '/new-order' ? ' active' : '')}"
-                           href="/new-order">Quick order</a>
-                    </div>
-                </nav>
-            </aside>
-            <div class="col-lg-9">
-                <div th:replace="${content}">Page content</div>
-            </div>
-        </div>
+    <main class="container py-4 flex-grow-1">
+        <div th:replace="${content}">Page content</div>
     </main>
 
-    <!-- Static footer: Shop, Help, the demo-store note and the photo credits (storefront-ux §3). Credit every photographer of
-         a shipped photo: the promo photos in static/css/images/promo/ (docs/design/home-redesign/images/SOURCES.md) and the
-         ERP product photos (external-systems/erp-images/SOURCES.md); same list as frontend-react StoreFooter. -->
-    <footer class="store-footer mt-5">
+    <footer class="greeter-footer">
         <div class="container py-4">
-            <div class="row g-4">
-                <div class="col-6 col-md-4">
-                    <h2 class="store-footer-heading">Shop</h2>
-                    <ul class="list-unstyled mb-0">
-                        <li><a href="/">All products</a></li>
-                        <li th:each="category : ${categories}">
-                            <a th:href="${'/?category=' + #uris.escapeQueryParam(category)}" th:text="${category}">Category</a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md-4">
-                    <h2 class="store-footer-heading">Help</h2>
-                    <ul class="list-unstyled mb-0">
-                        <li><a href="#shipping">Shipping</a></li>
-                        <li><a href="#returns">Returns</a></li>
-                        <li><a href="#contact">Contact</a></li>
-                    </ul>
-                </div>
-                <div class="col-md-4 text-md-end">
-                    <p class="store-footer-brand mb-1">MyGreeter<span class="store-logo-mark" aria-hidden="true">.</span></p>
-                    <p class="mb-0">© Valentina Jemuović, Optivem</p>
-                </div>
-            </div>
+            <p class="mb-0">© Valentina Jemuović, Optivem</p>
         </div>
     </footer>
 </div>
-
 <script th:src="@{/css/lib/bootstrap/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

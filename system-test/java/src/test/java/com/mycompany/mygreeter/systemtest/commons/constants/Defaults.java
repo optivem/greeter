@@ -4,8 +4,10 @@ public class Defaults {
     private Defaults() {
     }
 
-    public static final String ORDER_NUMBER = "order-number";
-    public static final String SKU = "sku";
-    public static final String QUANTITY = "1";
-    public static final String COUNTRY = "US";
+    /** JSONPlaceholder's first user, who exists in the real JSONPlaceholder and is the stub's default user. */
+    public static final String USER_ID = "1";
+    public static final String USER_NAME = "Leanne Graham";
+    public static final String GREETING = "Hello, Leanne Graham!";
+    /** An id no JSONPlaceholder user has. */
+    public static final String UNKNOWN_USER_ID = "9999";
 }

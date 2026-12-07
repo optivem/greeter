@@ -1,0 +1,9 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/jsonplaceholder/users/500"
+  },
+  "response": {
+    "fault": "CONNECTION_RESET_BY_PEER"
+  }
+}

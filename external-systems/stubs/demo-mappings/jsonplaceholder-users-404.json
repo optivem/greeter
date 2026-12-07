@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/jsonplaceholder/users/9999"
+  },
+  "response": {
+    "status": 404,
+    "jsonBody": {},
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  }
+}

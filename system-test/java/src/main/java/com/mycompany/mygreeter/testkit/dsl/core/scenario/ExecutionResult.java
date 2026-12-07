@@ -1,7 +1,7 @@
 package com.mycompany.mygreeter.testkit.dsl.core.scenario;
 
-import com.mycompany.mygreeter.testkit.dsl.core.shared.UseCaseResult;
 import com.mycompany.mygreeter.testkit.dsl.core.shared.ResponseVerification;
+import com.mycompany.mygreeter.testkit.dsl.core.shared.UseCaseResult;
 import lombok.Getter;
 
 @Getter

@@ -27,15 +27,10 @@ public class ConfigurationLoader {
                 getNestedStringValue(config, "test", "myGreeter", "ui", BASE_URL));
         var myGreeterApiBaseUrl = getEnvVarOrDefault("MYGREETER_API_BASE_URL" + suffix,
                 getNestedStringValue(config, "test", "myGreeter", "api", BASE_URL));
-        var erpBaseUrl = getEnvVarOrDefault("ERP_API_BASE_URL" + suffix,
-                getNestedStringValue(config, "test", "erp", "api", BASE_URL));
-        var clockBaseUrl = getEnvVarOrDefault("CLOCK_API_BASE_URL" + suffix,
-                getNestedStringValue(config, "test", "clock", "api", BASE_URL));
-        var taxBaseUrl = getEnvVarOrDefault("TAX_API_BASE_URL" + suffix,
-                getNestedStringValue(config, "test", "tax", "api", BASE_URL));
+        var jsonPlaceholderBaseUrl = getEnvVarOrDefault("JSONPLACEHOLDER_API_BASE_URL" + suffix,
+                getNestedStringValue(config, "test", "jsonPlaceholder", "api", BASE_URL));
 
-
-        return new Configuration(myGreeterUiBaseUrl, myGreeterApiBaseUrl, erpBaseUrl, clockBaseUrl, taxBaseUrl,
+        return new Configuration(myGreeterUiBaseUrl, myGreeterApiBaseUrl, jsonPlaceholderBaseUrl,
                 externalSystemMode, channelMode);
     }
 

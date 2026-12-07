@@ -2,8 +2,7 @@ package com.mycompany.mygreeter.systemtest.legacy.mod05.base;
 
 import com.mycompany.mygreeter.systemtest.configuration.BaseConfigurableTest;
 import com.mycompany.mygreeter.systemtest.configuration.Configuration;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.erp.ErpRealDriver;
-import com.mycompany.mygreeter.testkit.driver.adapter.external.tax.TaxRealDriver;
+import com.mycompany.mygreeter.testkit.driver.adapter.external.jsonplaceholder.JsonPlaceholderRealDriver;
 import com.mycompany.mygreeter.testkit.driver.adapter.api.MyGreeterApiDriver;
 import com.mycompany.mygreeter.testkit.driver.port.MyGreeterDriver;
 import com.mycompany.mygreeter.testkit.driver.adapter.ui.MyGreeterUiDriver;
@@ -16,8 +15,7 @@ public abstract class BaseDriverTest extends BaseConfigurableTest {
     protected Configuration configuration;
 
     protected MyGreeterDriver myGreeterDriver;
-    protected ErpRealDriver erpDriver;
-    protected TaxRealDriver taxDriver;
+    protected JsonPlaceholderRealDriver jsonPlaceholderDriver;
 
     @BeforeEach
     protected void setUpConfiguration() {
@@ -33,14 +31,12 @@ public abstract class BaseDriverTest extends BaseConfigurableTest {
     }
 
     protected void setUpExternalDrivers() {
-        erpDriver = new ErpRealDriver(configuration.getErpBaseUrl());
-        taxDriver = new TaxRealDriver(configuration.getTaxBaseUrl());
+        jsonPlaceholderDriver = new JsonPlaceholderRealDriver(configuration.getJsonPlaceholderBaseUrl());
     }
 
     @AfterEach
     void tearDown() {
         Closer.close(myGreeterDriver);
-        Closer.close(erpDriver);
-        Closer.close(taxDriver);
+        Closer.close(jsonPlaceholderDriver);
     }
 }
