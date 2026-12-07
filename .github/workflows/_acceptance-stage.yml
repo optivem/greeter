@@ -15,7 +15,7 @@ name: _acceptance-stage
 # The test harness, gh-optivem config and systems.yaml come from the test language.
 #
 # Cloud Run deploys straight from public GHCR: the tested images by digest, and the shared
-# images (db-migrate, stubs) from ghcr.io/<owner>/<repo>/shop-*. The
+# images (db-migrate, stubs) from ghcr.io/<owner>/<repo>/greeter-*. The
 # shared images are tagged by the git tree hash of their build context, so a run that changes
 # nothing reuses them.
 

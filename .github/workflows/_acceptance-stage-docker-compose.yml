@@ -312,7 +312,8 @@ jobs:
           endpoints: |
             [
               { "name": "MyGreeter UI", "url": "http://localhost:3${{ env.PORT_DIGIT }}12${{ env.UI_HEALTH_PATH }}" },
-              { "name": "MyGreeter API", "url": "http://localhost:8${{ env.PORT_DIGIT }}12/health" }
+              { "name": "MyGreeter API", "url": "http://localhost:8${{ env.PORT_DIGIT }}12/health" },
+              { "name": "JSONPlaceholder API (Stub)", "url": "http://localhost:9${{ env.PORT_DIGIT }}12/jsonplaceholder/health" }
             ]
           compose-file: docker-compose.pipeline.stub.yml
           working-directory: ${{ env.COMPOSE_DIR }}

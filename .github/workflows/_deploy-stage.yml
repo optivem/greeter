@@ -14,7 +14,7 @@ name: _deploy-stage
 # (see build-shared-images).
 #
 # Cloud Run deploys straight from public GHCR: the RC's images by their RC tag, and the shared
-# images from ghcr.io/<owner>/<repo>/shop-*, tagged by git tree hash (GHCR keeps them, so a
+# images from ghcr.io/<owner>/<repo>/greeter-*, tagged by git tree hash (GHCR keeps them, so a
 # production revision's images never expire).
 
 on:

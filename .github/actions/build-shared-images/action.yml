@@ -49,7 +49,7 @@ runs:
           else
             docker build -t "$ref" --label "$SOURCE_LABEL" "$@" "${root}/${context}" && docker push "$ref"
           fi
-          echo "${name#shop-}=${ref}" >> "$GITHUB_OUTPUT"
+          echo "${name#greeter-}=${ref}" >> "$GITHUB_OUTPUT"
         }
         build greeter-db-migrate "$SOURCE" system/db
         # The stubs build from external-systems/ and are tagged by that tree hash.
