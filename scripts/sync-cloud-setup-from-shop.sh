@@ -64,15 +64,16 @@ for p in "${SYNC_PATHS[@]}"; do
 done
 [[ ${#FILES[@]} -gt 0 ]] || die "no files resolved from shop"
 
-# Delete greeter's copies (except the kept ones).
+# Delete greeter's tracked copies (except the kept ones). Only git-tracked files
+# are removed: untracked or ignored local files (terraform.tfvars, *.tfstate,
+# .terraform/) are never touched, since they can't be recovered from git.
+while IFS= read -r -d '' f; do
+  is_kept "$f" && continue
+  rm -f "$GREETER/$f" || die "could not delete: $f"
+done < <(git -C "$GREETER" ls-files -z -- "${SYNC_PATHS[@]}")
 for p in "${SYNC_PATHS[@]}"; do
   if [[ -d "$GREETER/$p" ]]; then
-    while IFS= read -r -d '' f; do
-      is_kept "${f#"$GREETER"/}" || rm -f "$f"
-    done < <(find "$GREETER/$p" -type f -print0)
     find "$GREETER/$p" -depth -type d -empty -delete
-  else
-    rm -f "$GREETER/$p"
   fi
 done
 
