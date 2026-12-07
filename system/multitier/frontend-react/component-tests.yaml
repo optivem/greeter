@@ -9,11 +9,11 @@ suites:
   - id: unit
     name: Unit
     command: npm run test:unit
-    sampleTest: "test harness"
+    sampleTest: "shows the greeting"
   - id: integration
     name: Narrow Integration
     command: npm run test:integration
-    sampleTest: "places an order via orderService directly"
+    sampleTest: "greets user 1 via greet directly"
   - id: component
     name: Component
     command: npm run test:component

@@ -1,0 +1,50 @@
+/* The greeting page and its notification (driver hooks: .notification.success / .error, .error-message, .field-error). */
+
+.greeting {
+    max-width: 32rem;
+    padding-top: 3rem;
+}
+
+.greeting-form {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.notification {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-top: 0.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font-weight: 500;
+}
+
+.notification-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.notification.success {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+}
+
+.notification.error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.notification .error-message {
+    margin-bottom: 0.25rem;
+}
+
+.notification .field-error {
+    margin-top: 0.25rem;
+    font-weight: 400;
+}

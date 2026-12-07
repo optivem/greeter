@@ -20,7 +20,8 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:component": "jest --config ./test/jest-component.json"
+    "test:component": "jest --config ./test/jest-component.json",
+    "test:pact": "jest --config ./test/jest-pact.json"
   },
   "engines": {
     "node": ">=22"

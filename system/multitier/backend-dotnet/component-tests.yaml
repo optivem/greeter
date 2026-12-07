@@ -20,8 +20,9 @@ suites:
     sampleTest: "HealthEndpoint_ReturnsUp"
   - id: provider-verification
     name: Provider Verification (Pact)
-    pending: true
-    # Deferred — no in-process consumer; frontend-react consumes the multitier backends; wired back with the frontend + Pact contract work (optivem/greeter#72).
-    # Wire once a consumer emits a .pact file targeting this backend.
+    # The counterparty is the frontend, whose consumer test *is* the pact, so we verify against
+    # the contracts/frontend-backend.json file it writes.
+    command: dotnet test Tests --filter "FullyQualifiedName~MyCompany.MyGreeter.Backend.Tests.Contract"
+    sampleTest: "Verify"
 suiteGroups:
   all: [unit, integration, component, provider-verification]

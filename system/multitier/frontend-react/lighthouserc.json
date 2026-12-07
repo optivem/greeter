@@ -2,9 +2,7 @@
   "ci": {
     "collect": {
       "url": [
-        "http://localhost:3112/",
-        "http://localhost:3112/products/HP-15",
-        "http://localhost:3112/cart"
+        "http://localhost:3112/"
       ],
       "numberOfRuns": 3,
       "settings": {

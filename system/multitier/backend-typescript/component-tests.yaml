@@ -22,7 +22,8 @@ suites:
     requiresDocker: true
   - id: provider-verification
     name: Provider Verification (Pact)
-    pending: true
-    # Deferred: the frontend + Pact contract work (optivem/greeter#72) brings the consumer contract back.
+    command: npm run test:pact
+    sampleTest: "verifies the frontend consumer contract"
+    requiresDocker: true
 suiteGroups:
   all: [unit, integration, component, provider-verification]
