@@ -15,7 +15,7 @@ name: _acceptance-stage
 # The test harness, gh-optivem config and systems.yaml come from the test language.
 #
 # Cloud Run deploys straight from public GHCR: the tested images by digest, and the shared
-# images (db-migrate, simulators, stubs) from ghcr.io/<owner>/<repo>/shop-*. The
+# images (db-migrate, stubs) from ghcr.io/<owner>/<repo>/shop-*. The
 # shared images are tagged by the git tree hash of their build context, so a run that changes
 # nothing reuses them.
 
@@ -254,7 +254,6 @@ jobs:
     outputs:
       project-number: ${{ steps.project.outputs.project-number }}
       db-migrate-image: ${{ steps.shared.outputs.db-migrate }}
-      simulators-image: ${{ steps.shared.outputs.simulators }}
       stubs-image: ${{ steps.shared.outputs.stubs }}
     steps:
       # The workflow's own commit, for the local actions (see build-shared-images).
@@ -310,9 +309,8 @@ jobs:
       fail-fast: true
       matrix:
         include:
+          # The real stack has no external service to deploy: JSONPlaceholder is a public test instance.
           - stack: real
-            ext-service: sim
-            ext-port: '9000'
           - stack: stub
             ext-service: stubs
             ext-port: '8080'
@@ -328,16 +326,14 @@ jobs:
       MIGRATE_IMAGE: ${{ needs.shared-images.outputs.db-migrate-image }}
       STACK: ${{ matrix.stack }}
       # Stub stack only (mirrors docker/*/*/docker-compose.*.stub.yml): a short breaker open time, and a breaker that
-      # opens only when every recent call failed, for every external system (ERP, Clock, Tax), so an outage test or one
+      # opens only when every recent call failed (JSONPlaceholder), so an outage test or one
       # slow burst at the single stubs instance doesn't leak errors into the tests after it. Names per language: Java (Resilience4j), .NET (Polly), TypeScript.
       STUB_BREAKER_ENV: >-
         {"RESILIENCE_CIRCUITBREAKER_WAITINOPENSTATE":"100ms","RESILIENCE_CIRCUITBREAKER_FAILURERATETHRESHOLD":"100",
-        "Resilience__Erp__BreakDurationMilliseconds":"500","Resilience__Erp__FailureRatio":"1.0",
-        "Resilience__Clock__BreakDurationMilliseconds":"500","Resilience__Clock__FailureRatio":"1.0",
-        "Resilience__Tax__BreakDurationMilliseconds":"500","Resilience__Tax__FailureRatio":"1.0",
+        "Resilience__JsonPlaceholder__BreakDurationMilliseconds":"500","Resilience__JsonPlaceholder__FailureRatio":"1.0",
         "EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS":"100"}
       EXT_SERVICE: ${{ matrix.ext-service }}
-      EXT_IMAGE: ${{ matrix.stack == 'real' && needs.shared-images.outputs.simulators-image || needs.shared-images.outputs.stubs-image }}
+      EXT_IMAGE: ${{ needs.shared-images.outputs.stubs-image }}
       EXT_PORT: ${{ matrix.ext-port }}
       DOMAIN: ${{ matrix.stack == 'real' && inputs.e2e-domain || matrix.stack == 'stub' && inputs.acc-domain || '' }}
     steps:
@@ -374,9 +370,14 @@ jobs:
           {
             echo "DB_NAME=${db_name}"
             echo "SA=runtime@${PROJECT}.iam.gserviceaccount.com"
-            echo "EXT_NAME=${p}-${EXT_SERVICE}"
             echo "MIGRATE_JOB=${p}-migrate"
-            echo "EXT_URL=$(url "${p}-${EXT_SERVICE}")"
+            if [[ "$STACK" == stub ]]; then
+              echo "EXT_NAME=${p}-${EXT_SERVICE}"
+              echo "EXT_URL=$(url "${p}-${EXT_SERVICE}")"
+              echo "JSONPLACEHOLDER_API_URL=$(url "${p}-${EXT_SERVICE}")/jsonplaceholder"
+            else
+              echo "JSONPLACEHOLDER_API_URL=https://jsonplaceholder.typicode.com"
+            fi
             if [[ "$ARCHITECTURE" == monolith ]]; then
               echo "SYSTEM_SERVICE=${p}"
               echo "SYSTEM_IMAGE_REF=${system_ref}"
@@ -395,11 +396,11 @@ jobs:
             fi
           } >> "$GITHUB_ENV"
 
-      # One instance: both external-system images keep their state in memory (WireMock's stub mappings,
-      # json-server's products). With a second instance, a stub a test registers on one instance is
-      # missing on the other, and the backend's lookup there gets a 404 ("Product does not exist" /
-      # "Country does not exist") once parallel test load makes Cloud Run scale out.
-      - name: Deploy External Systems (${{ matrix.ext-service }})
+      # One instance: the stubs image keeps its state in memory (WireMock's stub mappings). With a second
+      # instance, a stub a test registers on one instance is missing on the other, and the backend's lookup
+      # there gets a 404 once parallel test load makes Cloud Run scale out. The real stack deploys nothing here.
+      - name: Deploy External Systems (stubs)
+        if: matrix.stack == 'stub'
         run: |
           set -euo pipefail
           gcloud run deploy "$EXT_NAME" \
@@ -445,10 +446,10 @@ jobs:
           jq -n \
             --arg host "$DB_HOST" --arg port "$DB_PORT" --arg name "$DB_NAME" \
             --arg user "$DB_USER" --arg pass "$DB_PASSWORD" \
-            --arg ext "$EXT_URL" --arg mode "$STACK" \
+            --arg jp "$JSONPLACEHOLDER_API_URL" --arg mode "$STACK" \
             '{POSTGRES_DB_HOST:$host, POSTGRES_DB_PORT:$port, POSTGRES_DB_NAME:$name,
               POSTGRES_DB_USER:$user, POSTGRES_DB_PASSWORD:$pass, PGSSLMODE:"require",
-              ERP_API_URL:($ext + "/erp"), CLOCK_API_URL:($ext + "/clock"), TAX_API_URL:($ext + "/tax"),
+              JSONPLACEHOLDER_API_URL:$jp,
               EXTERNAL_SYSTEM_MODE:$mode,
               SERVER_FORWARDHEADERSSTRATEGY:"native", ASPNETCORE_FORWARDEDHEADERS_ENABLED:"true"}
              + (if $mode == "stub" then $stub_breaker else {} end)' \
@@ -469,11 +470,11 @@ jobs:
           jq -n \
             --arg host "$DB_HOST" --arg port "$DB_PORT" --arg name "$DB_NAME" \
             --arg user "$DB_USER" --arg pass "$DB_PASSWORD" \
-            --arg ext "$EXT_URL" --arg mode "$STACK" \
+            --arg jp "$JSONPLACEHOLDER_API_URL" --arg mode "$STACK" \
             --arg origin "$ALLOWED_ORIGINS" \
             '{POSTGRES_DB_HOST:$host, POSTGRES_DB_PORT:$port, POSTGRES_DB_NAME:$name,
               POSTGRES_DB_USER:$user, POSTGRES_DB_PASSWORD:$pass, PGSSLMODE:"require",
-              ERP_API_URL:($ext + "/erp"), CLOCK_API_URL:($ext + "/clock"), TAX_API_URL:($ext + "/tax"),
+              JSONPLACEHOLDER_API_URL:$jp,
               EXTERNAL_SYSTEM_MODE:$mode, ALLOWED_ORIGINS:$origin}
              + (if $mode == "stub" then $stub_breaker else {} end)' \
             --argjson stub_breaker "$STUB_BREAKER_ENV" > "$env_file"
@@ -500,9 +501,19 @@ jobs:
           endpoints: |
             [
               { "name": "MyGreeter UI", "url": "${{ env.UI_HEALTH_URL }}" },
-              { "name": "MyGreeter API", "url": "${{ env.API_HEALTH_URL }}" },
-              { "name": "ERP", "url": "${{ env.EXT_URL }}/erp/health" },
-              { "name": "Clock", "url": "${{ env.EXT_URL }}/clock/health" }
+              { "name": "MyGreeter API", "url": "${{ env.API_HEALTH_URL }}" }
+            ]
+          max-attempts: '60'
+          wait-seconds: '10'
+          timeout-seconds: '900'
+
+      - name: Wait for JSONPlaceholder Stub
+        if: matrix.stack == 'stub'
+        uses: optivem/actions/wait-for-endpoints@v1
+        with:
+          endpoints: |
+            [
+              { "name": "JSONPlaceholder", "url": "${{ env.EXT_URL }}/jsonplaceholder/health" }
             ]
           max-attempts: '60'
           wait-seconds: '10'
@@ -551,7 +562,7 @@ jobs:
           for stack in real stub; do
             p="${SYSTEM}-${PREFIX}-${stack}"
             mode="${stack^^}"
-            ext="$(url "${p}-$([[ "$stack" == real ]] && echo sim || echo stubs)")"
+            if [[ "$stack" == stub ]]; then ext="$(url "${p}-stubs")"; else ext=""; fi
             if [[ "$ARCHITECTURE" == monolith ]]; then
               ui="$(url "${p}")"; api="$ui"
             else
@@ -562,11 +573,14 @@ jobs:
             {
               echo "MYGREETER_UI_BASE_URL_${mode}=${ui}"
               echo "MYGREETER_API_BASE_URL_${mode}=${api}"
-              echo "ERP_API_BASE_URL_${mode}=${ext}/erp"
-              echo "CLOCK_API_BASE_URL_${mode}=${ext}/clock"
-              echo "TAX_API_BASE_URL_${mode}=${ext}/tax"
-              # Base of the external-systems service; the stub stack's is WireMock (failure evidence).
-              echo "EXTERNAL_BASE_URL_${mode}=${ext}"
+              # Real: the public JSONPlaceholder; stub: WireMock's /jsonplaceholder prefix.
+              if [[ "$stack" == stub ]]; then
+                echo "JSONPLACEHOLDER_API_BASE_URL_${mode}=${ext}/jsonplaceholder"
+                # Base of the stubs service, WireMock (failure evidence).
+                echo "EXTERNAL_BASE_URL_${mode}=${ext}"
+              else
+                echo "JSONPLACEHOLDER_API_BASE_URL_${mode}=https://jsonplaceholder.typicode.com"
+              fi
             } >> "$GITHUB_ENV"
           done
 
@@ -657,7 +671,7 @@ jobs:
         run: |
           set -euo pipefail
           system_entry() {
-            local label="$1" ui="$2" api="$3" erp="$4" clock="$5"
+            local label="$1" ui="$2" api="$3" jp="${4:-}"
             local ui_name=Frontend api_name="Backend API" ui_health=""
             if [[ "$ARCHITECTURE" == monolith ]]; then
               ui_name=Monolith api_name="Monolith API"
@@ -672,17 +686,19 @@ jobs:
                   url: ${ui}${ui_health}
                 - name: ${api_name}
                   url: ${api}/health
-              externalSystems:
-                - name: ERP API
-                  url: ${erp}/health
-                - name: Clock API
-                  url: ${clock}/health
           EOF
+            if [[ -n "$jp" ]]; then
+              cat <<EOF
+              externalSystems:
+                - name: JSONPlaceholder API (Stub)
+                  url: ${jp}/health
+          EOF
+            fi
           }
           {
             echo "systems:"
-            system_entry stub "$MYGREETER_UI_BASE_URL_STUB" "$MYGREETER_API_BASE_URL_STUB" "$ERP_API_BASE_URL_STUB" "$CLOCK_API_BASE_URL_STUB"
-            system_entry real "$MYGREETER_UI_BASE_URL_REAL" "$MYGREETER_API_BASE_URL_REAL" "$ERP_API_BASE_URL_REAL" "$CLOCK_API_BASE_URL_REAL"
+            system_entry stub "$MYGREETER_UI_BASE_URL_STUB" "$MYGREETER_API_BASE_URL_STUB" "$JSONPLACEHOLDER_API_BASE_URL_STUB"
+            system_entry real "$MYGREETER_UI_BASE_URL_REAL" "$MYGREETER_API_BASE_URL_REAL"
           } > "docker/${TEST_LANGUAGE}/${ARCHITECTURE}/systems.yaml"
 
       # === Run Smoke Tests ===

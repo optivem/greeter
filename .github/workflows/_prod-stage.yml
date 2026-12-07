@@ -210,9 +210,9 @@ jobs:
           set -euo pipefail
           p="${SYSTEM}-${PREFIX}-production"
           if [[ "$ARCHITECTURE" == monolith ]]; then
-            services=("${p}" "${p}-sim")
+            services=("${p}")
           else
-            services=("${p}-backend" "${p}-frontend" "${p}-sim")
+            services=("${p}-backend" "${p}-frontend")
           fi
           result='[]'
           for name in "${services[@]}"; do
@@ -350,9 +350,7 @@ jobs:
   #         endpoints: |
   #           [
   #             { "name": "MyGreeter UI", "url": "http://localhost:3${{ env.PORT_DIGIT }}11${{ env.UI_HEALTH_PATH }}" },
-  #             { "name": "MyGreeter API", "url": "http://localhost:8${{ env.PORT_DIGIT }}11/health" },
-  #             { "name": "ERP", "url": "http://localhost:9${{ env.PORT_DIGIT }}11/erp/health" },
-  #             { "name": "Clock", "url": "http://localhost:9${{ env.PORT_DIGIT }}11/clock/health" }
+  #             { "name": "MyGreeter API", "url": "http://localhost:8${{ env.PORT_DIGIT }}11/health" }
   #           ]
   #         compose-file: docker-compose.pipeline.real.yml
   #         working-directory: ${{ env.COMPOSE_DIR }}

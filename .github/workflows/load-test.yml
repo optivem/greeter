@@ -1,8 +1,8 @@
 name: load-test
 
-# Opt-in k6 load test (perf/k6/browse-and-place-order.js): builds one monolith stack from source,
+# Opt-in k6 load test (perf/k6/greet-user.js): builds one monolith stack from source,
 # starts it in stub mode on the runner (docker compose, no registry, no secrets, no paid service),
-# runs browse + place order under load and reports median/p95/p99/max per request in the job
+# runs the greeting request under load and reports median/p95/p99/max per request in the job
 # summary. Manual only (workflow_dispatch), so it never slows down or breaks the delivery pipelines.
 #
 # k6 runs from the official grafana/k6 image, pinned to an exact version, on the host network so it
@@ -73,8 +73,8 @@ jobs:
         shell: bash
         run: docker compose -f "$COMPOSE_FILE" up -d --build --wait
 
-      # The stub serves no business data on its own (tests stage their own); load the demo products,
-      # promotion, tax rates and clock time this run drives.
+      # The stub serves no business data on its own (tests stage their own); load the demo JSONPlaceholder
+      # users this run drives.
       - name: Load Stub Demo Data
         shell: bash
         run: bash external-systems/stubs/load-demo-mappings.sh "http://localhost:9${PORT_DIGIT}12"
@@ -83,7 +83,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          url="http://localhost:8${PORT_DIGIT}12/api/products/HP-15"
+          url="http://localhost:8${PORT_DIGIT}12/api/greetings/1"
           for attempt in $(seq 1 60); do
             status=$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)
             if [ "$status" = "200" ]; then
@@ -111,7 +111,7 @@ jobs:
             -e BASE_URL="http://localhost:8${PORT_DIGIT}12" \
             -e VUS -e DURATION \
             -e SUMMARY_DIR=/out \
-            "$K6_IMAGE" run /scripts/browse-and-place-order.js
+            "$K6_IMAGE" run /scripts/greet-user.js
 
       - name: Publish Latency Summary
         if: always()
