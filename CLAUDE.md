@@ -12,7 +12,7 @@ The hook at `.githooks/pre-commit` rejects commits matching the accidental-rehea
 
 ## Rehearsal branches: keep permanently — NEVER delete
 
-`rehearsal/*` branches (e.g. `rehearsal/69-reject-user-id-of-zero`, `rehearsal/76-bug-greeting-blackout-on-dec`) are kept **permanently** because they are used for student demos. Never delete them — not on the remote, not locally — and never propose them for cleanup, even when they look stale (months old, unmerged, far behind `main`). This applies to branch cleanups, stale-branch audits, and any helper script that prunes branches.
+`rehearsal/*` branches (`rehearsal/<issue>-<slug>`) are kept **permanently** because they are used for student demos. Never delete them — not on the remote, not locally — and never propose them for cleanup, even when they look stale (months old, unmerged, far behind `main`). This applies to branch cleanups, stale-branch audits, and any helper script that prunes branches.
 
 ## Documentation: No GitHub Pages
 
