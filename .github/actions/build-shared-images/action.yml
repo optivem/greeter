@@ -1,6 +1,6 @@
 name: 'Build Shared Images'
 description: >-
-  Builds the shared images (db-migrate, simulators, stubs) into GHCR as public packages,
+  Builds the shared images (db-migrate, stubs) into GHCR as public packages,
   tagged by the git tree hash of their build context and only built when that tag is missing.
   Cloud Run pulls them, and the images in public-images, anonymously, so this fails early when
   any of them is not publicly pullable. Needs a GHCR login with write:packages and a checkout.
@@ -10,7 +10,7 @@ inputs:
     description: 'GHCR path the shared images go to: ghcr.io/<owner>/<repo>'
     required: true
   source-path:
-    description: 'Checkout holding the db-migrate, simulators and stubs sources for the version under test'
+    description: 'Checkout holding the db-migrate and stubs sources for the version under test'
     required: false
     default: '.'
   public-images:
@@ -22,9 +22,6 @@ outputs:
   db-migrate:
     description: 'db-migrate image reference'
     value: ${{ steps.build.outputs.db-migrate }}
-  simulators:
-    description: 'Simulators image reference'
-    value: ${{ steps.build.outputs.simulators }}
   stubs:
     description: 'Stubs image reference'
     value: ${{ steps.build.outputs.stubs }}
@@ -55,9 +52,7 @@ runs:
           echo "${name#shop-}=${ref}" >> "$GITHUB_OUTPUT"
         }
         build greeter-db-migrate "$SOURCE" system/db
-        # Simulators and stubs build from external-systems/ (both ship external-systems/erp-images),
-        # so both are tagged by that tree hash and rebuilt when either of them or the images change.
-        build greeter-simulators "$SOURCE" external-systems -f "${SOURCE}/external-systems/simulators/Dockerfile"
+        # The stubs build from external-systems/ and are tagged by that tree hash.
         build greeter-stubs "$SOURCE" external-systems -f "${SOURCE}/external-systems/stubs/Dockerfile"
 
     # Cloud Run deploys public GHCR images directly, with no credentials. A package GHCR created
@@ -68,7 +63,6 @@ runs:
       env:
         SHARED: |
           ${{ steps.build.outputs.db-migrate }}
-          ${{ steps.build.outputs.simulators }}
           ${{ steps.build.outputs.stubs }}
         PUBLIC_IMAGES: ${{ inputs.public-images }}
         OWNER: ${{ github.repository_owner }}

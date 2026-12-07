@@ -37,35 +37,11 @@ system-test:
         api: system-test/dotnet/Driver.Adapter/Api
         ui: system-test/dotnet/Driver.Adapter/Ui
 external-systems:
-    clock:
-        real-kind: simulator
-        stub:
-            path: external-systems/stubs
-            repo: optivem/greeter
-        simulator:
-            path: external-systems/simulators
-            repo: optivem/greeter
-    # Customer directory (CRM): read-only, backed by the public JSONPlaceholder
-    # test instance (https://jsonplaceholder.typicode.com/users). No simulator:
-    # its absence is the test-instance marker. Not called by the system yet.
-    crm:
+    # Greeting source: read-only, backed by the public JSONPlaceholder test
+    # instance (https://jsonplaceholder.typicode.com/users). No simulator:
+    # its absence is the test-instance marker.
+    jsonplaceholder:
         real-kind: test-instance
         stub:
             path: external-systems/stubs
-            repo: optivem/greeter
-    erp:
-        real-kind: simulator
-        stub:
-            path: external-systems/stubs
-            repo: optivem/greeter
-        simulator:
-            path: external-systems/simulators
-            repo: optivem/greeter
-    tax:
-        real-kind: simulator
-        stub:
-            path: external-systems/stubs
-            repo: optivem/greeter
-        simulator:
-            path: external-systems/simulators
             repo: optivem/greeter

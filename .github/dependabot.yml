@@ -52,7 +52,6 @@ updates:
       - /system/multitier/backend-typescript
       - /system/multitier/frontend-react
       - /system-test/typescript
-      - /external-systems/simulators
     schedule:
       interval: weekly
       day: monday
@@ -72,7 +71,6 @@ updates:
       - /system/multitier/backend-java
       - /system/multitier/backend-typescript
       - /system/multitier/frontend-react
-      - /external-systems/simulators
       - /external-systems/stubs
     schedule:
       interval: weekly

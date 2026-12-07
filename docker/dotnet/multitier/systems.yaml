@@ -6,12 +6,12 @@
 #     containers from sibling labels running in parallel
 #   - components: health-check probes the runner waits on after `compose up`
 #     (frontend + backend API for the multitier shape)
-#   - externalSystems: health-check probes for the vendored simulators / stubs
+#   - externalSystems: health-check probes for the stubs
 #     external systems wired to this label
 #
 # `label: stub` brings up frontend + backend against WireMock stubs
 # (deterministic responses, for acceptance / contract test isolation).
-# `label: real` swaps those stubs for vendored simulators (mimicking the
+# `label: real` swaps those stubs for the public JSONPlaceholder (mimicking the
 # real third-party APIs at production fidelity).
 #
 # YAML conventions: indent with spaces only — yaml.v3 rejects tabs. Quote

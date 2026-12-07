@@ -5,5 +5,3 @@ stubs/Dockerfile*
 # Demo data for hand-driven stub stacks (load-demo-mappings.sh), never loaded by the image.
 stubs/demo-mappings
 stubs/*.sh
-!erp-images
-erp-images/SOURCES.md
