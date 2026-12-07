@@ -18,7 +18,6 @@ class MyGreeterUiSmokeTest extends BaseRawTest {
 
         assertThat(response.status()).isEqualTo(200);
 
-        loginToMyGreeterUiIfRequired();
 
         var contentType = response.headers().get("content-type");
         assertThat(contentType).isNotNull().contains("text/html");

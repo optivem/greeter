@@ -54,29 +54,6 @@ test.describe('@isolated', () => {
                 .hasProductCount(6);
         });
 
-        test('shouldLetAnAnonymousVisitorBrowseWithoutSigningIn', criteria('UC-006.8'), async ({ scenario }) => {
-            await givenTheCatalog(scenario)
-                .and()
-                .notLoggedIn()
-                .when()
-                .browseCatalog()
-                .then()
-                .shouldSucceed()
-                .catalog()
-                .hasProductCount(6);
-        });
-
-        test('shouldShowASignedInCustomerTheSameCatalog', criteria('UC-006.8'), async ({ scenario }) => {
-            await givenTheCatalog(scenario)
-                .and()
-                .loggedInAsCustomer()
-                .when()
-                .browseCatalog()
-                .then()
-                .shouldSucceed()
-                .catalog()
-                .showsProducts(...ALL_PRODUCTS);
-        });
     });
 
     forChannels(ChannelType.UI)(() => {

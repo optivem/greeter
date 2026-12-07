@@ -11,10 +11,9 @@ name: quick-deploy-multitier-typescript
 # It needs a prior regular production deploy: it only swaps the image of the existing services
 # and migrate job (gcloud run services/jobs update), so they keep their env vars, secrets and
 # flags, and nothing from _deploy-stage.yml is duplicated. The dependencies go with it: the
-# simulators (ERP, tax, clock) and the shared Keycloak are deployed too when they changed. Only the
+# simulators (ERP, tax, clock) are deployed too when they changed. Only the
 # parts that changed since what production serves are built and deployed (the changes job);
-# deploy-all forces all of them. Keycloak is shared by every variant and stage, exactly as when a
-# prod stage deploys it; the deploy-keycloak action restarts it only when its image changed.
+# deploy-all forces all of them.
 #
 # Concurrency: the deploy job shares the multitier-typescript-prod-stage group
 # (cancel-in-progress: false), so it waits for a running prod stage instead of racing it. The
@@ -31,7 +30,7 @@ on:
         type: string
         default: main
       deploy-all:
-        description: 'Build and deploy backend, frontend, migrations, simulators and Keycloak even when unchanged'
+        description: 'Build and deploy backend, frontend, migrations and simulators even when unchanged'
         required: false
         type: boolean
         default: false
@@ -83,8 +82,8 @@ jobs:
   # === Detect What Changed Since What Production Serves ===
   # Only the parts that changed are built and deployed. Frontend/backend: production's image tag is
   # quick-<sha> or a release-candidate git tag, i.e. a commit; git diff it against the target over the
-  # component's folder. Migrations, simulators and Keycloak: their images are tagged by the tree
-  # hash of their build context (build-shared-images: system/db, external-systems, docker/keycloak),
+  # component's folder. Migrations and simulators: their images are tagged by the tree
+  # hash of their build context (build-shared-images: system/db, external-systems),
   # so compare that hash. Anything that cannot be determined is deployed.
   changes:
     needs: guard
@@ -99,7 +98,6 @@ jobs:
       frontend: ${{ steps.detect.outputs.frontend }}
       migrate: ${{ steps.detect.outputs.migrate }}
       simulators: ${{ steps.detect.outputs.simulators }}
-      keycloak: ${{ steps.detect.outputs.keycloak }}
     env:
       SHA: ${{ needs.guard.outputs.sha }}
       SYSTEM: ${{ vars.SYSTEM_NAME }}
@@ -170,12 +168,11 @@ jobs:
           }
           shared migrate jobs "${p}-migrate" system/db
           shared simulators services "${p}-sim" external-systems
-          shared keycloak services "${SYSTEM}-keycloak" docker/keycloak
 
   # === Build and Push the Images (no tests) ===
   build:
     needs: [guard, changes]
-    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.migrate == 'true' || needs.changes.outputs.simulators == 'true' || needs.changes.outputs.keycloak == 'true'
+    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.migrate == 'true' || needs.changes.outputs.simulators == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -186,7 +183,6 @@ jobs:
       frontend-image: ${{ steps.refs.outputs.frontend }}
       db-migrate-image: ${{ steps.shared.outputs.db-migrate }}
       simulators-image: ${{ steps.shared.outputs.simulators }}
-      keycloak-image: ${{ steps.shared.outputs.keycloak }}
     env:
       SHA: ${{ needs.guard.outputs.sha }}
     steps:
@@ -246,13 +242,13 @@ jobs:
           tags: ${{ steps.refs.outputs.frontend }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
 
-      # db-migrate, simulators and Keycloak, from this commit (the stubs too, never deployed). Each
+      # db-migrate and simulators, from this commit (the stubs too, never deployed). Each
       # is tagged by its tree hash and reused when that tag exists, so only what changed is built.
       # It also checks that every image Cloud Run pulls, the quick ones included, is publicly
       # pullable.
       - name: Build and Push Shared Images
         id: shared
-        if: needs.changes.outputs.migrate == 'true' || needs.changes.outputs.simulators == 'true' || needs.changes.outputs.keycloak == 'true'
+        if: needs.changes.outputs.migrate == 'true' || needs.changes.outputs.simulators == 'true'
         uses: ./.github/actions/build-shared-images
         with:
           registry: ${{ env.IMAGE_BASE }}
@@ -296,9 +292,7 @@ jobs:
       FRONTEND_REF: ${{ needs.build.outputs.frontend-image }}
       MIGRATE_REF: ${{ needs.build.outputs.db-migrate-image }}
       SIM_REF: ${{ needs.build.outputs.simulators-image }}
-      KEYCLOAK_REF: ${{ needs.build.outputs.keycloak-image }}
     steps:
-      # deploy-keycloak reconciles the greeter-prod realm from files in the repo.
       - name: Checkout Commit
         uses: actions/checkout@v7
         with:
@@ -350,21 +344,6 @@ jobs:
             missing=1
           fi
           exit "$missing"
-
-      # Same inputs as the production stage (_deploy-stage.yml, deploy-keycloak job).
-      - name: Deploy Keycloak
-        if: needs.changes.outputs.keycloak == 'true'
-        uses: ./.github/actions/deploy-keycloak
-        with:
-          image: ${{ env.KEYCLOAK_REF }}
-          system: ${{ vars.SYSTEM_NAME }}
-          project: ${{ vars.GCP_PROJECT_ID }}
-          project-number: ${{ env.PROJECT_NUMBER }}
-          region: ${{ vars.GCP_REGION }}
-          keycloak-domain: ${{ vars.KEYCLOAK_DOMAIN }}
-          reconcile-prod-realm: 'true'
-          frontend-origins: ${{ vars.PROD_DOMAIN && format('https://{0}', vars.PROD_DOMAIN) || '' }}
-          frontend-realm: greeter-prod
 
       # The simulators keep their port, instance cap and flags; only the image changes.
       - name: Deploy External Systems
@@ -431,7 +410,6 @@ jobs:
           DO_FRONTEND: ${{ needs.changes.outputs.frontend }}
           DO_MIGRATE: ${{ needs.changes.outputs.migrate }}
           DO_SIM: ${{ needs.changes.outputs.simulators }}
-          DO_KEYCLOAK: ${{ needs.changes.outputs.keycloak }}
         run: |
           set -euo pipefail
           {
@@ -444,6 +422,5 @@ jobs:
             line "Frontend \`${FRONTEND_NAME}\`" "$DO_FRONTEND" "$FRONTEND_REF"
             line "Migrations \`${MIGRATE_JOB}\`" "$DO_MIGRATE" "$MIGRATE_REF"
             line "Simulators \`${SIM_NAME}\`" "$DO_SIM" "$SIM_REF"
-            line "Keycloak (shared)" "$DO_KEYCLOAK" "$KEYCLOAK_REF"
             if [[ -n "$DOMAIN" ]]; then echo "- URL: https://${DOMAIN}"; else echo "- URL: ${UI_HEALTH_URL}"; fi
           } >> "$GITHUB_STEP_SUMMARY"

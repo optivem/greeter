@@ -13,7 +13,7 @@ import type { Response } from 'express';
 import { OrderService } from '../../core/services/order.service';
 import { PlaceOrderRequest } from '../../core/dtos/place-order-request.dto';
 import { PlaceOrderResponse } from '../../core/dtos/place-order-response.dto';
-import { Caller, type CurrentUser } from '../../auth/current-user';
+import { PUBLIC_USER } from '../../core/current-user';
 
 @Controller('api/orders')
 export class OrderController {
@@ -21,7 +21,6 @@ export class OrderController {
 
   @Get()
   async browseOrderHistory(
-    @Caller() user: CurrentUser,
     @Query('orderNumber') orderNumber?: string,
     @Query('page') page?: string,
     @Query('size') size?: string,
@@ -29,7 +28,7 @@ export class OrderController {
   ) {
     return this.orderService.browseOrderHistory(
       orderNumber,
-      user,
+      PUBLIC_USER,
       page,
       size,
       customer,
@@ -39,14 +38,13 @@ export class OrderController {
   @Post()
   async placeOrder(
     @Body() request: PlaceOrderRequest,
-    @Caller() user: CurrentUser,
     @Res({ passthrough: true }) res: Response,
     @Headers('idempotency-key') idempotencyKey?: string,
   ): Promise<PlaceOrderResponse> {
     // A replay answers 201 with the stored body, so the Location is the original order's.
     const response = await this.orderService.placeOrder(
       request,
-      user,
+      PUBLIC_USER,
       idempotencyKey,
     );
     res.header('Location', `/api/orders/${response.orderNumber}`);
@@ -54,20 +52,14 @@ export class OrderController {
   }
 
   @Get(':orderNumber')
-  async getOrder(
-    @Param('orderNumber') orderNumber: string,
-    @Caller() user: CurrentUser,
-  ) {
-    return this.orderService.getOrder(orderNumber, user);
+  async getOrder(@Param('orderNumber') orderNumber: string) {
+    return this.orderService.getOrder(orderNumber, PUBLIC_USER);
   }
 
   @Post(':orderNumber/cancel')
   @HttpCode(204)
-  async cancelOrder(
-    @Param('orderNumber') orderNumber: string,
-    @Caller() user: CurrentUser,
-  ): Promise<void> {
-    await this.orderService.cancelOrder(orderNumber, user);
+  async cancelOrder(@Param('orderNumber') orderNumber: string): Promise<void> {
+    await this.orderService.cancelOrder(orderNumber, PUBLIC_USER);
   }
 
   @Post(':orderNumber/deliver')

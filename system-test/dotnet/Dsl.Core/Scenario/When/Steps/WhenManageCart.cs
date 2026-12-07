@@ -91,9 +91,6 @@ public class WhenManageCart : BaseWhen<ManageCartResponse, ManageCartVerificatio
 
     IWhenManageCart IWhenManageCart.WithSiteLeftAndRevisited() => WithSiteLeftAndRevisited();
 
-    public WhenManageCart WithSignedInAsCustomer() => Action(manageCart => manageCart.SignIn());
-
-    IWhenManageCart IWhenManageCart.WithSignedInAsCustomer() => WithSignedInAsCustomer();
 
     private WhenManageCart Action(Func<ManageCart, ManageCart> action)
     {

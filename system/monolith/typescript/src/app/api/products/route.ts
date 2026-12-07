@@ -6,7 +6,7 @@ import { browseProducts } from '@/lib/products';
 // Every call proxies the ERP's current catalog, so the response must never be prerendered or cached.
 export const dynamic = 'force-dynamic';
 
-/** Public catalog: anonymous callers may browse (see PUBLIC_RULES in lib/auth/policy). */
+/** Public catalog: anonymous callers may browse. */
 export async function GET() {
   try {
     return jsonResponseWithDecimals(await browseProducts());

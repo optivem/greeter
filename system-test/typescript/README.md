@@ -84,10 +84,3 @@ Substitute `gh-optivem-multitier-typescript.yaml` for the multitier architecture
 
 You can also pass a **group alias** to `--suite`: `acceptance` runs every acceptance partition, while `acceptance-api` / `acceptance-ui` each run that channel's parallel + isolated partitions together.
 
-## Authentication
-
-The API client acquires Keycloak access tokens (password grant, client `shop-system-test`, realm `shop`) and sends them as the `Authorization` header. The UI drivers log in through the Keycloak login form when the app redirects there: as `customer1` by default, switching to a fresh browser session as the scenario's admin for admin-only operations (deliver order, browse customers, publish and browse coupons).
-
-Required for the latest acceptance suites (a missing URL fails them with a configuration error); set `KEYCLOAK_URL_REAL` / `KEYCLOAK_URL_STUB` (per external-system mode) or `KEYCLOAK_URL` (fallback), e.g. `KEYCLOAK_URL_REAL=http://localhost:8391` and `KEYCLOAK_URL_STUB=http://localhost:8392` for the local TypeScript multitier stack. The identity scenarios live in the use-case acceptance tests (e.g. `view-order-negative-test.spec.ts`, `cancel-order-negative-test.spec.ts`, `browse-order-history-positive-test.spec.ts`) and use the DSL steps `loggedInAsCustomer(...)` / `loggedInAsAdmin()` / `notLoggedIn()` / `placedByCustomer(...)`; the legacy `mod04` e2e `api-authorization-test.spec.ts` exercises the API client's identities directly.
-
-Each driver operation picks its default user: admin-only operations run as the scenario's own admin, which the app context creates in Keycloak the first time one is needed (`AppContext.scenarioAdmin()`, `newAdmin(...)`) and deletes when the scenario ends; everything else uses `customer1`. No test signs in as a shared admin. The API client on its own calls as `customer1`; a test can override this with `myGreeterApiClient.as(ApiIdentity.ANONYMOUS | CUSTOMER)` or `myGreeterApiClient.asUser(user)`. The DSL contains no authentication concerns.

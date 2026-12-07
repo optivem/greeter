@@ -18,7 +18,6 @@ public class MyGreeterUiSmokeTest : BaseRawTest
 
         Assert.Equal(200, response!.Status);
 
-        await LoginToMyGreeterUiIfRequiredAsync();
 
         var contentType = response.Headers["content-type"];
         Assert.NotNull(contentType);

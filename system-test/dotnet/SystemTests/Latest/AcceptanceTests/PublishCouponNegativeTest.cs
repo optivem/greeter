@@ -74,15 +74,4 @@ public class PublishCouponNegativeTest : BaseAcceptanceTest
             .FieldErrorMessage("code", "Coupon code must not be blank");
     }
 
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-004.5")]
-    public async Task CustomerShouldNotBeAbleToPublishCoupon(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().LoggedInAsCustomer()
-            .When().PublishCoupon()
-            .Then().ShouldFail()
-            .ErrorMessage(PermissionDenied);
-    }
 }

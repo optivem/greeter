@@ -88,12 +88,6 @@ public class ManageCartVerification : ResponseVerification<ManageCartResponse>
         return this;
     }
 
-    public ManageCartVerification NotAskedToSignIn()
-    {
-        Response.AskedToSignIn.ShouldBe(false, "Visitor should not be asked to sign in");
-        return this;
-    }
-
     private ManageCartResponse.CartLineDto FindLine(string skuAlias)
     {
         var sku = Context.GetParamValue(skuAlias);

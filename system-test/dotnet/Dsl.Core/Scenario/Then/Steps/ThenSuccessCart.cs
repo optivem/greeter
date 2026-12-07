@@ -90,11 +90,6 @@ public class ThenSuccessCart<TSuccessResponse, TSuccessVerification> : IThenCart
 
     IThenCart IThenCart.OffersStartShopping() => OffersStartShopping();
 
-    public ThenSuccessCart<TSuccessResponse, TSuccessVerification> DidNotAskToSignIn()
-        => Add(v => v.NotAskedToSignIn());
-
-    IThenCart IThenCart.DidNotAskToSignIn() => DidNotAskToSignIn();
-
     /// <summary>The page has no serious or critical axe violations (UI channel only).</summary>
     public ThenSuccessCart<TSuccessResponse, TSuccessVerification> IsAccessible()
     {

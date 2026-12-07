@@ -13,7 +13,6 @@ import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.ViewOrderVerifi
 
 public class WhenViewOrderImpl extends BaseWhenStep<ViewOrderResponse, ViewOrderVerification> implements WhenViewOrder {
     private String orderNumber;
-    private boolean signInWhenAsked;
 
     public WhenViewOrderImpl(UseCaseDsl app, ScenarioDslImpl scenario) {
         super(app, scenario);
@@ -26,19 +25,10 @@ public class WhenViewOrderImpl extends BaseWhenStep<ViewOrderResponse, ViewOrder
     }
 
     @Override
-    public WhenViewOrderImpl withSignInWhenAsked() {
-        this.signInWhenAsked = true;
-        return this;
-    }
-
-    @Override
     protected ExecutionResult<ViewOrderResponse, ViewOrderVerification> execute(UseCaseDsl app) {
-        var viewOrder = app.myGreeter(ChannelMode.DYNAMIC).viewOrder()
-                .orderNumber(orderNumber);
-        if (signInWhenAsked) {
-            viewOrder.signInWhenAsked();
-        }
-        var result = viewOrder.execute();
+        var result = app.myGreeter(ChannelMode.DYNAMIC).viewOrder()
+                .orderNumber(orderNumber)
+                .execute();
 
         return new ExecutionResultBuilder<>(result)
                 .orderNumber(orderNumber)

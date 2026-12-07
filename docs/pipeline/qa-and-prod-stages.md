@@ -14,11 +14,7 @@ see [Acceptance Stage](acceptance-stage.md)) → QA stage → QA sign-off → pr
 `meta-release-stage.yml` dispatches the six production stages for a full release.
 
 QA and production each have their own Cloud Run services and Neon database per flavor
-(`<system>-<flavor>-qa[-<role>]`, `<system>-<flavor>-production[-<role>]`) and share the one
-Keycloak through their own realms (`greeter-qa`, `greeter-prod`). The smoke tests run anonymously:
-the test harnesses only get tokens from the test realm. Production has no test users and no test
-clients; in a monolith flavor that also means nobody can log in to production yet, because the
-`greeter-prod` realm has only the SPA client.
+(`<system>-<flavor>-qa[-<role>]`, `<system>-<flavor>-production[-<role>]`). The smoke tests run anonymously.
 
 ## Switching QA or production to Docker Compose
 

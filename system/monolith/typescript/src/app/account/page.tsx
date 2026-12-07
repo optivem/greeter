@@ -93,7 +93,7 @@ export default function AccountPage() {
                 <input id="profile-email" type="email" className="form-control" aria-label="Email" value={email} readOnly disabled />
                 <div className="form-text d-flex align-items-center gap-1">
                   <Icon name="lock" size={12} className="flex-shrink-0" />
-                  Your email comes from your sign-in account and can&apos;t be changed here.
+                  Your email can&apos;t be changed here.
                 </div>
               </div>
             </div>

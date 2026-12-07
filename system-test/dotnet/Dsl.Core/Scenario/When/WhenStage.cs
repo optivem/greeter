@@ -14,21 +14,16 @@ namespace Dsl.Core.Scenario.When
         private readonly ScenarioDsl _scenario;
         private readonly DefaultGivens _defaults;
         private readonly Func<Task>? _givenSetup;
-        private readonly Func<string, UserIdentity>? _resolveCustomer;
-        private readonly Func<UserIdentity>? _defaultCustomer;
         private readonly StagedProducts _stagedProducts;
 
         public WhenStage(Channel? channel, UseCaseDsl app, ScenarioDsl scenario, DefaultGivens defaults, Func<Task>? givenSetup = null,
-            Func<string, UserIdentity>? resolveCustomer = null, StagedProducts? stagedProducts = null,
-            Func<UserIdentity>? defaultCustomer = null)
+            StagedProducts? stagedProducts = null)
             : base(channel)
         {
             _app = app;
             _scenario = scenario;
             _defaults = defaults;
             _givenSetup = givenSetup;
-            _resolveCustomer = resolveCustomer;
-            _defaultCustomer = defaultCustomer;
             _stagedProducts = stagedProducts ?? StagedProducts.None;
         }
 
@@ -82,17 +77,11 @@ namespace Dsl.Core.Scenario.When
 
         public WhenBrowseOrderHistory BrowseOrderHistory()
         {
-            return new WhenBrowseOrderHistory(_app, _scenario, () => EnsureGiven(), _resolveCustomer, _defaultCustomer);
+            return new WhenBrowseOrderHistory(_app, _scenario, () => EnsureGiven());
         }
 
         IWhenBrowseOrderHistory IWhenStage.BrowseOrderHistory() => BrowseOrderHistory();
 
-        public WhenBrowseCustomers BrowseCustomers()
-        {
-            return new WhenBrowseCustomers(_app, _scenario, () => EnsureGiven(), _resolveCustomer);
-        }
-
-        IWhenBrowseCustomers IWhenStage.BrowseCustomers() => BrowseCustomers();
 
         public ViewOrder ViewOrder()
         {

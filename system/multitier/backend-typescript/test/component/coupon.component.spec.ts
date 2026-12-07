@@ -21,12 +21,12 @@ describe('Coupon (component)', () => {
 
   it('publish returns No Content, then browse lists the coupon', async () => {
     const publish = await harness
-      .adminApi()
+      .api()
       .post('/api/coupons')
       .send({ code: 'SAVE10', discountRate: '0.2', usageLimit: 100 });
     expect(publish.status).toBe(204);
 
-    const browse = await harness.adminApi().get('/api/coupons');
+    const browse = await harness.api().get('/api/coupons');
     expect(browse.status).toBe(200);
     const body = browse.body as { coupons: { code: string }[] };
     const codes = body.coupons.map((c) => c.code);

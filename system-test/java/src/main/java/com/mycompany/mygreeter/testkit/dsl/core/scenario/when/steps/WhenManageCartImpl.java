@@ -94,11 +94,6 @@ public class WhenManageCartImpl extends BaseWhenStep<ManageCartResponse, ManageC
         return action(ManageCart::revisit);
     }
 
-    @Override
-    public WhenManageCartImpl withSignedInAsCustomer() {
-        return action(ManageCart::signIn);
-    }
-
     private WhenManageCartImpl action(UnaryOperator<ManageCart> action) {
         this.action = action;
         return this;

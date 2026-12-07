@@ -10,25 +10,13 @@ import com.mycompany.mygreeter.testkit.dsl.port.ChannelMode;
 import com.mycompany.mygreeter.testkit.dsl.port.when.steps.WhenViewProfile;
 
 public class WhenViewProfileImpl extends BaseWhenStep<ViewProfileResponse, ViewProfileVerification> implements WhenViewProfile {
-    private boolean signInWhenAsked;
-
     public WhenViewProfileImpl(UseCaseDsl app, ScenarioDslImpl scenario) {
         super(app, scenario);
     }
 
     @Override
-    public WhenViewProfileImpl withSignInWhenAsked() {
-        this.signInWhenAsked = true;
-        return this;
-    }
-
-    @Override
     protected ExecutionResult<ViewProfileResponse, ViewProfileVerification> execute(UseCaseDsl app) {
-        var viewProfile = app.myGreeter(ChannelMode.DYNAMIC).viewProfile();
-        if (signInWhenAsked) {
-            viewProfile.signInWhenAsked();
-        }
-        var result = viewProfile.execute();
+        var result = app.myGreeter(ChannelMode.DYNAMIC).viewProfile().execute();
         return new ExecutionResultBuilder<>(result).build();
     }
 }

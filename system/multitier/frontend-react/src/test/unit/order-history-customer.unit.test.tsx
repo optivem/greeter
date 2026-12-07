@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { OrderHistoryTable } from '../../features/orders';
 import type { BrowseOrderHistoryItemResponse } from '../../types/api.types';
-import { createMockAuth, renderWithProviders } from '../test-utils';
+import { renderWithProviders } from '../test-utils';
 
 const order = (overrides: Partial<BrowseOrderHistoryItemResponse> = {}): BrowseOrderHistoryItemResponse => ({
   orderNumber: 'ORD-1',
@@ -16,27 +16,20 @@ const order = (overrides: Partial<BrowseOrderHistoryItemResponse> = {}): BrowseO
   ...overrides,
 });
 
-const renderTable = (orders: BrowseOrderHistoryItemResponse[], roles: string[]) =>
+const renderTable = (orders: BrowseOrderHistoryItemResponse[]) =>
   renderWithProviders(
-    <OrderHistoryTable orders={orders} filter="" onFilterChange={vi.fn()} isLoading={false} error={null} onRefresh={vi.fn()} />,
-    { auth: createMockAuth({}, roles) },
-  );
+    <OrderHistoryTable orders={orders} filter="" onFilterChange={vi.fn()} isLoading={false} error={null} onRefresh={vi.fn()} />);
 
 describe('order history customer column', () => {
-  it('shows the customer of each order to an admin', () => {
-    renderTable([order({ customer: 'customer1' }), order({ orderNumber: 'ORD-2', customer: 'customer2' })], ['ADMIN']);
+  it('shows the customer of each order', () => {
+    renderTable([order({ customer: 'customer1' }), order({ orderNumber: 'ORD-2', customer: 'customer2' })]);
     expect(screen.getByText('Customer')).toBeInTheDocument();
     expect(screen.getByText('customer1')).toBeInTheDocument();
     expect(screen.getByText('customer2')).toBeInTheDocument();
   });
 
-  it('hides the column from a customer', () => {
-    renderTable([order({ customer: 'customer1' })], ['CUSTOMER']);
-    expect(screen.queryByText('Customer')).not.toBeInTheDocument();
-  });
-
   it('hides the column when the backend does not report customers', () => {
-    renderTable([order()], ['ADMIN']);
+    renderTable([order()]);
     expect(screen.queryByText('Customer')).not.toBeInTheDocument();
     expect(screen.getByText('ORD-1')).toBeInTheDocument();
   });

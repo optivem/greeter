@@ -1,7 +1,6 @@
 @using MyCompany.MyGreeter.Monolith.Pages.Storefront
 @inject StoreChrome Chrome
 @{
-    var storeUser = Chrome.User;
     var cartCount = Chrome.CartCount;
     var categories = await Chrome.CategoriesAsync();
     var notice = Chrome.TakeNotice();
@@ -20,29 +19,11 @@
     <link rel="stylesheet" href="~/css/market.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/storefront.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
-    <script>
-        // Same-origin state-changing fetch() calls carry the CSRF token the server sets in the XSRF-TOKEN cookie.
-        (function () {
-            var originalFetch = window.fetch;
-            window.fetch = function (input, init) {
-                init = init || {};
-                var method = (init.method || 'GET').toUpperCase();
-                if (method !== 'GET' && method !== 'HEAD') {
-                    var match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
-                    if (match) {
-                        init.headers = new Headers(init.headers || {});
-                        init.headers.set('X-XSRF-TOKEN', decodeURIComponent(match[1]));
-                    }
-                }
-                return originalFetch.call(this, input, init);
-            };
-        })();
-    </script>
 </head>
 <body>
 <div class="store d-flex flex-column min-vh-100">
-    @* The header on every page (storefront-ux §3): utility strip, logo, search (with a category scope), cart, sign-in
-       state, and the category / account nav row. No element is rendered twice, so each driver selector matches once. *@
+    @* The header on every page (storefront-ux §3): utility strip, logo, search (with a category scope), cart,
+       and the category / account nav row. No element is rendered twice, so each driver selector matches once. *@
     <header class="store-header">
         <div class="store-utility">
             <div class="container store-utility-row">
@@ -70,28 +51,6 @@
                     <button type="submit" class="store-search-button" aria-label="Search">@Icons.Svg("search", 20, null, 2.2)</button>
                 </form>
                 <div class="store-header-actions d-flex align-items-center gap-3">
-                    @if (storeUser != null)
-                    {
-                        <form method="post" action="/logout" class="d-flex align-items-center gap-3">
-                            <span class="store-header-link store-user">
-                                <span class="store-header-hint">Hello</span>
-                                <a href="/account" data-testid="username" title="My account">@storeUser.Username</a>
-                            </span>
-                            <button type="submit" class="btn btn-outline-secondary btn-sm store-logout">Logout</button>
-                            @Html.AntiForgeryToken()
-                        </form>
-                    }
-                    else
-                    {
-                        <a class="store-header-link store-sign-in" href="@Chrome.SignInHref" data-testid="sign-in">
-                            <span class="store-header-hint">Hello</span>
-                            <span>Sign in</span>
-                        </a>
-                        <a class="store-header-link store-sign-up" href="@Chrome.SignUpHref" data-testid="sign-up">
-                            <span class="store-header-hint">New customer?</span>
-                            <span>Sign up</span>
-                        </a>
-                    }
                     <a class="store-header-link store-cart" href="/cart">
                         <span class="store-cart-icon">
                             @Icons.Svg("shopping-cart", 26, strokeWidth: 1.8)
@@ -112,20 +71,11 @@
                         <a class="store-nav-link" href="@StoreChrome.CategoryHref(category)">@category</a>
                     }
                 </div>
-                @if (storeUser != null)
-                {
-                    <div class="store-nav-group store-nav-account">
-                        @if (storeUser.CanPlaceOrder)
-                        {
-                            <a class="store-nav-link" href="/new-order">Quick order</a>
-                        }
-                        <a class="store-nav-link" href="/order-history">@(storeUser.Admin ? "All orders" : "My orders")</a>
-                        @if (storeUser.Admin)
-                        {
-                            <a class="store-nav-link" href="/admin-coupons">Admin</a>
-                        }
-                    </div>
-                }
+                <div class="store-nav-group store-nav-account">
+                    <a class="store-nav-link" href="/new-order">Quick order</a>
+                    <a class="store-nav-link" href="/order-history">All orders</a>
+                    <a class="store-nav-link" href="/admin-coupons">Admin</a>
+                </div>
             </div>
         </nav>
     </header>

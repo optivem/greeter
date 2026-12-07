@@ -11,17 +11,9 @@ namespace Driver.Adapter.Api;
 public class MyGreeterApiDriver : IMyGreeterDriver
 {
     private readonly MyGreeterApiClient _apiClient;
-    private readonly bool _signsIn;
-    private TestUser? _requestedUser;
-    private bool _anonymous;
-    private Func<Task<UserIdentity>> _scenarioAdmin = () => throw new InvalidOperationException(
-        "No admin for this admin-only operation: act as an admin, or give the driver the scenario's admin"
-        + " (UseScenarioAdmin)");
-
-    public MyGreeterApiDriver(string baseUrl, string? keycloakBaseUrl = null)
+    public MyGreeterApiDriver(string baseUrl)
     {
-        _apiClient = new MyGreeterApiClient(baseUrl, keycloakBaseUrl);
-        _signsIn = !string.IsNullOrWhiteSpace(keycloakBaseUrl);
+        _apiClient = new MyGreeterApiClient(baseUrl);
     }
 
     public ValueTask DisposeAsync()
@@ -31,101 +23,59 @@ public class MyGreeterApiDriver : IMyGreeterDriver
         return ValueTask.CompletedTask;
     }
 
-    public void ActAs(UserIdentity identity)
-    {
-        _anonymous = identity.Kind == UserIdentityKind.Anonymous;
-        _requestedUser = identity.Kind switch
-        {
-            UserIdentityKind.Default or UserIdentityKind.Anonymous => null,
-            UserIdentityKind.Customer or UserIdentityKind.Admin => TestUser.For(identity),
-            _ => throw new ArgumentOutOfRangeException(nameof(identity), identity, null)
-        };
-    }
-
-    public void UseScenarioAdmin(Func<Task<UserIdentity>> admin) => _scenarioAdmin = admin;
-
-    /// <summary>An explicitly requested identity wins; otherwise the operation runs as its default user.</summary>
-    private MyGreeterApiClient RunAs(TestUser operationDefault)
-    {
-        var user = _requestedUser ?? operationDefault;
-        if (_anonymous)
-        {
-            return _apiClient.As(ApiIdentity.Anonymous);
-        }
-
-        return _apiClient.AsUser(user);
-    }
-
-    /// <summary>
-    /// Runs an admin-only operation: as the requested identity, else as the scenario's admin. Without sign-in (no
-    /// Keycloak) no token is sent anyway, so no admin is created.
-    /// </summary>
-    private async Task<MyGreeterApiClient> RunAsAdminAsync()
-    {
-        var needsAdmin = _requestedUser == null && !_anonymous && _signsIn;
-        return RunAs(needsAdmin ? TestUser.For(await _scenarioAdmin()) : TestUser.Customer);
-    }
-
     public Task<Result<GoToMyGreeterResponse, SystemError>> GoToMyGreeterAsync(GoToMyGreeterRequest request)
-        => RunAs(TestUser.Customer).Health().CheckReadinessAsync()
+        => _apiClient.Health().CheckReadinessAsync()
             .MapErrorAsync(MapError)
             .MapAsync(_ => new GoToMyGreeterResponse());
 
     private static SystemError MapError(ProblemDetailResponse problemDetail) => SystemErrorMapper.From(problemDetail);
 
     public Task<Result<PlaceOrderResponse, SystemError>> PlaceOrderAsync(PlaceOrderRequest request)
-        => RunAs(TestUser.Customer).Orders().PlaceOrderAsync(request)
+        => _apiClient.Orders().PlaceOrderAsync(request)
             .MapErrorAsync(MapError);
 
     public Task<Result<CancelOrderResponse, SystemError>> CancelOrderAsync(CancelOrderRequest request)
-        => RunAs(TestUser.Customer).Orders().CancelOrderAsync(request.OrderNumber)
+        => _apiClient.Orders().CancelOrderAsync(request.OrderNumber)
             .MapErrorAsync(MapError)
             .MapAsync(_ => new CancelOrderResponse());
 
     public async Task<Result<DeliverOrderResponse, SystemError>> DeliverOrderAsync(DeliverOrderRequest request)
-        => await (await RunAsAdminAsync()).Orders().DeliverOrderAsync(request.OrderNumber)
+        => await _apiClient.Orders().DeliverOrderAsync(request.OrderNumber)
             .MapErrorAsync(MapError)
             .MapAsync(_ => new DeliverOrderResponse());
 
     public Task<Result<ViewOrderResponse, SystemError>> ViewOrderAsync(ViewOrderRequest request)
     {
-        RequireNotSet("whenAskedToSignIn", request.WhenAskedToSignIn);
-        return RunAs(TestUser.Customer).Orders().ViewOrderAsync(request.OrderNumber)
+        return _apiClient.Orders().ViewOrderAsync(request.OrderNumber)
             .MapErrorAsync(MapError);
     }
 
     public Task<Result<BrowseOrderHistoryResponse, SystemError>> BrowseOrderHistoryAsync(BrowseOrderHistoryRequest request)
     {
         RequireNotSet("followUp", request.FollowUp);
-        return RunAs(TestUser.Customer).Orders().BrowseOrderHistoryAsync(request.OrderNumber, request.Page, request.Size, request.Customer)
+        return _apiClient.Orders().BrowseOrderHistoryAsync(request.OrderNumber, request.Page, request.Size)
             .MapErrorAsync(MapError);
     }
 
-    public async Task<Result<BrowseCustomersResponse, SystemError>> BrowseCustomersAsync(BrowseCustomersRequest request)
-        => await (await RunAsAdminAsync()).Admin().BrowseCustomersAsync()
-            .MapErrorAsync(MapError);
-
     public async Task<Result<PublishCouponResponse, SystemError>> PublishCouponAsync(PublishCouponRequest request)
-        => await (await RunAsAdminAsync()).Coupons().PublishCouponAsync(request)
+        => await _apiClient.Coupons().PublishCouponAsync(request)
             .MapErrorAsync(MapError)
             .MapAsync(_ => new PublishCouponResponse());
 
     public async Task<Result<BrowseCouponsResponse, SystemError>> BrowseCouponsAsync(BrowseCouponsRequest request)
-        => await (await RunAsAdminAsync()).Coupons().BrowseCouponsAsync(request.Page, request.Size)
+        => await _apiClient.Coupons().BrowseCouponsAsync(request.Page, request.Size)
             .MapErrorAsync(MapError);
 
     public Task<Result<ViewProfileResponse, SystemError>> ViewProfileAsync(ViewProfileRequest request)
     {
-        RequireNotSet("whenAskedToSignIn", request.WhenAskedToSignIn);
-        return RunAs(TestUser.Customer).Profile().ViewProfileAsync()
+        return _apiClient.Profile().ViewProfileAsync()
             .MapErrorAsync(MapError);
     }
 
     public Task<Result<ViewProfileResponse, SystemError>> UpdateProfileAsync(UpdateProfileRequest request)
-        => RunAs(TestUser.Customer).Profile().UpdateProfileAsync(request)
+        => _apiClient.Profile().UpdateProfileAsync(request)
             .MapErrorAsync(MapError);
 
-    /// <summary>The catalog is public: a visitor browses it without signing in, unless a user was explicitly requested.</summary>
     public Task<Result<BrowseCatalogResponse, SystemError>> BrowseCatalogAsync(BrowseCatalogRequest request)
     {
         RequireNotSet("headerCategory", request.HeaderCategory);
@@ -135,10 +85,7 @@ public class MyGreeterApiDriver : IMyGreeterDriver
         RequireNotSet("sort", request.Sort);
         RequireNotSet("followUp", request.FollowUp);
 
-        var client = _anonymous || _requestedUser == null
-            ? _apiClient.As(ApiIdentity.Anonymous)
-            : RunAs(TestUser.Customer);
-        return client.Products().BrowseProductsAsync()
+        return _apiClient.Products().BrowseProductsAsync()
             .MapErrorAsync(MapError)
             .MapAsync(products => new BrowseCatalogResponse { Products = products, ProductCount = products.Count });
     }
@@ -152,10 +99,7 @@ public class MyGreeterApiDriver : IMyGreeterDriver
         RequireNotSet("addToCart", request.AddToCart);
         RequireNotSet("followUp", request.FollowUp);
 
-        var client = _anonymous || _requestedUser == null
-            ? _apiClient.As(ApiIdentity.Anonymous)
-            : RunAs(TestUser.Customer);
-        return client.Products().ViewProductAsync(request.Sku!)
+        return _apiClient.Products().ViewProductAsync(request.Sku!)
             .MapErrorAsync(MapError)
             .MapAsync(product => new ViewProductResponse
             {
@@ -174,10 +118,6 @@ public class MyGreeterApiDriver : IMyGreeterDriver
 
     public Task<Result<CheckOutResponse, SystemError>> CheckOutAsync(CheckOutRequest request)
         => throw new NotSupportedException("The API channel has no cart to check out; run this scenario on the UI channel only");
-
-    /// <summary>Signing up is the identity provider's registration form, reached from the shop's pages: there is no sign-up API.</summary>
-    public Task<Result<SignUpResponse, SystemError>> SignUpAsync(SignUpRequest request)
-        => throw new NotSupportedException("The API channel has no sign-up form; run this scenario on the UI channel only");
 
     /// <summary>The API serves data, not pages: accessibility is a UI-channel check.</summary>
     public Task<Result<CheckAccessibilityResponse, SystemError>> CheckAccessibilityAsync(CheckAccessibilityRequest request)

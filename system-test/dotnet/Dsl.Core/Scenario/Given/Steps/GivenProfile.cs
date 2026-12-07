@@ -14,7 +14,6 @@ public class GivenProfile : BaseGiven, IGivenProfile
     private string? _postalCode = DefaultPostalCode;
     private string? _city = DefaultCity;
     private string? _country = DefaultProfileCountry;
-    private string? _savedByAlias;
 
     public GivenProfile(GivenStage givenClause) : base(givenClause)
     {
@@ -69,44 +68,19 @@ public class GivenProfile : BaseGiven, IGivenProfile
 
     IGivenProfile IGivenProfile.WithCountry(string? country) => WithCountry(country);
 
-    public GivenProfile SavedByCustomer()
-    {
-        _savedByAlias = null;
-        return this;
-    }
 
-    IGivenProfile IGivenProfile.SavedByCustomer() => SavedByCustomer();
-
-    public GivenProfile SavedByCustomer(string alias)
-    {
-        _given.RegisterCustomer(alias);
-        _savedByAlias = alias;
-        return this;
-    }
-
-    IGivenProfile IGivenProfile.SavedByCustomer(string alias) => SavedByCustomer(alias);
-
-    internal bool IsSavedByDefaultCustomer => _savedByAlias == null;
 
     internal override async Task Execute(UseCaseDsl app)
     {
-        app.ActAs(_savedByAlias == null ? _given.DefaultCustomer() : _given.ResolveCustomer(_savedByAlias));
-        try
-        {
-            var shop = await app.MyGreeter(Channel!);
-            (await shop.UpdateProfile()
-                .FirstName(_firstName)
-                .LastName(_lastName)
-                .Street(_street)
-                .PostalCode(_postalCode)
-                .City(_city)
-                .Country(_country)
-                .Execute())
-                .ShouldSucceed();
-        }
-        finally
-        {
-            app.ActAs(UserIdentity.Default);
-        }
+        var shop = await app.MyGreeter(Channel!);
+        (await shop.UpdateProfile()
+            .FirstName(_firstName)
+            .LastName(_lastName)
+            .Street(_street)
+            .PostalCode(_postalCode)
+            .City(_city)
+            .Country(_country)
+            .Execute())
+            .ShouldSucceed();
     }
 }

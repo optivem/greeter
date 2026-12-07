@@ -2,7 +2,7 @@ import type { Repository } from 'typeorm';
 import { CustomerProfile } from '../entities/customer-profile.entity';
 import { UpdateProfileRequest } from '../dtos/update-profile-request.dto';
 import { ProfileService } from './profile.service';
-import type { CurrentUser } from '../../auth/current-user';
+import type { CurrentUser } from '../current-user';
 
 const CUSTOMER: CurrentUser = {
   subject: 'sub-customer',

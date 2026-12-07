@@ -51,7 +51,7 @@ class PlaceOrderPositiveApiTest extends BaseE2eTest {
                 """.formatted(sku, COUNTRY);
 
         var placeOrderUri = URI.create(getMyGreeterApiBaseUrl() + "/api/orders");
-        var placeOrderRequest = withCustomerAuth(HttpRequest.newBuilder())
+        var placeOrderRequest = HttpRequest.newBuilder()
                 .uri(placeOrderUri)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(placeOrderJson))
@@ -65,7 +65,7 @@ class PlaceOrderPositiveApiTest extends BaseE2eTest {
         assertThat(orderNumber).startsWith("ORD-");
 
         var viewOrderUri = URI.create(getMyGreeterApiBaseUrl() + "/api/orders/" + orderNumber);
-        var viewOrderRequest = withCustomerAuth(HttpRequest.newBuilder())
+        var viewOrderRequest = HttpRequest.newBuilder()
                 .uri(viewOrderUri)
                 .header("Content-Type", "application/json")
                 .GET()

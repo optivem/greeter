@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyCompany.MyGreeter.Backend.Data;
-using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
@@ -28,7 +27,6 @@ public class StatusComponentTests : IClassFixture<WebApplicationFactory<Program>
     {
         return _baseFactory.WithWebHostBuilder(builder =>
         {
-            builder.UseTestAuth();
             builder.UseSetting("External:SystemMode", mode);
             builder.UseSetting("Erp:Url", "http://erp.test/erp");
             builder.UseSetting("Tax:Url", "http://tax.test/tax");

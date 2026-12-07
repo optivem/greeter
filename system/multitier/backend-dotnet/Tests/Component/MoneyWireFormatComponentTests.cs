@@ -1,14 +1,12 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyCompany.MyGreeter.Backend.Core.Entities;
 using MyCompany.MyGreeter.Backend.Data;
-using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
@@ -20,7 +18,7 @@ namespace MyCompany.MyGreeter.Backend.Tests.Component;
 /// </summary>
 public class MoneyWireFormatComponentTests : IClassFixture<WebApplicationFactory<Program>>
 {
-    private const string Owner = "money-customer";
+    private const string Owner = "public";
     private const string OrderNumber = "ORD-MONEY-WIRE";
     private const string CouponCode = "MONEY-WIRE";
 
@@ -30,7 +28,6 @@ public class MoneyWireFormatComponentTests : IClassFixture<WebApplicationFactory
     {
         _factory = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseTestAuth();
             builder.ConfigureServices(services =>
             {
                 var descriptor = services.SingleOrDefault(
@@ -74,11 +71,10 @@ public class MoneyWireFormatComponentTests : IClassFixture<WebApplicationFactory
         await dbContext.SaveChangesAsync();
     }
 
-    private async Task<JsonElement> GetJson(string path, string token)
+    private async Task<JsonElement> GetJson(string path)
     {
         await Seed();
         var request = new HttpRequestMessage(HttpMethod.Get, path);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var response = await _factory.CreateClient().SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
@@ -94,7 +90,7 @@ public class MoneyWireFormatComponentTests : IClassFixture<WebApplicationFactory
     [Fact]
     public async Task ViewOrder_WritesMoneyAndRatesAsFixedScaleStrings()
     {
-        var order = await GetJson($"/api/orders/{OrderNumber}", TestAuth.CustomerTokenFor(Owner));
+        var order = await GetJson($"/api/orders/{OrderNumber}");
 
         AssertWireString(order, "unitPrice", "10.00");
         AssertWireString(order, "basePrice", "20.00");
@@ -110,7 +106,7 @@ public class MoneyWireFormatComponentTests : IClassFixture<WebApplicationFactory
     [Fact]
     public async Task BrowseOrderHistory_WritesTotalPriceAsFixedScaleString()
     {
-        var history = await GetJson("/api/orders", TestAuth.CustomerTokenFor(Owner));
+        var history = await GetJson("/api/orders");
 
         AssertWireString(history.GetProperty("orders")[0], "totalPrice", "18.00");
     }
@@ -118,7 +114,7 @@ public class MoneyWireFormatComponentTests : IClassFixture<WebApplicationFactory
     [Fact]
     public async Task BrowseCoupons_WritesDiscountRateAsFixedScaleString()
     {
-        var coupons = await GetJson("/api/coupons", TestAuth.AdminToken);
+        var coupons = await GetJson("/api/coupons");
 
         var coupon = coupons.GetProperty("coupons").EnumerateArray()
             .Single(c => c.GetProperty("code").GetString() == CouponCode);

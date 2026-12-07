@@ -12,5 +12,4 @@ public interface IAssumeStage
 
     IAssumeRunning Clock();
 
-    IAssumeRunning IdentityProvider();
 }

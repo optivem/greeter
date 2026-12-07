@@ -18,8 +18,7 @@ export class ThenViewOrderResultStage implements PromiseLike<void> {
     private readonly app: AppContext,
     private readonly ctx: ScenarioContext,
     readonly useCaseContext: UseCaseContext,
-    private readonly orderNumber: string,
-    private readonly whenAskedToSignIn: string | null = null,
+    private readonly orderNumber: string
   ) {}
 
   shouldSucceed(): ThenViewOrderSuccess {
@@ -53,7 +52,6 @@ export class ThenViewOrderResultStage implements PromiseLike<void> {
 
     const result = await this.app.myGreeter('dynamic').viewOrder({
       orderNumber: targetOrderNumber,
-      whenAskedToSignIn: this.whenAskedToSignIn,
     });
 
     if (this._expectSuccess) {

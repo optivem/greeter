@@ -2,17 +2,7 @@
 
 ## What the default deploy protects
 
-No shop backend ever sees a password. The monoliths send the browser to Keycloak to sign in, and the multitier backends only validate bearer tokens. So the login rate limit lives in Keycloak: **brute-force detection** is on in the production realm (`docker/keycloak/prod-realm.jq`; `deploy-keycloak` also sets it on the existing `greeter-prod` realm, because a realm import never updates a realm that already exists). The test realms (local, acceptance, QA) leave it off: Keycloak 26 locks an account out when it signs in many times at once, which the parallel system tests do with their shared users.
-
-| Setting | Value | Effect |
-|---|---|---|
-| `failureFactor` | 10 | After 10 failed logins for one user, the user is locked out for a while |
-| `waitIncrementSeconds` / `maxFailureWaitSeconds` | 60 / 900 | The lockout starts at 1 minute and grows to at most 15 minutes |
-| `maxDeltaTimeSeconds` | 43200 | The failure count resets after 12 hours without a failure |
-| `quickLoginCheckMilliSeconds` / `minimumQuickLoginWaitSeconds` | 1000 / 60 | Two failures less than a second apart lock the user out for 1 minute |
-| `permanentLockout` | false | Lockouts always expire; an admin never has to unlock a user |
-
-Successful logins are never counted, so the system tests, which sign in as `customer1` many times in parallel, are not affected. None of them fails a login on purpose.
+There is no sign-in, so there is no login to rate-limit.
 
 **What this does not cover (a deliberate shortcut):** the API endpoints themselves have no request limit. A client can call `GET /api/products` as often as it likes, and Cloud Run scales out to absorb it (up to the service's `--max-instances`). Limiting that belongs at the edge, in front of the app. The default deploy has no edge, to keep it at $0.
 
@@ -44,4 +34,4 @@ A CDN or proxy on a free plan in front of the custom domain (for example, Cloudf
 
 ## Recommendation
 
-Keep the default (Keycloak brute-force detection only) for the course and for forks: it costs nothing and covers the one place a password is checked. Turn on Option A only for a real deployment that takes public traffic and has a budget for it. Option B is the cheap middle ground when the custom domain is what people use.
+Keep the default (no edge limiting) for the course and for forks: it costs nothing. Turn on Option A only for a real deployment that takes public traffic and has a budget for it. Option B is the cheap middle ground when the custom domain is what people use.

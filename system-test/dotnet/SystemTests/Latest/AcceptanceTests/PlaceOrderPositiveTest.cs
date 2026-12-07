@@ -262,7 +262,6 @@ public class PlaceOrderPositiveTest : BaseAcceptanceTest
     {
         await Scenario(channel)
             .Given().Order().WithIdempotencyKey("ORDER-KEY")
-            .And().LoggedInAsCustomer()
             .When().PlaceOrder().WithOrderNumber("REPLAYED-ORDER").WithIdempotencyKey("ORDER-KEY")
             .Then().ShouldSucceed()
             .And().Order()
@@ -275,7 +274,6 @@ public class PlaceOrderPositiveTest : BaseAcceptanceTest
     {
         await Scenario(channel)
             .Given().Order()
-            .And().LoggedInAsCustomer()
             .When().PlaceOrder().WithOrderNumber("SECOND-ORDER")
             .Then().ShouldSucceed()
             .And().Order()

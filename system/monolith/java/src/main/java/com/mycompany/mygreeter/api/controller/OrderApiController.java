@@ -1,6 +1,6 @@
 package com.mycompany.mygreeter.api.controller;
 
-import com.mycompany.mygreeter.config.CurrentUserResolver;
+import com.mycompany.mygreeter.core.dtos.CurrentUser;
 import com.mycompany.mygreeter.core.dtos.BrowseOrderHistoryResponse;
 import com.mycompany.mygreeter.core.dtos.PlaceOrderRequest;
 import com.mycompany.mygreeter.core.dtos.PlaceOrderResponse;
@@ -10,7 +10,6 @@ import com.mycompany.mygreeter.core.services.IdempotentOrderService;
 import com.mycompany.mygreeter.core.services.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,32 +35,28 @@ public class OrderApiController {
     public ResponseEntity<BrowseOrderHistoryResponse> browseOrderHistory(@RequestParam(required = false) String orderNumber,
                                                                          @RequestParam(required = false) String customer,
                                                                          @RequestParam(required = false) Integer page,
-                                                                         @RequestParam(required = false) Integer size,
-                                                                         Authentication authentication) {
-        var response = orderService.browseOrderHistory(orderNumber, customer, page, size, CurrentUserResolver.resolve(authentication));
+                                                                         @RequestParam(required = false) Integer size) {
+        var response = orderService.browseOrderHistory(orderNumber, customer, page, size, CurrentUser.PUBLIC);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/api/orders")
     public ResponseEntity<PlaceOrderResponse> placeOrder(@Valid @RequestBody PlaceOrderRequest request,
-                                                         @RequestHeader(name = IdempotencyKeyStore.HEADER, required = false) String idempotencyKey,
-                                                         Authentication authentication) {
-        var result = idempotentOrderService.placeOrder(request, CurrentUserResolver.resolve(authentication), idempotencyKey);
+                                                         @RequestHeader(name = IdempotencyKeyStore.HEADER, required = false) String idempotencyKey) {
+        var result = idempotentOrderService.placeOrder(request, CurrentUser.PUBLIC, idempotencyKey);
         var location = URI.create("/api/orders/" + result.body().getOrderNumber());
         return ResponseEntity.status(result.status()).location(location).body(result.body());
     }
 
     @GetMapping("/api/orders/{orderNumber}")
-    public ResponseEntity<ViewOrderDetailsResponse> getOrder(@PathVariable String orderNumber,
-                                                             Authentication authentication) {
-        var response = orderService.getOrder(orderNumber, CurrentUserResolver.resolve(authentication));
+    public ResponseEntity<ViewOrderDetailsResponse> getOrder(@PathVariable String orderNumber) {
+        var response = orderService.getOrder(orderNumber, CurrentUser.PUBLIC);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/api/orders/{orderNumber}/cancel")
-    public ResponseEntity<Void> cancelOrder(@PathVariable String orderNumber,
-                                            Authentication authentication) {
-        orderService.cancelOrder(orderNumber, CurrentUserResolver.resolve(authentication));
+    public ResponseEntity<Void> cancelOrder(@PathVariable String orderNumber) {
+        orderService.cancelOrder(orderNumber, CurrentUser.PUBLIC);
         return ResponseEntity.noContent().build();
     }
 

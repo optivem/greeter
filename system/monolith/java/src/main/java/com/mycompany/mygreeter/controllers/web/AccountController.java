@@ -1,10 +1,9 @@
 package com.mycompany.mygreeter.controllers.web;
 
-import com.mycompany.mygreeter.config.CurrentUserResolver;
+import com.mycompany.mygreeter.core.dtos.CurrentUser;
 import com.mycompany.mygreeter.controllers.web.storefront.ShippingAddresses;
 import com.mycompany.mygreeter.core.dtos.ViewProfileResponse;
 import com.mycompany.mygreeter.core.services.ProfileService;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,8 +22,8 @@ public class AccountController {
     }
 
     @GetMapping("/account")
-    public String account(Authentication authentication, Model model) {
-        var profile = profileService.getProfile(CurrentUserResolver.resolve(authentication));
+    public String account(Model model) {
+        var profile = profileService.getProfile(CurrentUser.PUBLIC);
         model.addAttribute("profile", profile == null ? new ViewProfileResponse() : profile);
         model.addAttribute("countries", ShippingAddresses.COUNTRIES);
         return "account";

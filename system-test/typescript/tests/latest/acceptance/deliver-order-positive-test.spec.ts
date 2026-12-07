@@ -7,9 +7,6 @@ forChannels(ChannelType.UI, ChannelType.API)(() => {
         await scenario
             .given()
             .order()
-            .placedByCustomer()
-            .and()
-            .loggedInAsAdmin()
             .when()
             .deliverOrder()
             .then()
@@ -19,21 +16,6 @@ forChannels(ChannelType.UI, ChannelType.API)(() => {
             .hasStatus(OrderStatus.DELIVERED);
     });
 
-    test('adminShouldBeAbleToDeliverAnotherCustomersOrder', criteria('UC-012.3'), async ({ scenario }) => {
-        await scenario
-            .given()
-            .order()
-            .placedByCustomer('B')
-            .and()
-            .loggedInAsAdmin()
-            .when()
-            .deliverOrder()
-            .then()
-            .shouldSucceed()
-            .and()
-            .order()
-            .hasStatus(OrderStatus.DELIVERED);
-    });
 });
 
 forChannels(ChannelType.UI)(() => {
@@ -41,9 +23,6 @@ forChannels(ChannelType.UI)(() => {
         await scenario
             .given()
             .order()
-            .placedByCustomer()
-            .and()
-            .loggedInAsAdmin()
             .when()
             .viewOrder()
             .then()

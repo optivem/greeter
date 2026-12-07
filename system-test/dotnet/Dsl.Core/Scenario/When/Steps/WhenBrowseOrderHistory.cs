@@ -16,19 +16,10 @@ public class WhenBrowseOrderHistory : BaseWhen<BrowseOrderHistoryResponse, Brows
     private bool _orderNumberPartOnly;
     private string? _page;
     private string? _size;
-    private bool _filtersOnCustomer;
-    private string? _customerAlias;
     private bool _resetFiltersAfterwards;
-    private readonly Func<string, UserIdentity>? _resolveCustomer;
-    private readonly Func<UserIdentity> _defaultCustomer;
-
-    /// <param name="defaultCustomer">the scenario's default customer; customer1 when the scenario has no givens</param>
-    public WhenBrowseOrderHistory(UseCaseDsl app, ScenarioDsl scenario, Func<Task> ensureGiven,
-        Func<string, UserIdentity>? resolveCustomer = null, Func<UserIdentity>? defaultCustomer = null)
+    public WhenBrowseOrderHistory(UseCaseDsl app, ScenarioDsl scenario, Func<Task> ensureGiven)
         : base(app, scenario, ensureGiven)
     {
-        _resolveCustomer = resolveCustomer;
-        _defaultCustomer = defaultCustomer ?? CustomerAliases.DefaultCustomer;
         WithOrderNumber(DefaultOrderNumber);
     }
 
@@ -78,51 +69,13 @@ public class WhenBrowseOrderHistory : BaseWhen<BrowseOrderHistoryResponse, Brows
 
     IWhenBrowseOrderHistory IWhenBrowseOrderHistory.WithSize(string? size) => WithSize(size);
 
-    public WhenBrowseOrderHistory WithCustomer()
-    {
-        _filtersOnCustomer = true;
-        _customerAlias = null;
-        return this;
-    }
-
-    IWhenBrowseOrderHistory IWhenBrowseOrderHistory.WithCustomer() => WithCustomer();
-
-    public WhenBrowseOrderHistory WithCustomer(string customerAlias)
-    {
-        _filtersOnCustomer = true;
-        _customerAlias = customerAlias;
-        return this;
-    }
-
-    IWhenBrowseOrderHistory IWhenBrowseOrderHistory.WithCustomer(string customerAlias) => WithCustomer(customerAlias);
-
-    private string ResolveCustomerUsername(string customerAlias)
-        => (_resolveCustomer ?? throw new InvalidOperationException(
-            $"Customer alias '{customerAlias}' cannot be resolved: the scenario declares no customers"))(customerAlias).Username();
-
-    /// <summary>The username of the filtered customer; aliases resolve only once the scenario has been set up.</summary>
-    private string? CustomerUsername()
-    {
-        if (!_filtersOnCustomer)
-        {
-            return null;
-        }
-
-        var identity = _customerAlias == null
-            ? _defaultCustomer()
-            : (_resolveCustomer ?? throw new InvalidOperationException(
-                $"Customer alias '{_customerAlias}' cannot be resolved: the scenario declares no customers"))(_customerAlias);
-        return identity.Username();
-    }
-
     protected override async Task<ExecutionResult<BrowseOrderHistoryResponse, BrowseOrderHistoryVerification>> Execute(UseCaseDsl app)
     {
         var shop = await app.MyGreeter(ChannelMode.Dynamic, Channel);
         var browseOrderHistory = shop.BrowseOrderHistory()
             .OrderNumber(_orderNumber)
             .Page(_page)
-            .Size(_size)
-            .Customer(CustomerUsername());
+            .Size(_size);
         if (_orderNumberPartOnly)
         {
             browseOrderHistory.OrderNumberPartOf(_orderNumber!);
@@ -135,7 +88,6 @@ public class WhenBrowseOrderHistory : BaseWhen<BrowseOrderHistoryResponse, Brows
 
         return new ExecutionResultBuilder<BrowseOrderHistoryResponse, BrowseOrderHistoryVerification>(result)
             .OrderNumber(_orderNumber)
-            .CustomerUsernames(ResolveCustomerUsername)
             .Build();
     }
 }

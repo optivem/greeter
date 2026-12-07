@@ -27,8 +27,6 @@ public class MyGreeterDsl : IAsyncDisposable
         GC.SuppressFinalize(this);
     }
 
-    public void ActAs(UserIdentity identity) => _driver.ActAs(identity);
-
     public GoToMyGreeter GoToMyGreeter() => new(_driver, _context);
 
     public PlaceOrder PlaceOrder() => new(_driver, _context);
@@ -45,13 +43,9 @@ public class MyGreeterDsl : IAsyncDisposable
 
     public BrowseCoupons BrowseCoupons() => new(_driver, _context);
 
-    public BrowseCustomers BrowseCustomers() => new(_driver, _context);
-
     public ViewProfile ViewProfile() => new(_driver, _context);
 
     public UpdateProfile UpdateProfile() => new(_driver, _context);
-
-    public SignUp SignUp() => new(_driver, _context);
 
     public BrowseCatalog BrowseCatalog() => new(_driver, _context);
 

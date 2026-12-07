@@ -1,12 +1,9 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyCompany.MyGreeter.Backend.Api.Security;
 using MyCompany.MyGreeter.Backend.Core.Services;
 
 namespace MyCompany.MyGreeter.Backend.Controllers;
 
 [ApiController]
-[Authorize(Roles = Roles.Admin)]
 [Route("api/admin")]
 public class AdminController : ControllerBase
 {

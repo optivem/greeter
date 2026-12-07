@@ -9,7 +9,7 @@ import { adminService } from '../../services/admin-service';
 import { orderService } from '../../services/order-service';
 import { profileService } from '../../services/profile-service';
 import type { BrowseOrderHistoryItemResponse, ProfileResponse } from '../../types/api.types';
-import { createMockAuth, renderWithProviders } from '../test-utils';
+import { renderWithProviders } from '../test-utils';
 
 const profile: ProfileResponse = {
   firstName: 'Ana',
@@ -38,7 +38,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('profile page', () => {
   it('shows the saved profile with a read-only email, the country choices and the tax hint', async () => {
     vi.spyOn(profileService, 'viewProfile').mockResolvedValue({ success: true, data: profile });
-    renderWithProviders(<Account />, { auth: createMockAuth({}, ['CUSTOMER']) });
+    renderWithProviders(<Account />);
     expect(await screen.findByLabelText('First Name')).toHaveValue('Ana');
     expect(screen.getByLabelText('Email')).toHaveValue('ana.novak@example.com');
     expect(screen.getByLabelText('Email')).toHaveAttribute('readonly');
@@ -53,7 +53,7 @@ describe('profile page', () => {
     vi.spyOn(profileService, 'viewProfile').mockResolvedValue({ success: true, data: profile });
     const saved = { ...profile, street: '1 High St', postalCode: 'SW1A 1AA', city: 'London', country: 'GB' };
     const update = vi.spyOn(profileService, 'updateProfile').mockResolvedValue({ success: true, data: saved });
-    renderWithProviders(<Account />, { auth: createMockAuth({}, ['CUSTOMER']) });
+    renderWithProviders(<Account />);
     const street = await screen.findByLabelText('Street');
     await userEvent.clear(street);
     await userEvent.type(street, '1 High St');
@@ -70,7 +70,7 @@ describe('profile page', () => {
       success: false,
       error: { message: 'The request contains one or more validation errors', fieldErrors: ['city: City is required'] },
     });
-    renderWithProviders(<Account />, { auth: createMockAuth({}, ['CUSTOMER']) });
+    renderWithProviders(<Account />);
     await userEvent.clear(await screen.findByLabelText('City'));
     await userEvent.click(screen.getByRole('button', { name: 'Save Profile' }));
     expect(await screen.findByText('city: City is required')).toHaveClass('field-error');
@@ -80,13 +80,13 @@ describe('profile page', () => {
 describe('quick order', () => {
   it('prefills the country from the profile', async () => {
     vi.spyOn(profileService, 'viewProfile').mockResolvedValue({ success: true, data: { ...profile, country: 'GB' } });
-    renderWithProviders(<QuickOrder />, { auth: createMockAuth({}, ['CUSTOMER']) });
+    renderWithProviders(<QuickOrder />);
     expect(await screen.findByLabelText('Country')).toHaveValue('GB');
   });
 
   it('starts from US without a saved country', async () => {
     vi.spyOn(profileService, 'viewProfile').mockResolvedValue({ success: false, error: { message: 'down', status: 503 } });
-    renderWithProviders(<QuickOrder />, { auth: createMockAuth({}, ['CUSTOMER']) });
+    renderWithProviders(<QuickOrder />);
     expect(await screen.findByLabelText('Country')).toHaveValue('US');
   });
 });
@@ -102,7 +102,7 @@ describe('all orders (admin)', () => {
         data: { orders: [order('ORD-1013', 'carol'), order('ORD-1002', 'bob'), order('ORD-0999', null)], totalPages: 2 },
       });
     });
-    renderWithProviders(<OrderHistory />, { auth: createMockAuth({}, ['ADMIN']) });
+    renderWithProviders(<OrderHistory />);
     const filter = await screen.findByLabelText('Customer Filter');
     await waitFor(() => {
       const options = Array.from((filter as HTMLSelectElement).options).map((o) => o.textContent);
@@ -125,7 +125,7 @@ describe('all orders (admin)', () => {
       }),
     );
     vi.spyOn(orderService, 'browseOrderHistory').mockResolvedValue({ success: true, data: { orders: [order('ORD-1', 'alice')] } });
-    renderWithProviders(<OrderHistory />, { auth: createMockAuth({}, ['ADMIN']) });
+    renderWithProviders(<OrderHistory />);
     await userEvent.type(await screen.findByPlaceholderText('Enter order number...'), '1');
 
     deliverCustomers(['alice', 'bob']);
@@ -134,21 +134,5 @@ describe('all orders (admin)', () => {
     await waitFor(() => {
       expect(Array.from(filter.options).map((o) => o.textContent)).toEqual(['All customers', 'alice', 'bob']);
     });
-  });
-
-  it('does not ask a customer for the list of customers', async () => {
-    const customers = vi.spyOn(adminService, 'browseCustomers');
-    vi.spyOn(orderService, 'browseOrderHistory').mockResolvedValue({ success: true, data: { orders: [order('ORD-1', 'alice')] } });
-    renderWithProviders(<OrderHistory />, { auth: createMockAuth({}, ['CUSTOMER']) });
-    expect(await screen.findByText('ORD-1')).toBeInTheDocument();
-    expect(customers).not.toHaveBeenCalled();
-  });
-
-  it('offers a customer neither the filter nor the customer column', async () => {
-    vi.spyOn(orderService, 'browseOrderHistory').mockResolvedValue({ success: true, data: { orders: [order('ORD-1', 'alice')] } });
-    renderWithProviders(<OrderHistory />, { auth: createMockAuth({}, ['CUSTOMER']) });
-    expect(await screen.findByText('ORD-1')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Customer Filter')).not.toBeInTheDocument();
-    expect(screen.queryByText('Customer')).not.toBeInTheDocument();
   });
 });

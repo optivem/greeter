@@ -1,6 +1,6 @@
 # Runbook: roll back production
 
-Rolling back means putting the Cloud Run traffic back on the revisions that served before. It never touches the database: migrations are expand-contract, so the previous release runs on the new schema ([CONTRIBUTING.md](../../CONTRIBUTING.md), rollback-safety table). Keycloak is shared by every flavor and is not rolled back either.
+Rolling back means putting the Cloud Run traffic back on the revisions that served before. It never touches the database: migrations are expand-contract, so the previous release runs on the new schema ([CONTRIBUTING.md](../../CONTRIBUTING.md), rollback-safety table).
 
 ## Automatic: a failed deploy
 

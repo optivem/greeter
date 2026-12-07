@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /** B-PRG 4.3: every response carries the security headers set in SecurityConfig. */
 @WebMvcTest(HealthController.class)
 @ActiveProfiles("test")
-@Import({SecurityConfig.class, ProblemDetailSecurityHandlers.class})
+@Import(SecurityConfig.class)
 class SecurityHeadersTest {
 
     @Autowired

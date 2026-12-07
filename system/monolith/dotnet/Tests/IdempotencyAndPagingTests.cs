@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -18,8 +17,8 @@ namespace MyCompany.MyGreeter.Monolith.Tests;
 /// </summary>
 public class IdempotencyAndPagingTests : IClassFixture<ShopWebApplicationFactory>
 {
-    // ShopWebApplicationFactory mints tokens for this subject.
-    private const string Owner = "test-user";
+    // Every request is made by the public caller.
+    private const string Owner = "public";
     private const string StoredOrderNumber = "ORD-IDEMPOTENT";
     private const string Key = "idempotency-tests-key";
     private const string RequestBody = "{\"sku\":\"BOOK-123\",\"quantity\":2,\"country\":\"US\"}";
@@ -48,11 +47,10 @@ public class IdempotencyAndPagingTests : IClassFixture<ShopWebApplicationFactory
         }
     }
 
-    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string role, string? body = null, string? key = null)
+    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string? body = null, string? key = null)
     {
         await Seed();
         var request = new HttpRequestMessage(method, path);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _factory.CreateToken(role));
         if (body != null)
             request.Content = new StringContent(body, Encoding.UTF8, "application/json");
         if (key != null)
@@ -66,7 +64,7 @@ public class IdempotencyAndPagingTests : IClassFixture<ShopWebApplicationFactory
     [Fact]
     public async Task ReplayWithTheSameRequestAnswersLikeTheFirstCall()
     {
-        var response = await Send(HttpMethod.Post, "/api/orders", "CUSTOMER", RequestBody, Key);
+        var response = await Send(HttpMethod.Post, "/api/orders", RequestBody, Key);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal($"/api/orders/{StoredOrderNumber}", response.Headers.Location?.OriginalString);
@@ -76,7 +74,7 @@ public class IdempotencyAndPagingTests : IClassFixture<ShopWebApplicationFactory
     [Fact]
     public async Task ReplayWithADifferentRequestIsUnprocessable()
     {
-        var response = await Send(HttpMethod.Post, "/api/orders", "CUSTOMER",
+        var response = await Send(HttpMethod.Post, "/api/orders",
             "{\"sku\":\"BOOK-123\",\"quantity\":3,\"country\":\"US\"}", Key);
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
@@ -87,7 +85,7 @@ public class IdempotencyAndPagingTests : IClassFixture<ShopWebApplicationFactory
     [Fact]
     public async Task KeyLongerThan255CharactersIsAFieldError()
     {
-        var response = await Send(HttpMethod.Post, "/api/orders", "CUSTOMER", RequestBody, new string('k', 256));
+        var response = await Send(HttpMethod.Post, "/api/orders", RequestBody, new string('k', 256));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         var error = (await Json(response)).GetProperty("errors")[0];
@@ -99,7 +97,7 @@ public class IdempotencyAndPagingTests : IClassFixture<ShopWebApplicationFactory
     [InlineData("/api/coupons")]
     public async Task ListsDefaultToTheFirstPageOf50(string path)
     {
-        var response = await Send(HttpMethod.Get, path, "ADMIN");
+        var response = await Send(HttpMethod.Get, path);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await Json(response);
@@ -116,7 +114,7 @@ public class IdempotencyAndPagingTests : IClassFixture<ShopWebApplicationFactory
     [InlineData("/api/coupons?page=0", "page", "Page must be 1 or greater")]
     public async Task InvalidPagingIsAFieldError(string path, string field, string message)
     {
-        var response = await Send(HttpMethod.Get, path, "ADMIN");
+        var response = await Send(HttpMethod.Get, path);
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         var error = (await Json(response)).GetProperty("errors")[0];

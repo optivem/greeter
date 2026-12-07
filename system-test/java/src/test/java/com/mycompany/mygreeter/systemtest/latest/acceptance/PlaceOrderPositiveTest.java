@@ -302,7 +302,6 @@ class PlaceOrderPositiveTest extends BaseAcceptanceTest {
         scenario
                 .given().order()
                     .withIdempotencyKey("ORDER-KEY")
-                .and().loggedInAsCustomer()
                 .when().placeOrder()
                     .withOrderNumber("REPLAYED-ORDER")
                     .withIdempotencyKey("ORDER-KEY")
@@ -316,7 +315,6 @@ class PlaceOrderPositiveTest extends BaseAcceptanceTest {
     void placingTheSameOrderTwiceWithoutAnIdempotencyKeyShouldCreateTwoOrders() {
         scenario
                 .given().order()
-                .and().loggedInAsCustomer()
                 .when().placeOrder()
                     .withOrderNumber("SECOND-ORDER")
                 .then().shouldSucceed()

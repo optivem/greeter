@@ -14,9 +14,6 @@ using Optivem.Testing;
 using Dsl.Core.Shared;
 using Driver.Adapter.External.Clock;
 using Driver.Adapter.External.Tax;
-using Driver.Adapter.External.Identity;
-using Driver.Port.External.Identity;
-using Dsl.Core.External.Identity;
 using MyCompany.MyGreeter.SystemTest.Channel;
 
 namespace Dsl.Core;
@@ -24,115 +21,18 @@ namespace Dsl.Core;
 public class UseCaseDsl : IAsyncDisposable
 {
     private const string StaticChannel = ChannelType.API;
-    private const string AdminFirstName = "Test";
-    private const string AdminLastName = "Admin";
 
     private readonly UseCaseContext _context;
     private readonly Configuration _configuration;
     private readonly Dictionary<string, MyGreeterDsl> _shops = new();
-    private UserIdentity _identity = UserIdentity.Default;
     private ErpDsl? _erp;
     private TaxDsl? _tax;
     private ClockDsl? _clock;
-    private IIdentityProviderDriver? _identityProvider;
-    private IdentityProviderDsl? _identityProviderDsl;
-    private UserIdentity? _admin;
 
     public UseCaseDsl(Configuration configuration)
     {
         _context = new UseCaseContext(configuration.ExternalSystemMode);
         _configuration = configuration;
-    }
-
-    /// <summary>
-    /// Creates a customer account of this scenario's own (customer role, no saved profile, no orders), removed again
-    /// when this DSL is disposed.
-    /// </summary>
-    /// <param name="email">null for a unique address</param>
-    public async Task<UserIdentity> NewCustomerAsync(string firstName, string lastName, string? email)
-    {
-        _identityProvider ??= new KeycloakIdentityProviderDriver(_configuration.KeycloakBaseUrl);
-        return UserIdentity.Customer(await _identityProvider.CreateCustomerAsync(firstName, lastName, email));
-    }
-
-    /// <summary>
-    /// A visitor signs up through the shop (UC-013, the UI channel only): the identity provider's registration form
-    /// creates the account, with this name and shipping country. It is removed again when this DSL is disposed.
-    /// </summary>
-    /// <param name="email">null for a unique address</param>
-    public async Task<UserIdentity> SignedUpCustomerAsync(string firstName, string lastName, string? email,
-        string country, Channel channel)
-    {
-        _identityProvider ??= new KeycloakIdentityProviderDriver(_configuration.KeycloakBaseUrl);
-        var account = _identityProvider.NewAccountCredentials();
-        try
-        {
-            var shop = await MyGreeter(ChannelMode.Dynamic, channel);
-            (await shop.SignUp()
-                .Account(account.Username, account.Password)
-                .Email(email ?? _identityProvider.NewAccountEmail(account))
-                .Name(firstName, lastName)
-                .Country(country)
-                .Execute())
-                .ShouldSucceed();
-        }
-        finally
-        {
-            await RemoveOnDisposeAsync(account);
-        }
-        return UserIdentity.Customer(account);
-    }
-
-    /// <summary>Also when the form was submitted but the shop never showed the customer signed in; no account, nothing to do.</summary>
-    private async Task RemoveOnDisposeAsync(UserAccount account)
-    {
-        try
-        {
-            await _identityProvider!.DeleteOnDisposeAsync(account.Username);
-        }
-        catch (InvalidOperationException e)
-        {
-            Console.WriteLine($"No account {account.Username} to remove after the sign-up: {e.Message}");
-        }
-    }
-
-    /// <summary>Creates an admin account of this scenario's own (admin role), removed again when this DSL is disposed.</summary>
-    /// <param name="email">null for a unique address</param>
-    public async Task<UserIdentity> NewAdminAsync(string firstName, string lastName, string? email)
-    {
-        _identityProvider ??= new KeycloakIdentityProviderDriver(_configuration.KeycloakBaseUrl);
-        return UserIdentity.Admin(await _identityProvider.CreateAdminAsync(firstName, lastName, email));
-    }
-
-    /// <summary>
-    /// This scenario's admin, created the first time it is needed: who admin-only operations run as, unless another
-    /// identity is selected.
-    /// </summary>
-    public async Task<UserIdentity> AdminAsync()
-    {
-        _admin ??= await NewAdminAsync(AdminFirstName, AdminLastName, null);
-        return _admin.Value;
-    }
-
-    /// <summary>Selects who MyGreeter operations are performed as, until changed again.</summary>
-    public void ActAs(UserIdentity identity)
-    {
-        _identity = identity;
-    }
-
-    /// <summary>Runs <paramref name="action"/> as <paramref name="identity"/>, then acts as before again.</summary>
-    public async Task<T> ActingAsAsync<T>(UserIdentity identity, Func<Task<T>> action)
-    {
-        var previous = _identity;
-        ActAs(identity);
-        try
-        {
-            return await action();
-        }
-        finally
-        {
-            ActAs(previous);
-        }
     }
 
     public async Task<MyGreeterDsl> MyGreeter(ChannelMode mode, Channel channel)
@@ -151,11 +51,9 @@ public class UseCaseDsl : IAsyncDisposable
         if (!_shops.TryGetValue(channelType, out var shop))
         {
             var driver = await CreateMyGreeterDriverForChannelAsync(channelType);
-            driver.UseScenarioAdmin(AdminAsync);
             shop = await MyGreeterDsl.CreateAsync(driver, _context);
             _shops[channelType] = shop;
         }
-        shop.ActAs(_identity);
         return shop;
     }
 
@@ -179,15 +77,13 @@ public class UseCaseDsl : IAsyncDisposable
 
     public ClockDsl Clock() => GetOrCreate(ref _clock, () => new ClockDsl(CreateClockDriver(), _context));
 
-    public IdentityProviderDsl IdentityProvider() => GetOrCreate(ref _identityProviderDsl, () => new IdentityProviderDsl(
-        _identityProvider ??= new KeycloakIdentityProviderDriver(_configuration.KeycloakBaseUrl), _context));
 
     private async Task<IMyGreeterDriver> CreateMyGreeterDriverForChannelAsync(string channelType)
     {
         return channelType switch
         {
-            ChannelType.UI => await MyGreeterUiDriver.CreateAsync(_configuration.MyGreeterUiBaseUrl, _configuration.KeycloakBaseUrl),
-            ChannelType.API => new MyGreeterApiDriver(_configuration.MyGreeterApiBaseUrl, _configuration.KeycloakBaseUrl),
+            ChannelType.UI => await MyGreeterUiDriver.CreateAsync(_configuration.MyGreeterUiBaseUrl),
+            ChannelType.API => new MyGreeterApiDriver(_configuration.MyGreeterApiBaseUrl),
             _ => throw new InvalidOperationException($"Unknown channel type: {channelType}")
         };
     }
@@ -236,9 +132,6 @@ public class UseCaseDsl : IAsyncDisposable
         if (_clock != null)
             await _clock.DisposeAsync();
 
-        // Last: the shops' browser sessions may still be signed in as a created customer.
-        if (_identityProvider != null)
-            await _identityProvider.DisposeAsync();
 
         ChannelContext.Clear();
 

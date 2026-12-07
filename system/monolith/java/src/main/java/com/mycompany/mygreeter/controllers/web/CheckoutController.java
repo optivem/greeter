@@ -1,6 +1,5 @@
 package com.mycompany.mygreeter.controllers.web;
 
-import com.mycompany.mygreeter.config.CurrentUserResolver;
 import com.mycompany.mygreeter.controllers.web.storefront.Cart;
 import com.mycompany.mygreeter.controllers.web.storefront.CheckoutPlacer;
 import com.mycompany.mygreeter.controllers.web.storefront.CheckoutResult;
@@ -19,7 +18,6 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,13 +56,13 @@ public class CheckoutController {
     }
 
     @GetMapping("/checkout")
-    public String checkout(HttpSession session, Authentication authentication, Model model) {
+    public String checkout(HttpSession session, Model model) {
         var cart = Cart.of(session);
         // An empty cart has nothing to check out (UC-009 3a).
         if (cart.isEmpty()) {
             return REDIRECT_CART;
         }
-        var profile = loadProfile(CurrentUserResolver.resolve(authentication));
+        var profile = loadProfile(CurrentUser.PUBLIC);
         var saved = ShippingAddresses.savedAddressOf(profile);
         // "Ship to a different address" starts from the customer's own names, with the address left to fill in.
         var address = ShippingAddresses.empty();
@@ -85,12 +83,12 @@ public class CheckoutController {
                                      @RequestParam(required = false, defaultValue = "") String country,
                                      @RequestParam(required = false) String saveAsDefault,
                                      @RequestParam(required = false, defaultValue = "") String couponCode,
-                                     HttpSession session, Authentication authentication, Model model) {
+                                     HttpSession session, Model model) {
         var cart = Cart.of(session);
         if (cart.isEmpty()) {
             return REDIRECT_CART;
         }
-        var user = CurrentUserResolver.resolve(authentication);
+        var user = CurrentUser.PUBLIC;
         var saved = ShippingAddresses.savedAddressOf(loadProfile(user));
         var choice = saved != null && SAVED.equals(addressChoice) ? SAVED : OTHER;
         var entered = new ShippingAddress(firstName, lastName, street, postalCode, city, country);

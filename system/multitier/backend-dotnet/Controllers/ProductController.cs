@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyCompany.MyGreeter.Backend.Core.Services;
 
@@ -6,7 +5,6 @@ namespace MyCompany.MyGreeter.Backend.Controllers;
 
 /// <summary>The catalog is public: every route is reachable without signing in.</summary>
 [ApiController]
-[AllowAnonymous]
 [Route("api/products")]
 public class ProductController : ControllerBase
 {

@@ -15,10 +15,4 @@ public interface GivenProfile extends GivenStep {
     GivenProfile withCity(String city);
 
     GivenProfile withCountry(String country);
-
-    /** The profile is saved by the default customer (customer1). */
-    GivenProfile savedByCustomer();
-
-    /** The profile is saved by the customer known in this scenario by the given alias. */
-    GivenProfile savedByCustomer(String alias);
 }

@@ -24,8 +24,8 @@ public static class HealthProbes
 
     public static WebApplication MapShopHealthProbes(this WebApplication app)
     {
-        app.MapHealthChecks(LivenessPath, Options(_ => false)).AllowAnonymous();
-        app.MapHealthChecks(ReadinessPath, Options(check => check.Tags.Contains(ReadyTag))).AllowAnonymous();
+        app.MapHealthChecks(LivenessPath, Options(_ => false));
+        app.MapHealthChecks(ReadinessPath, Options(check => check.Tags.Contains(ReadyTag)));
         return app;
     }
 

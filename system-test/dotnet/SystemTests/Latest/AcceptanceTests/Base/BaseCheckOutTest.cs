@@ -22,7 +22,7 @@ public abstract class BaseCheckOutTest : BaseManageCartTest
             .And().Country().WithLiteralCode("DE").WithTaxRate("0.19")
             .And().Country().WithLiteralCode("GB").WithTaxRate("0.20");
 
-    /// <summary>Given the background, the user is logged in as a customer whose saved shipping address is this one.</summary>
+    /// <summary>Given the background, the customer's saved shipping address is this one.</summary>
     protected IGivenStage GivenTheCatalogAndSavedAddress(Channel channel, Address address)
         => GivenTheCatalogAndTaxRates(channel)
             .And().Profile()
@@ -32,8 +32,7 @@ public abstract class BaseCheckOutTest : BaseManageCartTest
             .WithPostalCode(address.PostalCode)
             .WithCity(address.City)
             .WithCountry(address.Country)
-            .SavedByCustomer()
-            .And().LoggedInAsCustomer();
+            .And();
 
     /// <summary>A shipping address, written in the specs as "Ana Novak, Main St 1, 10115 Berlin, DE".</summary>
     public record Address(string FirstName, string LastName, string Street, string PostalCode, string City, string Country)

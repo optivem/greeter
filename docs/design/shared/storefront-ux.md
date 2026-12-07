@@ -34,7 +34,7 @@ Behaviour, business rules and acceptance criteria live in the use cases ([index]
 **Non-goals (for now):**
 
 - **Multi-line orders in the domain.** An order is still one SKU and a quantity (`PlaceOrderRequest`). Checkout places one order per cart line (see §6.5).
-- Payments, wishlists, reviews and ratings, recommendations, accounts beyond Keycloak, and real product photos.
+- Payments, wishlists, reviews and ratings, recommendations, user accounts, and real product photos.
 
 ## 2. Sitemap and routes
 
@@ -44,18 +44,18 @@ Behaviour, business rules and acceptance criteria live in the use cases ([index]
 | `/?q=&category=&brand=&sort=` | Catalog, filtered | anonymous | Query string only, so it can be bookmarked and server-rendered |
 | `/products/{sku}` | Product detail | anonymous | 404 page when the ERP doesn't know the SKU |
 | `/cart` | Cart | anonymous | |
-| `/checkout` | Checkout | **customer** | Anonymous visitors are sent to Keycloak, then back to `/checkout` |
+| `/checkout` | Checkout | **customer** | Anonymous visitors can check out (sign-in was removed) |
 | `/checkout/confirmation` | Order confirmation | **customer** | Shows the order numbers just created |
 | `/new-order` | Quick order (by SKU) | **customer** | Today's New Order form, unchanged. **Test contract.** |
 | `/order-history` | My orders | **logged in** | Unchanged contract, restyled |
 | `/order-details/{orderNumber}` | Order details | **logged in** | Unchanged contract, restyled |
 | `/admin-coupons` | Admin › Coupons | **admin** | Unchanged contract, restyled |
-| `/sign-in` | Starts login | anonymous | Redirects to Keycloak and returns to `returnUrl` (default `/`) |
+| `/sign-in` | Starts login | anonymous | Removed (sign-in was dropped) |
 
 Auth rules:
 
-- The protected routes behave **exactly as today**. An anonymous request goes straight to the Keycloak login form (the test `assertLoginRequiredFor` relies on this). A logged-in user without the needed role gets the existing refusal: a 403 from the server-rendered UIs, or the "Not authorized" `h1` in the SPA.
-- The public routes (`/`, `/products/*`, `/cart`) never redirect to Keycloak. When a session already exists, they show the signed-in header.
+- The protected routes behave **exactly as today**. An anonymous request (sign-in was removed, so there is no login form). A logged-in user without the needed role gets the existing refusal: a 403 from the server-rendered UIs, or the "Not authorized" `h1` in the SPA.
+- The public routes (`/`, `/products/*`, `/cart`) never redirect. When a session already exists, they show the signed-in header.
 - SPA: `AuthGate` stops wrapping the whole app in `RequireAuth`. It loads any existing session silently, and protected routes wrap themselves in `RequireAuth`.
 - Backends: `GET /api/products` and `GET /api/products/{sku}` are `permitAll`. Everything else stays as it is.
 
@@ -260,7 +260,7 @@ The server-rendered monoliths call their own service layer directly; the HTTP AP
 
 ### 6.4 Sign-in round trip
 
-`/sign-in?returnUrl=…` (or an SPA `signinRedirect({ state: returnUrl })`) goes to Keycloak and comes back to `returnUrl`. A protected route reached anonymously redirects to the login form directly, as today. The cart survives login: the SPA keeps it in `localStorage`, and the server-rendered UIs must keep the session cart when the session ID rotates after login.
+`/sign-in?returnUrl=…` (or an SPA `signinRedirect({ state: returnUrl })`) (removed with sign-in) went to the identity provider and came back to `returnUrl`. A protected route reached anonymously redirects to the login form directly, as today. The cart survives login: the SPA keeps it in `localStorage`, and the server-rendered UIs must keep the session cart when the session ID rotates after login.
 
 ### 6.5 Checkout semantics
 
@@ -276,9 +276,8 @@ The system-test UI drivers use these selectors in Java, .NET and TypeScript (`sy
 
 - `a[href='/new-order']`, `a[href='/order-history']` and `a[href='/admin-coupons']` are **visible** after login on `/`. `a[href='/order-history']` is also the "home ready" selector.
 - `#root` (SPA detection).
-- Keycloak: `#username`, `#password`, `#kc-login`.
 - `h1:has-text('Not authorized')` (SPA refusal). The server-rendered UIs return a 403 status.
-- Anonymous requests to `/new-order`, `/order-details/{orderNumber}`, `/order-history` and `/admin-coupons` land on the Keycloak form.
+- Anonymous requests to `/new-order`, `/order-details/{orderNumber}`, `/order-history` and `/admin-coupons` no longer redirect to a login form.
 
 **Notifications**
 
@@ -309,21 +308,21 @@ The system-test UI drivers use these selectors in Java, .NET and TypeScript (`sy
 
 ### 7.1 The one driver change this requires
 
-Today `openHomePage()` navigates to `/` and waits for **either** the Keycloak form **or** `a[href='/order-history']`, because the whole app currently forces login. With an anonymous storefront neither appears for a fresh session: no redirect happens, and the "My orders" link only shows after login. So `openHomePage()` in all three languages changes as follows:
+Today `openHomePage()` navigates to `/` and waits for the login form or `a[href='/order-history']`, because the whole app currently forces login. With an anonymous storefront neither appears for a fresh session: no redirect happens, and the "My orders" link only shows after login. So `openHomePage()` in all three languages changes as follows:
 
 1. Navigate to `/`.
 2. If a login is configured and `[data-testid='sign-in']` is visible, click it.
 3. `ensureLoggedIn(HOME_READY_SELECTOR)` as before.
 
-The change lives in `MyGreeterUiClient` (Java), its .NET and TS equivalents, and `KeycloakUiLogin`. It ships **in the same commit** as the first UI that drops the global login.
+The change lives in `MyGreeterUiClient` (Java), its .NET and TS equivalents. It ships **in the same commit** as the first UI that drops the global login.
 
 ## 8. Customer profile and tax country
 
 Decided 2026-11-07 and built as a domain change: UC-001 takes the tax country from the shipping address (BR-5).
 
-- **Profile fields:** first name, last name, email (read-only, from Keycloak), and a shipping address of street, postal code, city and country.
+- **Profile fields:** first name, last name, email, and a shipping address of street, postal code, city and country.
 - **Where it's edited:** `/account` ("My account › Profile & address"). The selectors are `First Name`, `Last Name`, `Street`, `Postal Code`, `City`, `Profile Country` and `Save Profile`.
-- **Profile API:** `GET`/`PUT /api/account/profile` (keyed by the Keycloak subject; email from the token).
+- **Profile API:** `GET`/`PUT /api/account/profile` (sign-in was removed, so there is no subject to key it by).
 - **Tax:** the tax rate comes from the **shipping address country** (today's tax stubs: US 0%, DE 19%, GB 20%). Checkout has no separate country field. Order details show the shipping address alongside `Display Country`.
 - **Quick order (`/new-order`)** keeps its `Country` field, prefilled from the profile's country (UC-001 extension 1a, UC-010 BR-5). Place Order also takes a full shipping address (`shippingAddress` on `POST /api/orders`, used by checkout); Quick order sends only the country, so the test contract stays stable.
 - **Admin orders:** for an admin, `/order-history` lists **every customer's orders**. It has a Customer column (which exists today) and a **customer filter** (`aria-label="Customer Filter"`, "All customers" by default, backed by `GET /api/orders?customer=`). It sits under Admin › All orders in the admin sidebar. The route and the existing selectors are unchanged.

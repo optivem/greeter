@@ -3,8 +3,7 @@ namespace MyCompany.MyGreeter.Monolith.Api.Security;
 /// <summary>
 /// Security headers on every response (B-PRG 4.3), the twin of the Java backends' Spring Security header config.
 /// The pages carry inline scripts and style attributes, hence 'unsafe-inline'; everything they load (Bootstrap, the
-/// self-hosted font, images) is served from this app. form-action is left out on purpose: browsers apply it to the
-/// redirect to Keycloak that follows the logout form.
+/// self-hosted font, images) is served from this app.
 /// HSTS goes on every response because TLS ends at the Cloud Run front and the app itself only sees http.
 /// </summary>
 public static class SecurityHeaders

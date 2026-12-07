@@ -21,9 +21,6 @@ public interface WhenCheckOut extends WhenStep {
     /** Proceeds to checkout from the cart instead of opening the checkout by its address. */
     WhenCheckOut withProceededFromCart();
 
-    /** Proceeds to checkout from the cart, and signs in as a customer when asked to. */
-    WhenCheckOut withProceededFromCartAndSignedIn();
-
     /** Chooses to ship to this address instead of the saved one (the form is open anyway on a first order). */
     WhenCheckOut withShippingAddress(String firstName, String lastName, String street, String postalCode, String city,
                                      String country);

@@ -14,10 +14,7 @@ public class OrderHistoryPage : BasePage
 {
     private const string OrderNumberInputSelector = "[aria-label='Order Number']";
     private const string SearchButtonSelector = "[aria-label='Refresh Order List']";
-    private const string CustomerFilterSelector = "select[aria-label='Customer Filter']";
     /// <summary>A choice after "All customers": the customers have loaded.</summary>
-    private const string LoadedCustomerOptionSelector = CustomerFilterSelector + " option:nth-child(2)";
-    private const string CustomerOptionSelector = CustomerFilterSelector + " option";
     private const string TableRowSelector = "table tbody tr:visible";
     private const string OrderNumberCellSelector = "table tbody tr:visible:has(a) td:first-child";
     private const string HeaderSelector = "table:visible thead th";
@@ -40,7 +37,6 @@ public class OrderHistoryPage : BasePage
     private const string DollarSymbol = "$";
     private const string StatusHeader = "Status";
     private const string NoCustomer = "-";
-    private const string AllCustomers = "All customers";
 
     public OrderHistoryPage(PageClient pageClient) : base(pageClient)
     {
@@ -55,33 +51,6 @@ public class OrderHistoryPage : BasePage
     {
         await PageClient.ClickAsync(SearchButtonSelector);
     }
-
-    /// <summary>
-    /// Whether the page offers a customer filter (an admin's). Waits for the page's filter bar first: in the Next.js and
-    /// React frontends the order history link navigates client-side, so right after the click the previous page may
-    /// still be showing.
-    /// </summary>
-    public async Task<bool> HasCustomerFilterAsync()
-    {
-        await PageClient.WaitForVisibleAsync(OrderNumberInputSelector);
-        return !await PageClient.IsHiddenAsync(CustomerFilterSelector);
-    }
-
-    /// <summary>Chooses this customer (a username), waiting until the filter offers it; the list reloads at once.</summary>
-    public Task SelectCustomerAsync(string username) => PageClient.SelectOptionByLabelAsync(CustomerFilterSelector, username);
-
-    /// <summary>Sets the customer filter back to All customers; the list reloads at once.</summary>
-    public Task SelectAllCustomersAsync() => PageClient.SelectOptionByLabelAsync(CustomerFilterSelector, AllCustomers);
-
-    /// <summary>Waits until the filter offers the customers, then reads its choices as shown.</summary>
-    public async Task<List<string>> ReadCustomerFilterOptionsAsync()
-    {
-        await PageClient.WaitForAttachedAsync(LoadedCustomerOptionSelector);
-        return (await PageClient.ReadAllTextContentsNoWaitAsync(CustomerOptionSelector)).Select(option => option.Trim()).ToList();
-    }
-
-    public async Task<string?> ReadCustomerFilterSelectionAsync()
-        => (await PageClient.ReadSelectedOptionLabelAsync(CustomerFilterSelector))?.Trim();
 
     /// <summary>Reads the listed order numbers; the table holds a single linkless row when there are no orders.</summary>
     public async Task<List<string>> ReadOrderNumbersAsync()
@@ -126,11 +95,6 @@ public class OrderHistoryPage : BasePage
         return orders;
     }
 
-    public async Task<bool> HasCustomerColumnAsync()
-    {
-        await WaitForListAsync();
-        return (await ReadHeadersAsync()).Contains(CustomerHeader);
-    }
 
     /// <summary>The message shown instead of orders, such as "No orders found"; null when orders are listed.</summary>
     public async Task<string?> ReadMessageAsync()

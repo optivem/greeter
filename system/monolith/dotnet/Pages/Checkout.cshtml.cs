@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MyCompany.MyGreeter.Monolith.Api.Security;
@@ -12,7 +11,6 @@ namespace MyCompany.MyGreeter.Monolith.Pages
     /// `/checkout` (customers only, storefront-ux §4.4, UC-009): shipping address, optional coupon and the order
     /// review; places one order per cart line.
     /// </summary>
-    [Authorize(Roles = Roles.Customer)]
     public class CheckoutModel : PageModel
     {
         public const string Saved = "saved";
@@ -73,7 +71,7 @@ namespace MyCompany.MyGreeter.Monolith.Pages
                 return Redirect(CartPath);
             }
 
-            var profile = await LoadProfileAsync(CurrentUserResolver.Resolve(User));
+            var profile = await LoadProfileAsync(CurrentUser.Public);
             SavedAddress = ShippingAddresses.SavedAddressOf(profile);
             Choice = SavedAddress != null ? Saved : Other;
             // "Ship to a different address" starts from the customer's own names, with the address left to fill in.
@@ -100,7 +98,7 @@ namespace MyCompany.MyGreeter.Monolith.Pages
                 return Redirect(CartPath);
             }
 
-            var user = CurrentUserResolver.Resolve(User);
+            var user = CurrentUser.Public;
             SavedAddress = ShippingAddresses.SavedAddressOf(await LoadProfileAsync(user));
             Choice = SavedAddress != null && addressChoice == Saved ? Saved : Other;
             Address = new ShippingAddress

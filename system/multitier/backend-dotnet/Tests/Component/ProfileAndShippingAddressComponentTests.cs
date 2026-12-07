@@ -1,14 +1,12 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyCompany.MyGreeter.Backend.Data;
-using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
@@ -30,7 +28,6 @@ public class ProfileAndShippingAddressComponentTests : IClassFixture<WebApplicat
     {
         _factory = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseTestAuth();
             builder.ConfigureServices(services =>
             {
                 var descriptor = services.SingleOrDefault(
@@ -45,15 +42,9 @@ public class ProfileAndShippingAddressComponentTests : IClassFixture<WebApplicat
         });
     }
 
-    /// <summary>A fresh subject per test, so tests sharing the in-memory database never see each other's profile.</summary>
-    private static string NewCustomerToken() =>
-        TestAuth.CustomerTokenWithAccount($"customer-{Guid.NewGuid()}", "customer1@example.com", "Ana", "Novak");
-
-    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string? token, string? body = null)
+    private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string? body = null)
     {
         var request = new HttpRequestMessage(method, path);
-        if (token != null)
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         if (body != null)
             request.Content = new StringContent(body, Encoding.UTF8, "application/json");
         return await _factory.CreateClient().SendAsync(request);
@@ -67,53 +58,17 @@ public class ProfileAndShippingAddressComponentTests : IClassFixture<WebApplicat
             .ToDictionary(e => e.GetProperty("field").GetString()!, e => e.GetProperty("message").GetString()!);
 
     [Fact]
-    public async Task ViewProfile_WithoutSavedProfileAnswersWithTheAccountNamesAndEmail()
-    {
-        var response = await Send(HttpMethod.Get, "/api/account/profile", NewCustomerToken());
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = await Json(response);
-        Assert.Equal("Ana", body.GetProperty("firstName").GetString());
-        Assert.Equal("Novak", body.GetProperty("lastName").GetString());
-        Assert.Equal("customer1@example.com", body.GetProperty("email").GetString());
-        Assert.Equal(JsonValueKind.Null, body.GetProperty("street").ValueKind);
-        Assert.Equal(JsonValueKind.Null, body.GetProperty("country").ValueKind);
-    }
-
-    [Fact]
-    public async Task ViewProfile_WithoutSavedProfileAnswersWithTheCountryChosenAtSignUp()
-    {
-        var token = TestAuth.CreateToken(["CUSTOMER"], subject: $"customer-{Guid.NewGuid()}",
-            extraClaims: new Dictionary<string, string> { ["email"] = "ana@example.com", ["country"] = "GB" });
-
-        var body = await Json(await Send(HttpMethod.Get, "/api/account/profile", token));
-
-        Assert.Equal("GB", body.GetProperty("country").GetString());
-        Assert.Equal(JsonValueKind.Null, body.GetProperty("street").ValueKind);
-    }
-
-    [Fact]
-    public async Task ViewProfile_WithoutTokenIsUnauthorized()
-    {
-        var response = await Send(HttpMethod.Get, "/api/account/profile", null);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-    }
-
-    [Fact]
     public async Task UpdateProfile_SavesTheProfileAndAnswersWithIt()
     {
-        var token = NewCustomerToken();
-
-        var update = await Send(HttpMethod.Put, "/api/account/profile", token,
+        var update = await Send(HttpMethod.Put, "/api/account/profile",
             "{\"firstName\":\" Ana \",\"lastName\":\"Novak\",\"street\":\"1 High St\",\"postalCode\":\"SW1A 1AA\",\"city\":\"London\",\"country\":\"GB\"}");
 
         Assert.Equal(HttpStatusCode.OK, update.StatusCode);
         var saved = await Json(update);
         Assert.Equal("Ana", saved.GetProperty("firstName").GetString());
-        Assert.Equal("customer1@example.com", saved.GetProperty("email").GetString());
+        Assert.Equal(JsonValueKind.Null, saved.GetProperty("email").ValueKind);
 
-        var viewed = await Json(await Send(HttpMethod.Get, "/api/account/profile", token));
+        var viewed = await Json(await Send(HttpMethod.Get, "/api/account/profile"));
         Assert.Equal("1 High St", viewed.GetProperty("street").GetString());
         Assert.Equal("SW1A 1AA", viewed.GetProperty("postalCode").GetString());
         Assert.Equal("London", viewed.GetProperty("city").GetString());
@@ -123,7 +78,7 @@ public class ProfileAndShippingAddressComponentTests : IClassFixture<WebApplicat
     [Fact]
     public async Task UpdateProfile_ReportsEveryEmptyOrBlankField()
     {
-        var response = await Send(HttpMethod.Put, "/api/account/profile", NewCustomerToken(),
+        var response = await Send(HttpMethod.Put, "/api/account/profile",
             "{\"firstName\":null,\"lastName\":\"\",\"street\":\"   \",\"city\":\" \",\"country\":\"\"}");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
@@ -145,7 +100,7 @@ public class ProfileAndShippingAddressComponentTests : IClassFixture<WebApplicat
     [InlineData("de")]
     public async Task UpdateProfile_RejectsAnUnsupportedCountry(string country)
     {
-        var response = await Send(HttpMethod.Put, "/api/account/profile", NewCustomerToken(),
+        var response = await Send(HttpMethod.Put, "/api/account/profile",
             ValidProfile.Replace("\"DE\"", $"\"{country}\""));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
@@ -156,21 +111,20 @@ public class ProfileAndShippingAddressComponentTests : IClassFixture<WebApplicat
     [Fact]
     public async Task UpdateProfile_RejectedChangeLeavesTheSavedProfile()
     {
-        var token = NewCustomerToken();
-        await Send(HttpMethod.Put, "/api/account/profile", token, ValidProfile);
+        await Send(HttpMethod.Put, "/api/account/profile", ValidProfile);
 
-        var rejected = await Send(HttpMethod.Put, "/api/account/profile", token,
+        var rejected = await Send(HttpMethod.Put, "/api/account/profile",
             ValidProfile.Replace("\"Main St 1\"", "\"\""));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, rejected.StatusCode);
-        var viewed = await Json(await Send(HttpMethod.Get, "/api/account/profile", token));
+        var viewed = await Json(await Send(HttpMethod.Get, "/api/account/profile"));
         Assert.Equal("Main St 1", viewed.GetProperty("street").GetString());
     }
 
     [Fact]
     public async Task PlaceOrder_ReportsEveryEmptyShippingAddressFieldWithTheOtherFieldErrors()
     {
-        var response = await Send(HttpMethod.Post, "/api/orders", TestAuth.CustomerToken,
+        var response = await Send(HttpMethod.Post, "/api/orders",
             "{\"sku\":\"BOOK-123\",\"quantity\":0,\"shippingAddress\":" +
             "{\"firstName\":\"\",\"lastName\":\" \",\"street\":null,\"postalCode\":\"\",\"city\":\"   \",\"country\":\"\"}}");
 
@@ -192,7 +146,7 @@ public class ProfileAndShippingAddressComponentTests : IClassFixture<WebApplicat
     [Fact]
     public async Task PlaceOrder_WithoutShippingAddressStillRequiresTheCountry()
     {
-        var response = await Send(HttpMethod.Post, "/api/orders", TestAuth.CustomerToken,
+        var response = await Send(HttpMethod.Post, "/api/orders",
             "{\"sku\":\"BOOK-123\",\"quantity\":1,\"country\":\"  \"}");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);

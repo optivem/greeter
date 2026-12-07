@@ -6,15 +6,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
 /**
- * Adds what the layout's header, footer and account sidebar need to every rendered page: the signed-in user,
- * the cart badge count, the catalog's categories and the current address (for "Sign in" to return to).
+ * Adds what the layout's header, footer and account sidebar need to every rendered page: the cart badge
+ * count, the catalog's categories and the current address.
  * Redirects and API responses are left alone.
  */
 public class StorefrontModelInterceptor implements HandlerInterceptor {
@@ -37,7 +36,6 @@ public class StorefrontModelInterceptor implements HandlerInterceptor {
             return;
         }
         var model = modelAndView.getModel();
-        model.put("storeUser", StoreUser.of(SecurityContextHolder.getContext().getAuthentication()));
         model.put("cartCount", Cart.peek(request).totalQuantity());
         model.putIfAbsent("categories", categories(model.get(PRODUCTS_ATTRIBUTE)));
         model.put("currentPath", request.getRequestURI());

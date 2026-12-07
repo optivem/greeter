@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { AuthContext } from 'react-oidc-context';
 import { CartProvider } from '../../contexts/CartContext';
 import { CART_STORAGE_KEY } from '../../contexts/cart-storage';
 import { NotificationProvider } from '../../contexts/NotificationContext';
@@ -16,7 +15,6 @@ import { profileService } from '../../services/profile-service';
 import type { ProfileResponse, ShippingAddress } from '../../types/api.types';
 import { catalogValue } from '../storefront-fixtures';
 import { CatalogContext } from '../../contexts/catalog-context';
-import { createMockAuth } from '../test-utils';
 
 const ANA: ShippingAddress = { firstName: 'Ana', lastName: 'Novak', street: 'Main St 1', postalCode: '10115', city: 'Berlin', country: 'DE' };
 const JANE: ShippingAddress = { firstName: 'Jane', lastName: 'Brown', street: '1 High St', postalCode: 'SW1A 1AA', city: 'London', country: 'GB' };
@@ -36,21 +34,19 @@ const storedCart = () => JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[
 function renderCheckout(profile: ProfileResponse) {
   vi.spyOn(profileService, 'viewProfile').mockResolvedValue({ success: true, data: profile });
   return render(
-    <AuthContext.Provider value={createMockAuth({}, ['CUSTOMER'])}>
-      <NotificationProvider>
-        <CatalogContext.Provider value={catalogValue()}>
-          <CartProvider>
-            <MemoryRouter initialEntries={['/checkout']}>
-              <Routes>
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/cart" element={<div>cart page</div>} />
-                <Route path="/checkout/confirmation" element={<OrderConfirmation />} />
-              </Routes>
-            </MemoryRouter>
-          </CartProvider>
-        </CatalogContext.Provider>
-      </NotificationProvider>
-    </AuthContext.Provider>,
+    <NotificationProvider>
+      <CatalogContext.Provider value={catalogValue()}>
+        <CartProvider>
+          <MemoryRouter initialEntries={['/checkout']}>
+            <Routes>
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/cart" element={<div>cart page</div>} />
+              <Route path="/checkout/confirmation" element={<OrderConfirmation />} />
+            </Routes>
+          </MemoryRouter>
+        </CartProvider>
+      </CatalogContext.Provider>
+    </NotificationProvider>
   );
 }
 

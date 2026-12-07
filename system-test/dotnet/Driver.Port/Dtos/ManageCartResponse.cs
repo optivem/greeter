@@ -25,8 +25,6 @@ public class ManageCartResponse
 
     public bool? StartShoppingOffered { get; set; }
 
-    /// <summary>Whether the visitor ended up on the login form.</summary>
-    public bool? AskedToSignIn { get; set; }
 
     public record CartLineDto(string Sku, string Title, string UnitPrice, int Quantity, string LineTotal);
 }

@@ -29,12 +29,12 @@ public abstract class BaseDriverTest : BaseConfigurableTest, IAsyncLifetime
 
     protected void SetUpMyGreeterApiDriver()
     {
-        _shopDriver = new MyGreeterApiDriver(_configuration.MyGreeterApiBaseUrl, _configuration.KeycloakBaseUrl);
+        _shopDriver = new MyGreeterApiDriver(_configuration.MyGreeterApiBaseUrl);
     }
 
     protected async Task SetUpMyGreeterUiDriverAsync()
     {
-        _shopDriver = await MyGreeterUiDriver.CreateAsync(_configuration.MyGreeterUiBaseUrl, _configuration.KeycloakBaseUrl);
+        _shopDriver = await MyGreeterUiDriver.CreateAsync(_configuration.MyGreeterUiBaseUrl);
     }
 
     protected void SetUpExternalDrivers()

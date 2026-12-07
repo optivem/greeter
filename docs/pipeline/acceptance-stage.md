@@ -90,8 +90,7 @@ flowchart TD
     artifacts([Gate: artifacts exist?]):::gate
     artifacts -->|images present| rungate{Should Run?}:::conditional
     rungate -->|run| images[Build Shared Images]
-    images --> keycloak[Deploy: Keycloak]
-    keycloak --> stacks[Deploy: Real / Stub Stacks]
+    images --> stacks[Deploy: Real / Stub Stacks]
     stacks --> tests[Run System Tests]
     tests --> tagrc[Tag Release Candidate]
     tagrc --> publish[Publish Git Tag]
@@ -105,8 +104,8 @@ flowchart TD
     classDef conditional fill:#e8f0ff,stroke:#4070c0,color:#1a3a6a;
 ```
 
-- **Build Shared Images** builds Keycloak, db-migrate, simulators and stubs into public GHCR (`ghcr.io/<owner>/<repo>/shop-*`), only when their tree-hash tag is missing, and checks that every image Cloud Run will pull is anonymously pullable.
-- **Deploy: Keycloak** deploys the one Keycloak every flavor and stage shares, and only redeploys when something changed. **Deploy: Real / Stub Stacks** deploys, per stack, the external systems, runs the database migrations (Neon) and deploys the system (monolith) or backend and frontend (multitier), straight from the tested GHCR digests.
+- **Build Shared Images** builds db-migrate, simulators and stubs into public GHCR (`ghcr.io/<owner>/<repo>/shop-*`), only when their tree-hash tag is missing, and checks that every image Cloud Run will pull is anonymously pullable.
+- **Deploy: Real / Stub Stacks** deploys, per stack, the external systems, runs the database migrations (Neon) and deploys the system (monolith) or backend and frontend (multitier), straight from the tested GHCR digests.
 - **Run System Tests** runs the same latest suites as the gate, in the flavor's test language, against the Cloud Run URLs. When the `ACC_DOMAIN` / `E2E_DOMAIN` repo variables are set, multitier-typescript's UI tests use its custom domains instead (see [Environments](../environments.md)).
 - **Tag Release Candidate**, **Publish Git Tag** and **Verify RC Tag** run on `main` only: the tested images get the `<flavor>-v<x.y.z>-rc.N` tag, the git tag is published, and the run fails if the tested SHA ends up with no RC tag.
 
@@ -117,7 +116,6 @@ flowchart TD
 | Gate: artifacts exist? | `preflight` job |
 | Should Run? | `check` job (as the gate's, plus Check Commit on Main) |
 | Build Shared Images | `shared-images` job (`.github/actions/build-shared-images`) |
-| Deploy: Keycloak | `deploy-keycloak` job (`.github/actions/deploy-keycloak`) |
 | Deploy: Real / Stub Stacks | `deploy-stack` job (matrix `real`, `stub`) |
 | Run System Tests | `run` job: Resolve System URLs, checkout, harness setup, Point systems.yaml at the Deployed Stack, one step per suite |
 | Tag Release Candidate | `run` job: Read Base System Version, Compose Prerelease Version, Tag Docker Images for Prerelease |

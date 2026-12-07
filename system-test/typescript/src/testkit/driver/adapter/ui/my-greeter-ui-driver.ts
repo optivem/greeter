@@ -9,23 +9,18 @@ import type { CancelOrderRequest } from '../../port/dtos/CancelOrderRequest.js';
 import type { CancelOrderResponse } from '../../port/dtos/CancelOrderResponse.js';
 import type { DeliverOrderRequest } from '../../port/dtos/DeliverOrderRequest.js';
 import type { DeliverOrderResponse } from '../../port/dtos/DeliverOrderResponse.js';
-import { SIGN_IN as ORDER_SIGN_IN, type ViewOrderRequest } from '../../port/dtos/ViewOrderRequest.js';
+import type { ViewOrderRequest } from '../../port/dtos/ViewOrderRequest.js';
 import type { ViewOrderResponse } from '../../port/dtos/ViewOrderResponse.js';
 import type { SystemError } from '../../port/dtos/errors/SystemError.js';
 import { RESET_FILTERS, type BrowseOrderHistoryRequest } from '../../port/dtos/BrowseOrderHistoryRequest.js';
 import type { BrowseOrderHistoryResponse } from '../../port/dtos/BrowseOrderHistoryResponse.js';
-import type { UserIdentity } from '../../port/user-identity.js';
 import type { PublishCouponRequest } from '../../port/dtos/PublishCouponRequest.js';
 import type { PublishCouponResponse } from '../../port/dtos/PublishCouponResponse.js';
 import type { BrowseCouponsRequest } from '../../port/dtos/BrowseCouponsRequest.js';
 import type { BrowseCouponsResponse } from '../../port/dtos/BrowseCouponsResponse.js';
-import type { BrowseCustomersRequest } from '../../port/dtos/BrowseCustomersRequest.js';
-import type { BrowseCustomersResponse } from '../../port/dtos/BrowseCustomersResponse.js';
-import { SIGN_IN as PROFILE_SIGN_IN, type ViewProfileRequest } from '../../port/dtos/ViewProfileRequest.js';
+import type { ViewProfileRequest } from '../../port/dtos/ViewProfileRequest.js';
 import type { ViewProfileResponse } from '../../port/dtos/ViewProfileResponse.js';
 import type { UpdateProfileRequest } from '../../port/dtos/UpdateProfileRequest.js';
-import type { SignUpRequest } from '../../port/dtos/SignUpRequest.js';
-import type { SignUpResponse } from '../../port/dtos/SignUpResponse.js';
 import type { MyGreeterDriver } from '../../port/my-greeter-driver.js';
 import {
   BRAND_SEPARATOR,
@@ -47,7 +42,6 @@ import {
   INCREASE_QUANTITY,
   REMOVE_LINE,
   REVISIT,
-  SIGN_IN,
   VIEW_CART,
   type ManageCartRequest,
   type ManageCartRequestLineDto,
@@ -58,45 +52,15 @@ import type { CheckAccessibilityRequest } from '../../port/dtos/CheckAccessibili
 import type { CheckAccessibilityResponse } from '../../port/dtos/CheckAccessibilityResponse.js';
 import { OPEN, PROCEED_FROM_CART, type CheckOutRequest } from '../../port/dtos/CheckOutRequest.js';
 import { CART, CHECKOUT, CONFIRMATION, type CheckOutResponse } from '../../port/dtos/CheckOutResponse.js';
-import { TestUsers, testUserOf, type TestUser } from '../shared/client/http/test-user.js';
-import { AUTHENTICATION_REQUIRED, MyGreeterUiClient, PERMISSION_DENIED } from './client/MyGreeterUiClient.js';
+import { MyGreeterUiClient } from './client/MyGreeterUiClient.js';
 import { NewOrderPage } from './client/pages/NewOrderPage.js';
 import type { CouponManagementPage } from './client/pages/CouponManagementPage.js';
 import type { OrderDetailsPage } from './client/pages/OrderDetailsPage.js';
 
 export class MyGreeterUiDriver implements MyGreeterDriver {
   private readonly client: MyGreeterUiClient;
-  private readonly signsIn: boolean;
-  private requestedUser: TestUser | undefined;
-  private anonymous = false;
-  private scenarioAdmin: () => Promise<UserIdentity> = () =>
-    Promise.reject(
-      new Error(
-        "No admin for this admin-only operation: act as an admin, or give the driver the scenario's admin (useScenarioAdmin)",
-      ),
-    );
-
-  constructor(baseUrl: string, browser: Browser, keycloakBaseUrl?: string) {
-    this.client = new MyGreeterUiClient(baseUrl, browser, keycloakBaseUrl);
-    this.signsIn = !!keycloakBaseUrl;
-  }
-
-  actAs(identity: UserIdentity): void {
-    this.anonymous = identity.kind === 'ANONYMOUS';
-    switch (identity.kind) {
-      case 'DEFAULT':
-      case 'ANONYMOUS':
-        this.requestedUser = undefined;
-        break;
-      case 'CUSTOMER':
-      case 'ADMIN':
-        this.requestedUser = testUserOf(identity);
-        break;
-    }
-  }
-
-  useScenarioAdmin(admin: () => Promise<UserIdentity>): void {
-    this.scenarioAdmin = admin;
+  constructor(baseUrl: string, browser: Browser) {
+    this.client = new MyGreeterUiClient(baseUrl, browser);
   }
 
   async goToMyGreeter(_request: GoToMyGreeterRequest): Promise<Result<GoToMyGreeterResponse, SystemError>> {
@@ -110,9 +74,6 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
     if (request.shippingAddress !== undefined && request.shippingAddress !== null) {
       throw notSupportedByUiYet('Placing an order with a shipping address');
     }
-    if (this.anonymous) return this.loginRequired('/new-order');
-
-    await this.runAs(TestUsers.CUSTOMER);
     const pageResult = await this.openNewOrderPage();
     if (!pageResult.success) return failure(pageResult.error);
 
@@ -142,19 +103,8 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
     return failure(notificationResult.error);
   }
 
-  /** The order details are for signed-in users: a visitor is asked to sign in, and signs in as the customer when told to. */
   async viewOrder(request: ViewOrderRequest): Promise<Result<ViewOrderResponse, SystemError>> {
     const orderNumber = request.orderNumber;
-    if (this.anonymous) {
-      if (request.whenAskedToSignIn !== ORDER_SIGN_IN) return this.loginRequiredForOrder(orderNumber);
-      const signedInPage = await this.client.openOrderDetailsPageSigningIn(orderNumber, TestUsers.CUSTOMER);
-      const loadResult = await signedInPage.getLoadResult(orderNumber);
-      if (!loadResult.success) return failure(loadResult.error);
-      return success(await this.readOrderDetails(signedInPage));
-    }
-
-    requireNotSet('whenAskedToSignIn', request.whenAskedToSignIn);
-    await this.runAs(TestUsers.CUSTOMER);
     const detailsResult = await this.openOrderDetails(orderNumber);
     if (!detailsResult.success) return failure(detailsResult.error);
     return success(await this.readOrderDetails(detailsResult.value));
@@ -184,11 +134,6 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
   }
 
   async cancelOrder(request: CancelOrderRequest): Promise<Result<CancelOrderResponse, SystemError>> {
-    if (this.anonymous) {
-      return this.loginRequiredForOrder(request.orderNumber);
-    }
-
-    await this.runAs(TestUsers.CUSTOMER);
     const orderNumber = request.orderNumber;
     const detailsResult = await this.openOrderDetails(orderNumber);
     if (!detailsResult.success) return failure(detailsResult.error);
@@ -201,19 +146,10 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
   }
 
   async deliverOrder(request: DeliverOrderRequest): Promise<Result<DeliverOrderResponse, SystemError>> {
-    if (this.anonymous) {
-      return this.loginRequiredForOrder(request.orderNumber);
-    }
-
-    await this.runAsAdmin();
     const orderNumber = request.orderNumber;
     const detailsResult = await this.openOrderDetails(orderNumber);
     if (!detailsResult.success) return failure(detailsResult.error);
     const detailsPage = detailsResult.value;
-    if ((await detailsPage.isDeliverButtonHidden()) && (await detailsPage.getStatus()) === 'PLACED') {
-      return failure({ message: PERMISSION_DENIED, fieldErrors: [] });
-    }
-
     await detailsPage.clickDeliverOrder();
 
     const notificationResult = await detailsPage.getResult();
@@ -224,64 +160,33 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
   async browseOrderHistory(request: BrowseOrderHistoryRequest): Promise<Result<BrowseOrderHistoryResponse, SystemError>> {
     requireNotSet('page', request.page);
     requireNotSet('size', request.size);
-    if (this.anonymous) return this.loginRequired('/order-history');
 
-    await this.runAs(TestUsers.CUSTOMER);
     const homeResult = await this.client.openHomePage();
     if (!homeResult.success) return failure(homeResult.error);
     await homeResult.value.clickOrderHistory();
 
     const orderHistoryPage = this.client.orderHistoryPage();
-    if (isSet(request.customer)) {
-      if (!(await orderHistoryPage.hasCustomerFilter())) {
-        throw new Error(
-          "A customer's order history has no customer filter, so the UI channel cannot send 'customer'; run this scenario on the API channel only",
-        );
-      }
-      // The order number first: choosing the customer reloads the list with both, and a second reload could race.
-      if (request.orderNumber) await orderHistoryPage.inputOrderNumber(request.orderNumber);
-      await orderHistoryPage.selectCustomer(request.customer);
-    } else if (request.orderNumber) {
+    await orderHistoryPage.waitForLoaded();
+    if (request.orderNumber) {
       await orderHistoryPage.inputOrderNumber(request.orderNumber);
       await orderHistoryPage.clickSearch();
     }
 
     if (request.followUp === RESET_FILTERS) {
       await orderHistoryPage.readOrderNumbers();
-      // The order number first, for the same reason: choosing All customers reloads the list.
       await orderHistoryPage.inputOrderNumber('');
-      if (await orderHistoryPage.hasCustomerFilter()) {
-        await orderHistoryPage.selectAllCustomers();
-      } else {
-        await orderHistoryPage.clickSearch();
-      }
+      await orderHistoryPage.clickSearch();
     } else if (isSet(request.followUp)) {
       throw new Error(`Unknown order history follow-up: ${request.followUp}`);
     }
 
-    const response = {
+    return success({
       orders: await orderHistoryPage.readOrders(),
-      customerColumnShown: await orderHistoryPage.hasCustomerColumn(),
       message: await orderHistoryPage.readMessage(),
-    } as BrowseOrderHistoryResponse;
-    if (await orderHistoryPage.hasCustomerFilter()) {
-      response.customerFilterOptions = await orderHistoryPage.readCustomerFilterOptions();
-      response.customerFilterSelection = await orderHistoryPage.readCustomerFilterSelection();
-    }
-    return success(response);
-  }
-
-  /** The UI has no customer list of its own; it offers the customers only as the order history's customer filter. */
-  browseCustomers(_request: BrowseCustomersRequest): Promise<Result<BrowseCustomersResponse, SystemError>> {
-    return Promise.reject(new Error(
-      "The UI offers the customers only as the order history's customer filter; run this scenario on the API channel only",
-    ));
+    } as BrowseOrderHistoryResponse);
   }
 
   async publishCoupon(request: PublishCouponRequest): Promise<Result<PublishCouponResponse, SystemError>> {
-    if (this.anonymous) return this.loginRequired('/admin-coupons');
-
-    await this.runAsAdmin();
     const pageResult = await this.openCouponManagementPage();
     if (!pageResult.success) return failure(pageResult.error);
 
@@ -307,9 +212,6 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
   async browseCoupons(request: BrowseCouponsRequest): Promise<Result<BrowseCouponsResponse, SystemError>> {
     requireNotSet('page', request.page);
     requireNotSet('size', request.size);
-    if (this.anonymous) return this.loginRequired('/admin-coupons');
-
-    await this.runAsAdmin();
     const pageResult = await this.openCouponManagementPage();
     if (!pageResult.success) return failure(pageResult.error);
 
@@ -320,24 +222,13 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
     return success({ coupons: rows } as BrowseCouponsResponse);
   }
 
-  /** The profile is for signed-in users: a visitor is asked to sign in, and signs in as the customer when told to. */
-  async viewProfile(request: ViewProfileRequest): Promise<Result<ViewProfileResponse, SystemError>> {
-    if (this.anonymous) {
-      if (request.whenAskedToSignIn !== PROFILE_SIGN_IN) return this.loginRequired(PROFILE_PATH);
-      const profilePage = await this.client.openProfilePageSigningIn(TestUsers.CUSTOMER);
-      return success(await profilePage.read());
-    }
-    requireNotSet('whenAskedToSignIn', request.whenAskedToSignIn);
-    await this.runAs(TestUsers.CUSTOMER);
+  async viewProfile(_request: ViewProfileRequest): Promise<Result<ViewProfileResponse, SystemError>> {
     const pageResult = await this.client.openProfilePage();
     if (!pageResult.success) return failure(pageResult.error);
     return success(await pageResult.value.read());
   }
 
   async updateProfile(request: UpdateProfileRequest): Promise<Result<ViewProfileResponse, SystemError>> {
-    if (this.anonymous) return this.loginRequired(PROFILE_PATH);
-
-    await this.runAs(TestUsers.CUSTOMER);
     const pageResult = await this.client.openProfilePage();
     if (!pageResult.success) return failure(pageResult.error);
     const profilePage = pageResult.value;
@@ -351,19 +242,9 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
     return success(response);
   }
 
-  /** The catalog is public: a visitor browses it without signing in, unless a user was explicitly requested. */
+  /** The catalog is public: it is opened in a fresh browser session. */
   async browseCatalog(request: BrowseCatalogRequest): Promise<Result<BrowseCatalogResponse, SystemError>> {
-    let catalogPage: CatalogPage;
-    if (this.anonymous || this.requestedUser === undefined) {
-      const anonymousCatalogPage = await this.client.openCatalogAnonymously();
-      if (!anonymousCatalogPage) return failure({ message: AUTHENTICATION_REQUIRED, fieldErrors: [] });
-      catalogPage = anonymousCatalogPage;
-    } else {
-      await this.runAs(TestUsers.CUSTOMER);
-      const pageResult = await this.client.openCatalog();
-      if (!pageResult.success) return failure(pageResult.error);
-      catalogPage = pageResult.value;
-    }
+    const catalogPage: CatalogPage = await this.client.openCatalogInNewSession();
     await catalogPage.waitForLoaded();
 
     if (isSet(request.headerCategory)) await catalogPage.clickHeaderCategory(request.headerCategory);
@@ -389,21 +270,15 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
   }
 
   /**
-   * Product pages are public: a visitor views them without signing in, unless a user was explicitly requested.
+   * Product pages are public, viewed in a fresh browser session.
    * The visitor's cart line, if any, is added first, from that product's page, in the same session.
    */
   async viewProduct(request: ViewProductRequest): Promise<Result<ViewProductResponse, SystemError>> {
-    if (this.anonymous || this.requestedUser === undefined) {
-      await this.client.startVisitorSession();
-    } else {
-      await this.runAs(TestUsers.CUSTOMER);
-    }
-    const loginRequired = failure<ViewProductResponse, SystemError>({ message: AUTHENTICATION_REQUIRED, fieldErrors: [] });
+    await this.client.startVisitorSession();
 
     if (isSet(request.cartSku)) {
       const cartPageResult = await this.client.openProductPage(request.cartSku);
       if (!cartPageResult.success) return failure(cartPageResult.error);
-      if (!cartPageResult.value) return loginRequired;
       await cartPageResult.value.waitForLoaded();
       await cartPageResult.value.inputQuantity(request.cartQuantity ?? '1');
       await cartPageResult.value.clickAddToCart();
@@ -413,13 +288,11 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
     if (request.fromCatalog === true) {
       const catalogResult = await this.client.openCatalogInSession();
       if (!catalogResult.success) return failure(catalogResult.error);
-      if (!catalogResult.value) return loginRequired;
       await catalogResult.value.waitForLoaded();
       productPage = await catalogResult.value.clickProduct(request.sku);
     } else {
       const pageResult = await this.client.openProductPage(request.sku);
       if (!pageResult.success) return failure(pageResult.error);
-      if (!pageResult.value) return loginRequired;
       productPage = pageResult.value;
     }
     await productPage.waitForLoaded();
@@ -451,11 +324,9 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
   }
 
   /**
-   * The cart is public: a visitor keeps one without signing in, unless a user was explicitly requested. A new
-   * session first gets the cart lines, each from its product page; then the action runs, and the cart is read.
+   * The cart is public. A new session first gets the cart lines, each from its product page; then the action runs, and the cart is read.
    */
   async manageCart(request: ManageCartRequest): Promise<Result<ManageCartResponse, SystemError>> {
-    const loginRequired = failure<ManageCartResponse, SystemError>({ message: AUTHENTICATION_REQUIRED, fieldErrors: [] });
     if (request.continueSession !== true) {
       const filled = await this.startCartSession(request.cartLines ?? []);
       if (!filled.success) return failure(filled.error);
@@ -474,8 +345,7 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
       case ADD_FROM_CATALOG: {
         const catalogResult = await this.client.openCatalogInSession();
         if (!catalogResult.success) return failure(catalogResult.error);
-        if (!catalogResult.value) return loginRequired;
-        const catalogPage = catalogResult.value;
+          const catalogPage = catalogResult.value;
         await catalogPage.waitForLoaded();
         if (action === ADD_FROM_CATALOG) message = await catalogPage.clickAddToCart(requireSku(request));
         cartItemCount = await catalogPage.readCartItemCount();
@@ -484,8 +354,7 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
       case ADD_FROM_PRODUCT_PAGE: {
         const pageResult = await this.client.openProductPage(requireSku(request));
         if (!pageResult.success) return failure(pageResult.error);
-        if (!pageResult.value) return loginRequired;
-        const productPage = pageResult.value;
+          const productPage = pageResult.value;
         await productPage.waitForLoaded();
         await productPage.inputQuantity(request.quantity ?? '');
         await productPage.clickAddToCart();
@@ -513,14 +382,11 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
         message = await cartPage.readNotification();
         break;
       }
-      case REVISIT:
-      case SIGN_IN: {
-        if (action === REVISIT) await this.client.revisit();
+      case REVISIT: {
+        await this.client.revisit();
         const catalogResult = await this.client.openCatalogInSession();
         if (!catalogResult.success) return failure(catalogResult.error);
-        if (!catalogResult.value) return loginRequired;
-        await catalogResult.value.waitForLoaded();
-        if (action === SIGN_IN) await this.client.signIn(TestUsers.CUSTOMER);
+          await catalogResult.value.waitForLoaded();
         cartItemCount = await this.client.currentPageInSession().readCartItemCount();
         break;
       }
@@ -529,13 +395,11 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
     }
 
     cartPage ??= await this.client.openCartPage();
-    const response = await cartPage.read(message, cartItemCount);
-    response.askedToSignIn = this.client.isOnLoginPage();
-    return success(response);
+    return success(await cartPage.read(message, cartItemCount));
   }
 
   /**
-   * Checkout is for signed-in customers: a visitor is asked to sign in, an admin is refused. A new session first
+   * A new session first
    * gets the cart lines, each from its product page; then the checkout is opened, and, when asked, the order placed.
    */
   async checkOut(request: CheckOutRequest): Promise<Result<CheckOutResponse, SystemError>> {
@@ -551,14 +415,6 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
       if (!opened.success) return failure(opened.error);
     } else {
       throw new Error(`Unknown checkout entry: ${request.entry}`);
-    }
-
-    if (this.client.isOnLoginPage()) {
-      if (request.signIn !== true) return failure({ message: AUTHENTICATION_REQUIRED, fieldErrors: [] });
-      await this.client.signInOnLoginForm(TestUsers.CUSTOMER);
-    }
-    if (await this.client.isRefused()) {
-      return failure({ message: PERMISSION_DENIED, fieldErrors: [] });
     }
 
     const checkoutPage = this.client.checkoutPage();
@@ -615,17 +471,12 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
     return response;
   }
 
-  /** A fresh session (the visitor's, or the requested user's) whose cart gets these lines, in order. */
+  /** A fresh session whose cart gets these lines, in order. */
   private async startCartSession(cartLines: ManageCartRequestLineDto[]): Promise<Result<void, SystemError>> {
-    if (this.anonymous || this.requestedUser === undefined) {
-      await this.client.startVisitorSession();
-    } else {
-      await this.runAs(TestUsers.CUSTOMER);
-    }
+    await this.client.startVisitorSession();
     for (const line of cartLines) {
       const pageResult = await this.client.openProductPage(line.sku);
       if (!pageResult.success) return failure(pageResult.error);
-      if (!pageResult.value) return failure({ message: AUTHENTICATION_REQUIRED, fieldErrors: [] });
       await pageResult.value.waitForLoaded();
       await pageResult.value.inputQuantity(line.quantity);
       await pageResult.value.clickAddToCart();
@@ -633,35 +484,16 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
     return success(undefined);
   }
 
-  private async loginRequired<T>(path: string): Promise<Result<T, SystemError>> {
-    await this.client.assertLoginRequiredFor(path);
-    return failure({ message: AUTHENTICATION_REQUIRED, fieldErrors: [] });
-  }
-
-  private async loginRequiredForOrder<T>(orderNumber: string): Promise<Result<T, SystemError>> {
-    const encodedOrderNumber = encodeURIComponent(orderNumber);
-    await this.client.assertLoginRequiredFor(`/order-details/${encodedOrderNumber}`);
-    return failure({ message: AUTHENTICATION_REQUIRED, fieldErrors: [] });
-  }
-
-  /** A user who has no link to the page opens its URL, which is what can be refused. */
   private async openNewOrderPage(): Promise<Result<NewOrderPage, SystemError>> {
     const homeResult = await this.client.openHomePage();
     if (!homeResult.success) return failure(homeResult.error);
-
-    if (this.requestedUser?.admin) return this.client.openNewOrderPage();
-
     await homeResult.value.clickNewOrder();
     return success(this.client.newOrderPage());
   }
 
-  /** A user who has no link to the page opens its URL, which is what can be refused. */
   private async openCouponManagementPage(): Promise<Result<CouponManagementPage, SystemError>> {
     const homeResult = await this.client.openHomePage();
     if (!homeResult.success) return failure(homeResult.error);
-
-    if (this.requestedUser && !this.requestedUser.admin) return this.client.openCouponManagementPage();
-
     await homeResult.value.clickAdminCoupons();
     return success(this.client.couponManagementPage());
   }
@@ -676,47 +508,14 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
     return success(detailsPage);
   }
 
-  /**
-   * Signs up in a fresh visitor session with the header's "Sign up" link and Keycloak's registration form. The
-   * session is then discarded, so the new customer's operations sign in with the account's password.
-   */
-  async signUp(request: SignUpRequest): Promise<Result<SignUpResponse, SystemError>> {
-    if (!this.signsIn) {
-      throw new Error('Signing up can only be exercised against a system with a login');
-    }
-    const user: TestUser = { username: request.username, password: request.password };
-    const error = await this.client.signUp(user, request.email, request.firstName, request.lastName, request.country);
-    return error === undefined ? success({}) : failure({ message: error, fieldErrors: [] });
-  }
-
   /** Checks the page the last step left open, in the same browser session. */
   async checkAccessibility(_request: CheckAccessibilityRequest): Promise<Result<CheckAccessibilityResponse, SystemError>> {
     return success({ violations: await this.client.accessibilityViolations() });
   }
 
-  /** An explicitly requested identity wins; otherwise the operation runs as its default user. */
-  private async runAs(operationDefault: TestUser): Promise<void> {
-    await this.client.switchUser(this.requestedUser ?? operationDefault);
-  }
-
-  /**
-   * Runs an admin-only operation: as the requested identity, else as the scenario's admin. Without sign-in (no
-   * Keycloak) the browser never logs in, so no admin is created.
-   */
-  private async runAsAdmin(): Promise<void> {
-    const needsAdmin = this.requestedUser === undefined && this.signsIn;
-    await this.runAs(needsAdmin ? await this.scenarioAdminUser() : TestUsers.CUSTOMER);
-  }
-
-  private async scenarioAdminUser(): Promise<TestUser> {
-    const admin = await this.scenarioAdmin();
-    if (admin.kind !== 'ADMIN') throw new Error(`The scenario's admin is a ${admin.kind} identity`);
-    return testUserOf(admin);
-  }
 }
 
 const CART_PATH_SUFFIX = '/cart';
-const PROFILE_PATH = '/account';
 
 function isSet(value: string | null | undefined): value is string {
   return value !== null && value !== undefined;

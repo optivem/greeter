@@ -103,7 +103,6 @@ export const catalog: Messages<typeof en> = {
     serviceErp: 'ERP',
     serviceTax: 'Taxes',
     serviceClock: 'Horloge',
-    serviceAuth: 'Serveur d’authentification',
     externalLabel: 'Systèmes externes',
     diagramAria: 'État du système',
     statusWaking: 'Réveil en cours…',

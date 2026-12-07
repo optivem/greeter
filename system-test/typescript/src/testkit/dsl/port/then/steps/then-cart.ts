@@ -27,5 +27,4 @@ export interface ThenCart extends PromiseLike<void> {
   hasSubtotal(expectedSubtotal: string): this;
   saysTaxAndDiscountsAreCalculatedAtCheckout(): this;
   offersStartShopping(): this;
-  didNotAskToSignIn(): this;
 }

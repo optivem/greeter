@@ -22,8 +22,8 @@ You can expect a first reply within a week. Fixes land on `main`; there are no m
   ```
 
 - Production start-up guards: under the prod profile every backend refuses to start with a test-default secret, a localhost issuer, or the stub clock.
-- Security headers (CSP, HSTS, `nosniff`, `X-Frame-Options`, Referrer-Policy) on every backend, and Keycloak brute-force detection on every realm. See [edge rate limiting](docs/operations/edge-rate-limiting.md) for what is deliberately not covered.
+- Security headers (CSP, HSTS, `nosniff`, `X-Frame-Options`, Referrer-Policy) on every backend. See [edge rate limiting](docs/operations/edge-rate-limiting.md) for what is deliberately not covered.
 
 ## Test credentials in this repository
 
-The committed passwords and secrets (Keycloak test users such as `customer1`/`admin1`, the `greeter-monolith-test-secret` client secret, the database password `app`) belong to the local and pipeline test stacks only. They are not vulnerabilities. The production realm has no test users, and production secrets live in GCP Secret Manager.
+The committed passwords and secrets (the database password `app`) belong to the local and pipeline test stacks only. They are not vulnerabilities. Production secrets live in GCP Secret Manager.

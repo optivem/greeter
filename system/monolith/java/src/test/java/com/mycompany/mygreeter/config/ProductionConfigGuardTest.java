@@ -18,20 +18,20 @@ class ProductionConfigGuardTest {
 
     @Test
     void acceptsRealValues() {
-        Map<String, String> config = Map.of("spring.datasource.password", "s3cret", "auth.issuer-uri", "https://auth.example.com/realms/shop", "auth.client-secret", "real-secret");
+        Map<String, String> config = Map.of("spring.datasource.password", "s3cret");
 
         assertThat(ProductionConfigGuard.problems(config::get)).isEmpty();
     }
 
     @Test
     void rejectsTestDefaults() {
-        Map<String, String> config = Map.of("spring.datasource.password", "app", "auth.issuer-uri", "http://localhost:8191/realms/shop", "auth.client-secret", "greeter-monolith-test-secret");
+        Map<String, String> config = Map.of("spring.datasource.password", "app");
 
-        assertThat(ProductionConfigGuard.problems(config::get)).containsExactly("POSTGRES_DB_PASSWORD is missing or the test default", "AUTH_ISSUER_URI is missing or points at localhost", "AUTH_CLIENT_SECRET is missing or the test-realm secret");
+        assertThat(ProductionConfigGuard.problems(config::get)).containsExactly("POSTGRES_DB_PASSWORD is missing or the test default");
     }
 
     @Test
     void rejectsMissingValues() {
-        assertThat(ProductionConfigGuard.problems(key -> null)).hasSize(3);
+        assertThat(ProductionConfigGuard.problems(key -> null)).hasSize(1);
     }
 }

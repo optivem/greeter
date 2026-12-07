@@ -8,8 +8,6 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -21,7 +19,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.util.List;
 
-import com.mycompany.mygreeter.config.ProblemDetailSecurityHandlers;
 import com.mycompany.mygreeter.config.SecurityConfig;
 import com.mycompany.mygreeter.controllers.web.storefront.Cart;
 import com.mycompany.mygreeter.controllers.web.storefront.CheckoutResult;
@@ -44,16 +41,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** The server-rendered storefront (storefront-ux §2–§4): pages, the session cart and checkout. */
 @WebMvcTest
 @ActiveProfiles("test")
-@Import({SecurityConfig.class, ProblemDetailSecurityHandlers.class, IdempotentOrderService.class})
+@Import({SecurityConfig.class, IdempotentOrderService.class})
 class StorefrontPagesTest {
 
     @Autowired
@@ -84,48 +79,25 @@ class StorefrontPagesTest {
                 product("LOGI-MX3S", "Logitech MX Master 3S", "Logitech", "Accessories", "99.99")));
     }
 
-    private static RequestPostProcessor customer() {
-        return oidcLogin().idToken(token -> token.claim("preferred_username", "customer"))
-                .authorities(new SimpleGrantedAuthority("ROLE_CUSTOMER"));
-    }
-
-    private static RequestPostProcessor admin() {
-        return oidcLogin().idToken(token -> token.claim("preferred_username", "admin"))
-                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
-    }
-
     @Test
-    void anonymousVisitorBrowsesTheCatalogAndIsOfferedToSignIn() throws Exception {
+    void visitorBrowsesTheCatalogWithoutSigningIn() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("aria-label=\"Product DELL-XPS\"")))
                 .andExpect(content().string(containsString("$1,299.99")))
-                .andExpect(content().string(containsString("href=\"/sign-in?returnUrl=")))
-                .andExpect(content().string(containsString("data-testid=\"sign-in\"")))
-                .andExpect(content().string(containsString("href=\"/sign-up?returnUrl=")))
-                .andExpect(content().string(containsString("data-testid=\"sign-up\"")))
-                .andExpect(content().string(not(containsString("href=\"/order-history\""))));
+                .andExpect(content().string(not(containsString("data-testid=\"sign-in\""))))
+                .andExpect(content().string(not(containsString("data-testid=\"sign-up\""))));
         mockMvc.perform(head("/")).andExpect(status().isOk());
     }
 
     @Test
-    void signedInCustomerSeesEachAccountLinkOnceOnTheCatalog() throws Exception {
-        var html = mockMvc.perform(get("/").with(customer())).andExpect(status().isOk())
+    void catalogShowsEachAccountLinkOnce() throws Exception {
+        var html = mockMvc.perform(get("/")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(html).doesNotContain("data-testid=\"sign-in\"").doesNotContain("data-testid=\"sign-up\"").contains("data-testid=\"username\"");
         assertThat(count(html, "href=\"/order-history\"")).isEqualTo(1);
         assertThat(count(html, "href=\"/new-order\"")).isEqualTo(1);
-        assertThat(html).doesNotContain("href=\"/admin-coupons\"");
-    }
-
-    @Test
-    void signedInAdminSeesAllOrdersAndAdminButNoQuickOrder() throws Exception {
-        var html = mockMvc.perform(get("/").with(admin())).andReturn().getResponse().getContentAsString();
-
-        assertThat(count(html, "href=\"/order-history\"")).isEqualTo(1);
         assertThat(count(html, "href=\"/admin-coupons\"")).isEqualTo(1);
-        assertThat(html).doesNotContain("href=\"/new-order\"").contains("All orders");
     }
 
     @Test
@@ -204,7 +176,7 @@ class StorefrontPagesTest {
         assertThat(cart).contains("aria-label=\"Checkout progress\"", "checkout-progress-step is-current\" aria-current=\"step\"");
         assertThat(count(cart, "is-next")).isEqualTo(2);
 
-        var checkout = mockMvc.perform(get("/checkout").session(session).with(customer())).andReturn().getResponse().getContentAsString();
+        var checkout = mockMvc.perform(get("/checkout").session(session)).andReturn().getResponse().getContentAsString();
         assertThat(checkout).contains("checkout-progress-step is-done").contains("checkout-progress-step is-current");
         assertThat(count(checkout, "is-next")).isEqualTo(1);
     }
@@ -217,14 +189,14 @@ class StorefrontPagesTest {
 
     @Test
     void addingToTheCartGoesBackWithANoticeAndRaisesTheBadge() throws Exception {
-        var result = mockMvc.perform(post("/cart/add").session(session).with(csrf())
+        var result = mockMvc.perform(post("/cart/add").session(session)
                         .param("sku", "HP-15").param("quantity", "2").param("returnUrl", "/products/HP-15"))
                 .andExpect(redirectedUrl("/products/HP-15"))
                 .andExpect(flash().attributeExists(Notice.ATTRIBUTE))
                 .andReturn();
         assertThat(((Notice) result.getFlashMap().get(Notice.ATTRIBUTE)).message()).isEqualTo("Added to cart");
 
-        mockMvc.perform(post("/cart/add").session(session).with(csrf()).param("sku", "HP-15"));
+        mockMvc.perform(post("/cart/add").session(session).param("sku", "HP-15"));
 
         mockMvc.perform(get("/cart").session(session))
                 .andExpect(content().string(containsString("aria-label=\"Cart Line HP-15\"")))
@@ -235,7 +207,7 @@ class StorefrontPagesTest {
 
     @Test
     void anInvalidQuantityIsNotAdded() throws Exception {
-        var result = mockMvc.perform(post("/cart/add").session(session).with(csrf())
+        var result = mockMvc.perform(post("/cart/add").session(session)
                         .param("sku", "HP-15").param("quantity", "100"))
                 .andReturn();
 
@@ -245,13 +217,8 @@ class StorefrontPagesTest {
     }
 
     @Test
-    void cartChangesNeedTheCsrfToken() throws Exception {
-        mockMvc.perform(post("/cart/add").param("sku", "HP-15")).andExpect(status().isForbidden());
-    }
-
-    @Test
     void checkoutWithAnEmptyCartGoesToTheCart() throws Exception {
-        mockMvc.perform(get("/checkout").session(session).with(customer())).andExpect(redirectedUrl("/cart"));
+        mockMvc.perform(get("/checkout").session(session)).andExpect(redirectedUrl("/cart"));
     }
 
     @Test
@@ -259,7 +226,7 @@ class StorefrontPagesTest {
         when(profileService.getProfile(any())).thenReturn(savedProfile());
         Cart.of(session).add("HP-15", 1);
 
-        mockMvc.perform(get("/checkout").session(session).with(customer()))
+        mockMvc.perform(get("/checkout").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Ana Novak, Main St 1, 10115 Berlin, DE")))
                 .andExpect(content().string(containsString(">19%<")));
@@ -275,7 +242,7 @@ class StorefrontPagesTest {
         Cart.of(session).add("HP-15", 2);
         Cart.of(session).add("DELL-XPS", 1);
 
-        mockMvc.perform(post("/checkout").session(session).with(customer()).with(csrf())
+        mockMvc.perform(post("/checkout").session(session)
                         .param("addressChoice", "saved").param("couponCode", "LIMITED2024"))
                 .andExpect(redirectedUrl("/checkout/confirmation"));
 
@@ -284,7 +251,7 @@ class StorefrontPagesTest {
         assertThat(result.rejected()).extracting(CheckoutResult.RejectedLine::reason)
                 .containsExactly("Coupon code LIMITED2024 has exceeded its usage limit");
 
-        mockMvc.perform(get("/checkout/confirmation").session(session).with(customer()))
+        mockMvc.perform(get("/checkout/confirmation").session(session))
                 .andExpect(content().string(containsString("Thank you for your order!")))
                 .andExpect(content().string(containsString("aria-label=\"Confirmed Order ORD-1\"")))
                 .andExpect(content().string(containsString("href=\"/order-details/ORD-1\"")));
@@ -297,7 +264,7 @@ class StorefrontPagesTest {
                 .thenThrow(new ValidationException("couponCode", "Coupon code INVALIDCOUPON does not exist"));
         Cart.of(session).add("HP-15", 1);
 
-        mockMvc.perform(post("/checkout").session(session).with(customer()).with(csrf())
+        mockMvc.perform(post("/checkout").session(session)
                         .param("addressChoice", "saved").param("couponCode", "INVALIDCOUPON"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("No order was placed.")))
@@ -311,7 +278,7 @@ class StorefrontPagesTest {
         when(profileService.getProfile(any())).thenReturn(new ViewProfileResponse());
         Cart.of(session).add("HP-15", 1);
 
-        mockMvc.perform(post("/checkout").session(session).with(customer()).with(csrf())
+        mockMvc.perform(post("/checkout").session(session)
                         .param("firstName", "Ana").param("lastName", "Novak").param("street", "Main St 1")
                         .param("postalCode", "10115").param("city", "").param("country", "DE"))
                 .andExpect(status().isOk())
@@ -326,35 +293,8 @@ class StorefrontPagesTest {
         profile.setCountry("GB");
         when(profileService.getProfile(any())).thenReturn(profile);
 
-        mockMvc.perform(get("/new-order").with(customer()))
+        mockMvc.perform(get("/new-order"))
                 .andExpect(content().string(containsString("value=\"GB\"")));
-    }
-
-    @Test
-    void signInReturnsToTheRequestedPage() throws Exception {
-        mockMvc.perform(get("/sign-in").param("returnUrl", "/cart").with(customer())).andExpect(redirectedUrl("/cart"));
-        mockMvc.perform(get("/sign-in").param("returnUrl", "//evil.example").with(customer())).andExpect(redirectedUrl("/"));
-    }
-
-    @Test
-    void signUpAsksKeycloakForItsRegistrationFormAndSignInDoesNot() throws Exception {
-        assertThat(loginRedirectFrom("/sign-up?returnUrl=%2Fcart")).contains("prompt=create");
-        assertThat(loginRedirectFrom("/sign-in?returnUrl=%2Fcart")).doesNotContain("prompt=");
-    }
-
-    /** Follows an anonymous page request to the Keycloak authorization request it starts, in one session. */
-    private String loginRedirectFrom(String path) throws Exception {
-        var session = new org.springframework.mock.web.MockHttpSession();
-        var login = mockMvc.perform(get(path).session(session)).andReturn().getResponse();
-        assertThat(login.getRedirectedUrl()).endsWith("/oauth2/authorization/keycloak");
-        return mockMvc.perform(get("/oauth2/authorization/keycloak").session(session)).andReturn().getResponse()
-            .getRedirectedUrl();
-    }
-
-    @Test
-    void signUpReturnsToTheRequestedPage() throws Exception {
-        mockMvc.perform(get("/sign-up").param("returnUrl", "/cart").with(customer())).andExpect(redirectedUrl("/cart"));
-        mockMvc.perform(get("/sign-up").param("returnUrl", "//evil.example").with(customer())).andExpect(redirectedUrl("/"));
     }
 
     private static ViewProfileResponse savedProfile() {

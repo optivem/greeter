@@ -14,9 +14,7 @@ import { GivenCoupon } from './given-coupon.js';
 import { GivenCountry } from './given-country.js';
 import { GivenOrder } from './given-order.js';
 import { GivenProfile } from './given-profile.js';
-import { GivenNewCustomer } from './given-new-customer.js';
 import type { GivenStage as IGivenStage } from '../../../port/given/given-stage.js';
-import { UserIdentity } from '../../../../driver/port/user-identity.js';
 import { assertNotAwaited } from '../assert-not-awaited.js';
 
 export class GivenStage implements IGivenStage {
@@ -76,50 +74,13 @@ export class GivenStage implements IGivenStage {
       status: DEFAULTS.ORDER_STATUS,
     };
     this.ctx.orderConfigs.push(config);
-    return new GivenOrder(this, config, this.ctx.customers);
+    return new GivenOrder(this, config);
   }
 
   profile(): GivenProfile {
     const config: ProfileConfig = DefaultGivens.profile();
     this.ctx.profileConfigs.push(config);
-    return new GivenProfile(this, config, this.ctx.customers);
-  }
-
-  /** The scenario's customer is a new one: a sign-in account of its own, with no saved profile and no orders. */
-  newCustomer(): GivenNewCustomer {
-    this.ctx.newCustomerConfig ??= {
-      firstName: DEFAULTS.FIRST_NAME,
-      lastName: DEFAULTS.LAST_NAME,
-      country: DEFAULTS.SIGN_UP_COUNTRY,
-    };
-    this.ctx.customers.useNewDefaultCustomer();
-    return new GivenNewCustomer(this, this.ctx.newCustomerConfig);
-  }
-
-  /**
-   * Logs in as the customer known in this scenario by the given alias, or as the default customer (customer1, or
-   * the new customer when the scenario has one) when no alias is given.
-   */
-  loggedInAsCustomer(alias?: string): this {
-    const customers = this.ctx.customers;
-    if (alias === undefined) {
-      customers.reserveDefaultCustomer();
-      this.ctx.logInAs(() => customers.defaultCustomer());
-    } else {
-      customers.register(alias);
-      this.ctx.logInAs(() => customers.resolve(alias));
-    }
-    return this;
-  }
-
-  loggedInAsAdmin(): this {
-    this.ctx.logInAs(() => this.app.scenarioAdmin());
-    return this;
-  }
-
-  notLoggedIn(): this {
-    this.ctx.logInAs(() => UserIdentity.ANONYMOUS);
-    return this;
+    return new GivenProfile(this, config);
   }
 
   and(): this {

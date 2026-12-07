@@ -17,7 +17,6 @@ public class BrowseOrderHistory extends BaseMyGreeterUseCase<BrowseOrderHistoryR
     private boolean orderNumberPartOnly;
     private String page;
     private String size;
-    private String customer;
     private String followUp;
 
     public BrowseOrderHistory(MyGreeterDriver driver, UseCaseContext context) {
@@ -46,13 +45,7 @@ public class BrowseOrderHistory extends BaseMyGreeterUseCase<BrowseOrderHistoryR
         return this;
     }
 
-    /** The customer filter: a customer's username, sent as is. */
-    public BrowseOrderHistory customer(String customer) {
-        this.customer = customer;
-        return this;
-    }
-
-    /** After browsing, the customer filter is set to All customers and the order number cleared (UI only). */
+    /** After browsing, the order number is cleared (UI only). */
     public BrowseOrderHistory resetFiltersAfterwards() {
         this.followUp = BrowseOrderHistoryRequest.RESET_FILTERS;
         return this;
@@ -69,7 +62,6 @@ public class BrowseOrderHistory extends BaseMyGreeterUseCase<BrowseOrderHistoryR
                 .orderNumber(orderNumber)
                 .page(page)
                 .size(size)
-                .customer(customer)
                 .followUp(followUp)
                 .build();
         var result = driver.browseOrderHistory(request);

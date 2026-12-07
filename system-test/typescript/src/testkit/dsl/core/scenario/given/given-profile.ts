@@ -2,15 +2,13 @@ import type { ProfileConfig } from '../scenario-context.js';
 import type { ThenContractStage } from '../then/then-contract.js';
 import type { WhenStage } from '../when/when-stage.js';
 import type { GivenStage } from './given-stage.js';
-import type { CustomerAliases } from './customer-aliases.js';
 import type { GivenProfile as IGivenProfile } from '../../../port/given/steps/given-profile.js';
 import { assertNotAwaited } from '../assert-not-awaited.js';
 
 export class GivenProfile implements IGivenProfile {
   constructor(
     private readonly stage: GivenStage,
-    private readonly config: ProfileConfig,
-    private readonly customers: CustomerAliases,
+    private readonly config: ProfileConfig
   ) {}
 
   withFirstName(firstName: string): this {
@@ -40,17 +38,6 @@ export class GivenProfile implements IGivenProfile {
 
   withCountry(country: string): this {
     this.config.country = country;
-    return this;
-  }
-
-  /** The profile is saved by the customer known in this scenario by the given alias, or by the default customer (customer1) when no alias is given. */
-  savedByCustomer(alias?: string): this {
-    if (alias === undefined) {
-      this.config.savedByAlias = undefined;
-    } else {
-      this.customers.register(alias);
-      this.config.savedByAlias = alias;
-    }
     return this;
   }
 

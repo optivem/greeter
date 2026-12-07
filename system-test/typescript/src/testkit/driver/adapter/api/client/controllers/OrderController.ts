@@ -5,7 +5,6 @@ import type { BrowseOrderHistoryResponse } from '../../../../port/dtos/BrowseOrd
 import type { ViewOrderResponse } from '../../../../port/dtos/ViewOrderResponse.js';
 import type { SystemError } from '../../../../port/dtos/errors/SystemError.js';
 import { JsonHttpClient } from '../../../shared/client/http/json-http-client.js';
-import type { BearerTokenSource } from '../../../shared/client/http/bearer-token-source.js';
 import { SystemErrorMapper } from '../../SystemErrorMapper.js';
 import { queryString } from './query-string.js';
 
@@ -15,8 +14,8 @@ export class OrderController {
 
   private readonly httpClient: JsonHttpClient<SystemError>;
 
-  constructor(baseUrl: string, tokenSource?: BearerTokenSource) {
-    this.httpClient = new JsonHttpClient(baseUrl, SystemErrorMapper.fromResponse, tokenSource);
+  constructor(baseUrl: string) {
+    this.httpClient = new JsonHttpClient(baseUrl, SystemErrorMapper.fromResponse);
   }
 
   placeOrder(request: PlaceOrderRequest): Promise<Result<PlaceOrderResponse, SystemError>> {
@@ -35,13 +34,11 @@ export class OrderController {
     orderNumber: string,
     page?: string | null,
     size?: string | null,
-    customer?: string | null,
   ): Promise<Result<BrowseOrderHistoryResponse, SystemError>> {
     const query = queryString({
       orderNumber: orderNumber.trim() === '' ? null : orderNumber,
       page,
       size,
-      customer,
     });
     return this.httpClient.get<BrowseOrderHistoryResponse>(`${OrderController.ENDPOINT}${query}`);
   }

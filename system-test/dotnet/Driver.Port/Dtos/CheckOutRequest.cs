@@ -20,8 +20,6 @@ public class CheckOutRequest
 
     public string? Entry { get; set; }
 
-    /// <summary>After proceeding to the login form, signs in as the customer there.</summary>
-    public bool? SignIn { get; set; }
 
     /// <summary>Ship to this address instead of the saved one; the country is a code as the form offers it.</summary>
     public ShippingAddress? ShippingAddress { get; set; }

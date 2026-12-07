@@ -95,8 +95,8 @@
     grid-template-rows: 64px 36px 64px;
     grid-template-areas:
         "browser to-backend backend to-ext ext"
-        "to-auth .          to-db   .      ext"
-        "auth    .          db      .      ext";
+        ".       .          to-db   .      ext"
+        ".       .          db      .      ext";
     align-items: center;
 }
 
@@ -334,8 +334,8 @@
         grid-template-rows: auto 28px auto auto;
         grid-template-areas:
             "browser to-backend backend"
-            "to-auth .          to-db"
-            "auth    .          db"
+            ".       .          to-db"
+            ".       .          db"
             "ext     ext        ext";
         row-gap: 0;
     }

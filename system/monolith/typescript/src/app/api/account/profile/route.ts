@@ -1,24 +1,20 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { findCustomerProfile, upsertCustomerProfile } from '@/lib/db';
-import { resolveCaller } from '@/lib/auth/caller';
+import { PUBLIC_CALLER } from '@/lib/caller';
 import { parseUpdateProfileRequest } from '@/lib/validation';
 import { toProfileResponse } from '@/lib/profile';
 import { isRecord } from '@/lib/type-guards';
 import {
   badRequestResponse,
   internalErrorResponse,
-  unauthorizedResponse,
   validationErrorResponse,
 } from '@/lib/errors';
 
-// UC-010 Manage Profile: any signed-in user reads and saves their own profile, keyed by the token subject.
+// UC-010 Manage Profile: the public caller reads and saves the one profile.
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const caller = await resolveCaller(request);
-    if (!caller) {
-      return unauthorizedResponse('Authentication is required');
-    }
+    const caller = PUBLIC_CALLER;
     return NextResponse.json(toProfileResponse(await findCustomerProfile(caller.subject), caller));
   } catch (error) {
     return internalErrorResponse(error);
@@ -27,10 +23,7 @@ export async function GET(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const caller = await resolveCaller(request);
-    if (!caller) {
-      return unauthorizedResponse('Authentication is required');
-    }
+    const caller = PUBLIC_CALLER;
 
     const body: unknown = await request.json().catch(() => undefined);
     if (!isRecord(body)) {

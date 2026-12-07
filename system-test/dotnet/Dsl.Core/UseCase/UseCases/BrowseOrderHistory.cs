@@ -14,7 +14,6 @@ public class BrowseOrderHistory : BaseMyGreeterUseCase<BrowseOrderHistoryRespons
     private bool _orderNumberPartOnly;
     private string? _page;
     private string? _size;
-    private string? _customer;
     private string? _followUp;
 
     public BrowseOrderHistory(IMyGreeterDriver driver, UseCaseContext context)
@@ -48,13 +47,6 @@ public class BrowseOrderHistory : BaseMyGreeterUseCase<BrowseOrderHistoryRespons
         return this;
     }
 
-    /// <summary>The username of the customer whose orders an admin filters on.</summary>
-    public BrowseOrderHistory Customer(string? customerUsername)
-    {
-        _customer = customerUsername;
-        return this;
-    }
-
     /// <summary>After browsing, the customer filter is set to All customers and the order number cleared (UI only).</summary>
     public BrowseOrderHistory ResetFiltersAfterwards()
     {
@@ -71,7 +63,7 @@ public class BrowseOrderHistory : BaseMyGreeterUseCase<BrowseOrderHistoryRespons
         }
         var request = new BrowseOrderHistoryRequest
         {
-            OrderNumber = orderNumber, Page = _page, Size = _size, Customer = _customer, FollowUp = _followUp,
+            OrderNumber = orderNumber, Page = _page, Size = _size, FollowUp = _followUp,
         };
 
         var result = await _driver.BrowseOrderHistoryAsync(request);

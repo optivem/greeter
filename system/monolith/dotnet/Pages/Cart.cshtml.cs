@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MyCompany.MyGreeter.Monolith.Pages.Storefront;
@@ -10,7 +9,6 @@ namespace MyCompany.MyGreeter.Monolith.Pages
     /// to `/cart/add`, `/cart/update` and `/cart/remove` that redirect back (PRG), so the cart works without
     /// JavaScript (storefront-ux §6.3).
     /// </summary>
-    [AllowAnonymous]
     public class CartModel : PageModel
     {
         public const string AddedToCart = "Added to cart";

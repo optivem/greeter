@@ -223,29 +223,4 @@ public class BrowseCatalogPositiveIsolatedTest : BaseBrowseCatalogTest
             .HasSort(PriceHighToLow);
     }
 
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-006.8")]
-    public async Task ShouldLetAnAnonymousVisitorBrowseWithoutSigningIn(Channel channel)
-    {
-        await GivenTheCatalog(channel)
-            .And().NotLoggedIn()
-            .When().BrowseCatalog()
-            .Then().ShouldSucceed()
-            .Catalog()
-            .HasProductCount(6);
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-006.8")]
-    public async Task ShouldShowASignedInCustomerTheSameCatalog(Channel channel)
-    {
-        await GivenTheCatalog(channel)
-            .And().LoggedInAsCustomer()
-            .When().BrowseCatalog()
-            .Then().ShouldSucceed()
-            .Catalog()
-            .ShowsProducts(AllProducts);
-    }
 }

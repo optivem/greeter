@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * The visitor's cart (UC-008), kept in the HTTP session (storefront-ux §6.3). It holds only SKUs and
  * quantities, in the order the products were first added; prices are re-read from the catalog on display.
- * Spring Security keeps session attributes when it rotates the session ID at login, so the cart survives sign-in.
+ * The cart lives in the anonymous HTTP session.
  */
 public final class Cart implements Serializable {
 

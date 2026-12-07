@@ -47,19 +47,6 @@ public class CancelOrderNegativeTest : BaseAcceptanceTest
     }
 
     [Theory]
-    [ChannelData(ChannelType.API)]
-    [Trait("tag", "UC-003.6")]
-    public async Task CustomerShouldNotBeAbleToCancelAnotherCustomersOrder(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().Order().PlacedByCustomer("B")
-            .And().LoggedInAsCustomer("A")
-            .When().CancelOrder()
-            .Then().ShouldFail()
-            .ErrorMessage($"Order {DefaultOrderNumber} does not exist.");
-    }
-
-    [Theory]
     [ChannelData(ChannelType.UI)]
     [ChannelInlineData(OrderStatus.Cancelled)]
     [ChannelInlineData(OrderStatus.Delivered)]

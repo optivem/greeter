@@ -144,33 +144,4 @@ public class ViewProductPositiveIsolatedTest : BaseViewProductTest
             .CartContains(Hp15, 3);
     }
 
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-007.4")]
-    public async Task ShouldLetAnAnonymousVisitorViewAProductWithoutSigningIn(Channel channel)
-    {
-        await GivenTheCatalog(channel)
-            .And().NotLoggedIn()
-            .When().ViewProduct().WithSku(LenovoT14)
-            .Then().ShouldSucceed()
-            .ProductPage()
-            .HasTitle("Lenovo ThinkPad T14");
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-007.4")]
-    public async Task ShouldShowASignedInCustomerTheSameProductPage(Channel channel)
-    {
-        await GivenTheCatalog(channel)
-            .And().LoggedInAsCustomer()
-            .When().ViewProduct().WithSku(LenovoT14)
-            .Then().ShouldSucceed()
-            .ProductPage()
-            .HasTitle("Lenovo ThinkPad T14")
-            .HasBrand("Lenovo")
-            .HasCategory("Laptops")
-            .HasSku(LenovoT14)
-            .HasPrice("$999.99");
-    }
 }

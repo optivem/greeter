@@ -20,9 +20,6 @@ forChannels(ChannelType.UI, ChannelType.API)(() => {
         await scenario
             .given()
             .order()
-            .placedByCustomer()
-            .and()
-            .loggedInAsAdmin()
             .when()
             .cancelOrder()
             .then()

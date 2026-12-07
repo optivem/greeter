@@ -6,20 +6,8 @@ import com.optivem.testing.Channel;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.TestTemplate;
 
-import static com.mycompany.mygreeter.systemtest.commons.constants.ErrorMessages.PERMISSION_DENIED;
 
 class BrowseCouponsNegativeTest extends BaseAcceptanceTest {
-    @Tag("UC-005.5")
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void customerShouldNotBeAbleToBrowseCoupons() {
-        scenario
-                .given().loggedInAsCustomer()
-                .when().browseCoupons()
-                .then().shouldFail()
-                    .errorMessage(PERMISSION_DENIED);
-    }
-
     @Tag("UC-005.6")
     @TestTemplate
     @Channel(ChannelType.API)

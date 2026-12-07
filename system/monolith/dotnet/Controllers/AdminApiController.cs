@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyCompany.MyGreeter.Monolith.Api.Security;
 using MyCompany.MyGreeter.Monolith.Core.Services;
@@ -6,7 +5,6 @@ using MyCompany.MyGreeter.Monolith.Core.Services;
 namespace MyCompany.MyGreeter.Monolith.Controllers;
 
 [ApiController]
-[Authorize(Roles = Roles.Admin)]
 [Route("api/admin")]
 public class AdminApiController : ControllerBase
 {

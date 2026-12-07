@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyCompany.MyGreeter.Backend.Core.Services;
 
@@ -6,7 +5,6 @@ namespace MyCompany.MyGreeter.Backend.Controllers;
 
 /// <summary>Public per-system reachability for the storefront's first-load "waking up" dialog.</summary>
 [ApiController]
-[AllowAnonymous]
 [Route("api/status")]
 public class StatusController(StatusService statusService) : ControllerBase
 {

@@ -56,7 +56,7 @@ env:
   VERSION_FILE: system/${{ inputs.architecture }}/${{ inputs.language }}/VERSION
   TEST_LANGUAGE: ${{ inputs.test-language || inputs.language }}
   COMPOSE_DIR: docker/${{ inputs.test-language || inputs.language }}/${{ inputs.architecture }}
-  # Host-port digit of the compose stack: UI 3d11/3d12, API 8d11/8d12, external 9d11/9d12, Keycloak 8d91/8d92 (real/stub).
+  # Host-port digit of the compose stack: UI 3d11/3d12, API 8d11/8d12, external 9d11/9d12.
   PORT_DIGIT: ${{ ((inputs.test-language || inputs.language) == 'java' && '1') || ((inputs.test-language || inputs.language) == 'dotnet' && '2') || '3' }}
   # Multitier's frontend serves / without a health route; monolith exposes /health.
   UI_HEALTH_PATH: ${{ inputs.architecture == 'monolith' && '/health' || '/' }}
@@ -243,9 +243,6 @@ jobs:
       packages: read
     env:
       GH_OPTIVEM_CONFIG: gh-optivem-${{ inputs.architecture }}-${{ inputs.test-language || inputs.language }}${{ inputs.suite-set == 'legacy' && '-legacy' || '' }}.yaml
-      # Enables token acquisition in the system tests (opt-in; unset => no auth).
-      KEYCLOAK_URL_REAL: http://localhost:8${{ ((inputs.test-language || inputs.language) == 'java' && '1') || ((inputs.test-language || inputs.language) == 'dotnet' && '2') || '3' }}91
-      KEYCLOAK_URL_STUB: http://localhost:8${{ ((inputs.test-language || inputs.language) == 'java' && '1') || ((inputs.test-language || inputs.language) == 'dotnet' && '2') || '3' }}92
       # Selects the acceptance environment in every test harness: Environment.ACCEPTANCE (Java,
       # no -Denvironment), Environment.Acceptance (.NET, no override) and
       # test-config-acceptance-{stub,real}.json (TypeScript configuration-loader.ts).

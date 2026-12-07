@@ -228,21 +228,8 @@ class BrowseCatalogPositiveIsolatedTest extends BaseBrowseCatalogTest {
     @Tag("UC-006.8")
     @TestTemplate
     @Channel({ChannelType.UI, ChannelType.API})
-    void shouldLetAnAnonymousVisitorBrowseWithoutSigningIn() {
-        givenTheCatalog()
-                .and().notLoggedIn()
-                .when().browseCatalog()
-                .then().shouldSucceed()
-                    .catalog()
-                        .hasProductCount(6);
-    }
-
-    @Tag("UC-006.8")
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
     void shouldShowASignedInCustomerTheSameCatalog() {
         givenTheCatalog()
-                .and().loggedInAsCustomer()
                 .when().browseCatalog()
                 .then().shouldSucceed()
                     .catalog()

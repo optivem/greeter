@@ -65,8 +65,7 @@ class BrowseCatalogNegativeIsolatedTest extends BaseBrowseCatalogTest {
     @Channel(ChannelType.UI)
     void shouldKeepTheRestOfTheSiteWorkingWhenTheErpIsUnavailable() {
         givenTheCatalog()
-                .and().loggedInAsCustomer()
-                .erp()
+                .and().erp()
                     .unavailable()
                 .when().browseCatalog()
                 .then().shouldSucceed()

@@ -11,29 +11,11 @@
     <link th:href="@{/css/market.css}" rel="stylesheet">
     <link th:href="@{/css/storefront.css}" rel="stylesheet">
     <link th:href="@{/css/pages.css}" rel="stylesheet">
-    <script>
-        // Same-origin state-changing fetch() calls carry the CSRF token the server sets in the XSRF-TOKEN cookie.
-        (function () {
-            var originalFetch = window.fetch;
-            window.fetch = function (input, init) {
-                init = init || {};
-                var method = (init.method || 'GET').toUpperCase();
-                if (method !== 'GET' && method !== 'HEAD') {
-                    var match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
-                    if (match) {
-                        init.headers = new Headers(init.headers || {});
-                        init.headers.set('X-XSRF-TOKEN', decodeURIComponent(match[1]));
-                    }
-                }
-                return originalFetch.call(this, input, init);
-            };
-        })();
-    </script>
 </head>
 <body>
 <div class="store d-flex flex-column min-vh-100">
-    <!-- The header on every page (storefront-ux §3): utility strip, logo, search (with a category scope), cart, sign-in
-         state, and the category / account nav row. No element is rendered twice, so each driver selector matches once. -->
+    <!-- The header on every page (storefront-ux §3): utility strip, logo, search (with a category scope), cart,
+         and the category / account nav row. No element is rendered twice, so each driver selector matches once. -->
     <header class="store-header">
         <div class="store-utility">
             <div class="container store-utility-row">
@@ -56,27 +38,6 @@
                     <button type="submit" class="store-search-button" aria-label="Search"><svg th:replace="~{fragments/icons :: icon('search', 20, null, 2.2)}"></svg></button>
                 </form>
                 <div class="store-header-actions d-flex align-items-center gap-3">
-                    <form th:if="${storeUser != null}" method="post" th:action="@{/logout}"
-                          class="d-flex align-items-center gap-3">
-                        <span class="store-header-link store-user">
-                            <span class="store-header-hint">Hello</span>
-                            <a href="/account" data-testid="username" title="My account"
-                               th:text="${storeUser.username()}">user</a>
-                        </span>
-                        <button type="submit" class="btn btn-outline-secondary btn-sm store-logout">Logout</button>
-                    </form>
-                    <a th:if="${storeUser == null}" class="store-header-link store-sign-in"
-                       th:href="${'/sign-in?returnUrl=' + #uris.escapeQueryParam(returnUrl)}" href="/sign-in"
-                       data-testid="sign-in">
-                        <span class="store-header-hint">Hello</span>
-                        <span>Sign in</span>
-                    </a>
-                    <a th:if="${storeUser == null}" class="store-header-link store-sign-up"
-                       th:href="${'/sign-up?returnUrl=' + #uris.escapeQueryParam(returnUrl)}" href="/sign-up"
-                       data-testid="sign-up">
-                        <span class="store-header-hint">New customer?</span>
-                        <span>Sign up</span>
-                    </a>
                     <a class="store-header-link store-cart" href="/cart">
                         <span class="store-cart-icon">
                             <svg th:replace="~{fragments/icons :: icon('shopping-cart', 26, null, 1.8)}"></svg>
@@ -96,11 +57,10 @@
                     <a th:each="category : ${categories}" class="store-nav-link"
                        th:href="${'/?category=' + #uris.escapeQueryParam(category)}" th:text="${category}">Category</a>
                 </div>
-                <div th:if="${storeUser != null}" class="store-nav-group store-nav-account">
-                    <a th:if="${storeUser.canPlaceOrder()}" class="store-nav-link" href="/new-order">Quick order</a>
-                    <a class="store-nav-link" href="/order-history"
-                       th:text="${storeUser.admin()} ? 'All orders' : 'My orders'">My orders</a>
-                    <a th:if="${storeUser.admin()}" class="store-nav-link" href="/admin-coupons">Admin</a>
+                <div class="store-nav-group store-nav-account">
+                    <a class="store-nav-link" href="/new-order">Quick order</a>
+                    <a class="store-nav-link" href="/order-history">All orders</a>
+                    <a class="store-nav-link" href="/admin-coupons">Admin</a>
                 </div>
             </div>
         </nav>
@@ -121,29 +81,19 @@
             <div th:replace="${content}">Page content</div>
         </th:block>
 
-        <!-- The signed-in area (Quick order, My orders, order details, admin pages, My account) adds the side navigation. -->
+        <!-- The account area (Quick order, My orders, order details, admin pages, My account) adds the side navigation. -->
         <div th:if="${account}" class="row g-4">
             <aside class="col-lg-3">
-                <nav th:if="${storeUser != null}" class="account-nav mb-4"
-                     th:attr="aria-label=${storeUser.admin()} ? 'Admin' : 'My account'">
-                    <div th:if="${!#strings.isEmpty(storeUser.displayName())}" class="account-nav-user">
-                        <span class="account-nav-avatar" aria-hidden="true" th:text="${storeUser.initials()}">A</span>
-                        <span class="account-nav-name" th:text="${storeUser.displayName()}">Name</span>
-                    </div>
-                    <h2 class="account-nav-heading" th:text="${storeUser.admin()} ? 'Admin' : 'My account'">My account</h2>
-                    <div class="list-group" th:if="${storeUser.admin()}">
+                <nav class="account-nav mb-4" aria-label="Account">
+                    <h2 class="account-nav-heading">Account</h2>
+                    <div class="list-group">
                         <a th:class="${'list-group-item list-group-item-action' + (currentPath == '/order-history' ? ' active' : '')}"
                            href="/order-history">All orders</a>
                         <a th:class="${'list-group-item list-group-item-action' + (currentPath == '/admin-coupons' ? ' active' : '')}"
                            href="/admin-coupons">Coupons</a>
-                    </div>
-                    <div class="list-group" th:unless="${storeUser.admin()}">
-                        <a th:class="${'list-group-item list-group-item-action' + (currentPath == '/order-history' ? ' active' : '')}"
-                           href="/order-history">My orders</a>
                         <a th:class="${'list-group-item list-group-item-action' + (currentPath == '/account' ? ' active' : '')}"
                            href="/account">Profile &amp; address</a>
-                        <a th:if="${storeUser.canPlaceOrder()}"
-                           th:class="${'list-group-item list-group-item-action' + (currentPath == '/new-order' ? ' active' : '')}"
+                        <a th:class="${'list-group-item list-group-item-action' + (currentPath == '/new-order' ? ' active' : '')}"
                            href="/new-order">Quick order</a>
                     </div>
                 </nav>

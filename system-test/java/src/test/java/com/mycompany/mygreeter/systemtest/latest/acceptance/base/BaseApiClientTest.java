@@ -13,8 +13,7 @@ public abstract class BaseApiClientTest extends BaseConfigurableTest {
     @BeforeEach
     void setUpApiClient() {
         var configuration = loadConfiguration();
-        var keycloakBaseUrl = requireKeycloakBaseUrl(configuration);
-        myGreeterApiClient = new MyGreeterApiClient(configuration.getMyGreeterApiBaseUrl(), keycloakBaseUrl);
+        myGreeterApiClient = new MyGreeterApiClient(configuration.getMyGreeterApiBaseUrl());
     }
 
     @AfterEach

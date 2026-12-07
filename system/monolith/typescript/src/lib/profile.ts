@@ -1,7 +1,7 @@
 import type { CustomerProfileRow } from './db';
-import type { Caller } from './auth/caller';
+import type { Caller } from './caller';
 
-/** GET/PUT /api/account/profile body: the saved profile, with the email from the sign-in account. */
+/** GET/PUT /api/account/profile body: the saved profile, with a null email. */
 export interface ProfileResponse {
   firstName: string | null;
   lastName: string | null;

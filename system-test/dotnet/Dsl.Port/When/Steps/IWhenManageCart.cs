@@ -39,6 +39,4 @@ public interface IWhenManageCart : IWhenStep
 
     /// <summary>Leaves the site and comes back later in the same browser.</summary>
     IWhenManageCart WithSiteLeftAndRevisited();
-
-    IWhenManageCart WithSignedInAsCustomer();
 }

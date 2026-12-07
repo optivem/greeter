@@ -11,7 +11,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.stream.Stream;
 
 import static com.mycompany.mygreeter.testkit.dsl.core.scenario.ScenarioDefaults.DEFAULT_ORDER_NUMBER;
-import static com.mycompany.mygreeter.systemtest.commons.constants.ErrorMessages.AUTHENTICATION_REQUIRED;
 
 class ViewOrderNegativeTest extends BaseAcceptanceTest {
     private static Stream<Arguments> provideNonExistentOrderValues() {
@@ -34,27 +33,4 @@ class ViewOrderNegativeTest extends BaseAcceptanceTest {
                     .errorMessage(expectedErrorMessage);
     }
 
-    @Tag("UC-002.6")
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void customerShouldNotBeAbleToViewAnotherCustomersOrder() {
-        scenario
-                .given().order()
-                    .placedByCustomer("B")
-                .and().loggedInAsCustomer("A")
-                .when().viewOrder()
-                .then().shouldFail()
-                    .errorMessage("Order " + DEFAULT_ORDER_NUMBER + " does not exist.");
-    }
-
-    @Tag("UC-002.7")
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void anonymousShouldNotBeAbleToViewOrder() {
-        scenario
-                .given().notLoggedIn()
-                .when().viewOrder()
-                .then().shouldFail()
-                    .errorMessage(AUTHENTICATION_REQUIRED);
-    }
 }

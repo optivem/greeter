@@ -54,11 +54,6 @@ public class WhenCheckOutImpl extends BaseWhenStep<CheckOutResponse, CheckOutVer
     }
 
     @Override
-    public WhenCheckOutImpl withProceededFromCartAndSignedIn() {
-        return step(checkOut -> checkOut.proceedFromCart().signIn());
-    }
-
-    @Override
     public WhenCheckOutImpl withShippingAddress(String firstName, String lastName, String street, String postalCode,
                                                 String city, String country) {
         return step(checkOut -> checkOut.shippingAddress(firstName, lastName, street, postalCode, city, country));

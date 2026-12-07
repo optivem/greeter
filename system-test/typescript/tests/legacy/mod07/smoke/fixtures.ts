@@ -28,9 +28,9 @@ const _test = base.extend<{ app: UseCaseDsl; _myGreeterBrowser: Browser }>({
             channel,
             myGreeterDriverFactory: (ch) => {
                 if (ch === ChannelType.UI) {
-                    return new MyGreeterUiDriver(config.myGreeter.frontendUrl, _myGreeterBrowser, config.keycloakUrl);
+                    return new MyGreeterUiDriver(config.myGreeter.frontendUrl, _myGreeterBrowser);
                 }
-                return new MyGreeterApiDriver(config.myGreeter.backendApiUrl, config.keycloakUrl);
+                return new MyGreeterApiDriver(config.myGreeter.backendApiUrl);
             },
             erpDriver: new ErpRealDriver(config.externalSystems.erp.url),
             clockDriver: new ClockRealDriver(),

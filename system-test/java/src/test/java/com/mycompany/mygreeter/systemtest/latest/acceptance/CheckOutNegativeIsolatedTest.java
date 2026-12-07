@@ -11,8 +11,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.stream.Stream;
 
-import static com.mycompany.mygreeter.systemtest.commons.constants.ErrorMessages.AUTHENTICATION_REQUIRED;
-import static com.mycompany.mygreeter.systemtest.commons.constants.ErrorMessages.PERMISSION_DENIED;
 
 // The cart lives in the browser and only the UI checks it out; there is no checkout API.
 //
@@ -24,123 +22,16 @@ class CheckOutNegativeIsolatedTest extends BaseCheckOutTest {
     private static final String PLEASE_CORRECT_THE_ADDRESS = "Please correct the shipping address.";
     private static final String NO_ORDER_WAS_PLACED = "No order was placed.";
 
-    @Tag("UC-009.7")
-    @TestTemplate
-    @Channel(ChannelType.UI)
-    void shouldAskAnAnonymousVisitorToSignInBeforeCheckout() {
-        givenTheCatalogAndTaxRates()
-                .and().notLoggedIn()
-                .when().checkOut()
-                    .withCartContaining(HP_15, 1)
-                    .withProceededFromCart()
-                .then().shouldFail()
-                    .errorMessage(AUTHENTICATION_REQUIRED);
-    }
-
-    @Tag("UC-009.7")
-    @TestTemplate
-    @Channel(ChannelType.UI)
-    void shouldReturnToTheCheckoutWithTheCartUnchangedAfterSignIn() {
-        givenTheCatalogAndTaxRates()
-                .and().notLoggedIn()
-                .when().checkOut()
-                    .withCartContaining(HP_15, 2)
-                    .withCartContaining(LOGI_MX3S, 1)
-                    .withProceededFromCartAndSignedIn()
-                .then().shouldSucceed()
-                    .checkout()
-                        .isShown()
-                        .hasReviewLines(HP_15, LOGI_MX3S)
-                        .hasReviewQuantity(HP_15, 2)
-                        .hasReviewQuantity(LOGI_MX3S, 1);
-    }
-
-    @Tag("UC-009.8")
-    @TestTemplate
-    @Channel(ChannelType.UI)
-    void adminShouldNotBeAbleToCheckOut() {
-        givenTheCatalogAndTaxRates()
-                .and().loggedInAsAdmin()
-                .when().checkOut()
-                .then().shouldFail()
-                    .errorMessage(PERMISSION_DENIED);
-    }
-
     @Tag("UC-009.9")
     @TestTemplate
     @Channel(ChannelType.UI)
     void shouldSendTheCustomerToTheCartWhenTheCartIsEmpty() {
         givenTheCatalogAndTaxRates()
-                .and().loggedInAsCustomer()
                 .when().checkOut()
                 .then().shouldSucceed()
                     .checkout()
                         .showsTheCart()
                         .showsMessage("Your cart is empty.");
-    }
-
-    @Tag("UC-009.10")
-    @TestTemplate
-    @Channel(ChannelType.UI)
-    void shouldOpenTheAddressFormOnAFirstOrder() {
-        givenTheCatalogAndTaxRates()
-                .and().newCustomer()
-                    .withFirstName("Ana")
-                    .withLastName("Novak")
-                .and().loggedInAsCustomer()
-                .when().checkOut()
-                    .withCartContaining(HP_15, 1)
-                .then().shouldSucceed()
-                    .checkout()
-                        .hasAddressFormOpen()
-                        .hasShippingName("Ana", "Novak")
-                        .hasSaveAsDefaultTicked();
-    }
-
-    @Tag("UC-009.10")
-    @TestTemplate
-    @Channel(ChannelType.UI)
-    void shouldSaveTheAddressToTheProfileWhenSaveAsDefaultIsTicked() {
-        var address = ANA_NOVAK_BERLIN;
-        givenTheCatalogAndTaxRates()
-                .and().newCustomer()
-                .and().loggedInAsCustomer()
-                .when().checkOut()
-                    .withCartContaining(HP_15, 1)
-                    .withShippingAddress(address.firstName(), address.lastName(), address.street(),
-                            address.postalCode(), address.city(), address.country())
-                    .withOrderPlaced()
-                .then().shouldSucceed()
-                    .checkout()
-                        .confirmsOrdersFor(HP_15)
-                    .and().profile()
-                        .hasFirstName(address.firstName())
-                        .hasLastName(address.lastName())
-                        .hasStreet(address.street())
-                        .hasPostalCode(address.postalCode())
-                        .hasCity(address.city())
-                        .hasCountry(address.country());
-    }
-
-    @Tag("UC-009.10")
-    @TestTemplate
-    @Channel(ChannelType.UI)
-    void shouldNotSaveTheAddressWhenSaveAsDefaultIsUnticked() {
-        var address = ANA_NOVAK_BERLIN;
-        givenTheCatalogAndTaxRates()
-                .and().newCustomer()
-                .and().loggedInAsCustomer()
-                .when().checkOut()
-                    .withCartContaining(HP_15, 1)
-                    .withShippingAddress(address.firstName(), address.lastName(), address.street(),
-                            address.postalCode(), address.city(), address.country())
-                    .withSaveAsDefaultUnticked()
-                    .withOrderPlaced()
-                .then().shouldSucceed()
-                    .checkout()
-                        .confirmsOrdersFor(HP_15)
-                    .and().profile()
-                        .hasNoSavedAddress();
     }
 
     private static Stream<Arguments> provideMissingFieldCases() {

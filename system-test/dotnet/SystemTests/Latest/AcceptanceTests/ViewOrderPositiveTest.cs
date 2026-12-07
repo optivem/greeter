@@ -37,19 +37,7 @@ public class ViewOrderPositiveTest : BaseAcceptanceTest
     public async Task CustomerShouldBeAbleToViewOwnOrder(Channel channel)
     {
         await Scenario(channel)
-            .Given().Order().PlacedByCustomer()
-            .And().LoggedInAsCustomer()
-            .When().ViewOrder()
-            .Then().ShouldSucceed();
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    public async Task SameCustomerAliasShouldResolveToSameCustomer(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().Order().PlacedByCustomer("B")
-            .And().LoggedInAsCustomer("B")
+            .Given().Order()
             .When().ViewOrder()
             .Then().ShouldSucceed();
     }
@@ -59,20 +47,7 @@ public class ViewOrderPositiveTest : BaseAcceptanceTest
     public async Task AdminShouldBeAbleToViewCustomerOrder(Channel channel)
     {
         await Scenario(channel)
-            .Given().Order().PlacedByCustomer()
-            .And().LoggedInAsAdmin()
-            .When().ViewOrder()
-            .Then().ShouldSucceed();
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-011.1")]
-    public async Task AdminShouldBeAbleToViewAnotherCustomersOrder(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().Order().PlacedByCustomer("B")
-            .And().LoggedInAsAdmin()
+            .Given().Order()
             .When().ViewOrder()
             .Then().ShouldSucceed();
     }
@@ -105,18 +80,4 @@ public class ViewOrderPositiveTest : BaseAcceptanceTest
             .HasNoAppliedCoupon();
     }
 
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-002.11")]
-    public async Task ShouldAskAnAnonymousVisitorToSignInAndReturnToTheOrderDetails(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().Order()
-            .And().NotLoggedIn()
-            .When().ViewOrder().WithSignInWhenAsked()
-            .Then().ShouldSucceed()
-            .And().Order()
-            .HasOrderNumberPrefix("ORD-")
-            .HasStatus(OrderStatus.Placed);
-    }
 }

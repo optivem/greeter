@@ -9,7 +9,6 @@ import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.params.provider.ArgumentsSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static com.mycompany.mygreeter.systemtest.commons.constants.ErrorMessages.PERMISSION_DENIED;
 
 class PublishCouponNegativeTest extends BaseAcceptanceTest {
     @Tag("UC-004.7")
@@ -69,14 +68,4 @@ class PublishCouponNegativeTest extends BaseAcceptanceTest {
                     .fieldErrorMessage("code", "Coupon code must not be blank");
     }
 
-    @Tag("UC-004.5")
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void customerShouldNotBeAbleToPublishCoupon() {
-        scenario
-                .given().loggedInAsCustomer()
-                .when().publishCoupon()
-                .then().shouldFail()
-                    .errorMessage(PERMISSION_DENIED);
-    }
 }

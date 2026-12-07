@@ -20,7 +20,6 @@ public class CheckOut extends BaseMyGreeterUseCase<CheckOutResponse, CheckOutVer
     private final List<CartLineEntry> cartLines = new ArrayList<>();
     private Boolean continueSession;
     private String entry = CheckOutRequest.OPEN;
-    private Boolean signIn;
     private ShippingAddress shippingAddress;
     private Boolean saveAsDefault;
     private String couponCodeAlias;
@@ -44,11 +43,6 @@ public class CheckOut extends BaseMyGreeterUseCase<CheckOutResponse, CheckOutVer
 
     public CheckOut proceedFromCart() {
         this.entry = CheckOutRequest.PROCEED_FROM_CART;
-        return this;
-    }
-
-    public CheckOut signIn() {
-        this.signIn = true;
         return this;
     }
 
@@ -93,7 +87,6 @@ public class CheckOut extends BaseMyGreeterUseCase<CheckOutResponse, CheckOutVer
                 .cartLines(lines)
                 .continueSession(continueSession)
                 .entry(entry)
-                .signIn(signIn)
                 .shippingAddress(shippingAddress)
                 .saveAsDefault(saveAsDefault)
                 .couponCode(couponCodeAlias == null ? null : context.getParamValue(couponCodeAlias))

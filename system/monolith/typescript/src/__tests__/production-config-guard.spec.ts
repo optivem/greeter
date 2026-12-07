@@ -22,9 +22,6 @@ describe('production config guard', () => {
     expect(
       productionConfigProblems({
         POSTGRES_DB_PASSWORD: 's3cret',
-        AUTH_ISSUER_URI: 'https://auth.example.com/realms/shop',
-        AUTH_CLIENT_SECRET: 'real-secret',
-        AUTH_SESSION_SECRET: 'real-session-secret',
       })
     ).toEqual([]);
   });
@@ -33,17 +30,9 @@ describe('production config guard', () => {
     expect(
       productionConfigProblems({
         POSTGRES_DB_PASSWORD: 'app',
-        AUTH_ISSUER_URI: 'http://localhost:8391/realms/shop',
-        AUTH_CLIENT_SECRET: 'greeter-monolith-test-secret',
-        AUTH_SESSION_SECRET: 'greeter-monolith-test-session-secret-change-me',
       })
-    ).toEqual([
-      'POSTGRES_DB_PASSWORD is missing or the test default',
-      'AUTH_ISSUER_URI is missing or points at localhost',
-      'AUTH_CLIENT_SECRET is missing or the test-realm secret',
-      'AUTH_SESSION_SECRET is missing or the test default',
-    ]);
-    expect(productionConfigProblems({})).toHaveLength(4);
+    ).toEqual(['POSTGRES_DB_PASSWORD is missing or the test default']);
+    expect(productionConfigProblems({})).toHaveLength(1);
   });
 
   it('only checks under the prod profile', () => {

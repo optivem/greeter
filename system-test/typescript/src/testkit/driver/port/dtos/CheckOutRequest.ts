@@ -16,8 +16,6 @@ export interface CheckOutRequest {
   continueSession?: boolean | null;
   /** OPEN or PROCEED_FROM_CART; unset means OPEN. */
   entry?: string | null;
-  /** After proceeding to the login form, signs in as the customer there. */
-  signIn?: boolean | null;
   /** Ship to this address instead of the saved one; the country is a code as the form offers it. */
   shippingAddress?: ShippingAddress | null;
   /** False unticks "Save as my default shipping address" (offered on a first order); unset leaves it as shown. */

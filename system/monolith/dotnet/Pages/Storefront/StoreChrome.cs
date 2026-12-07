@@ -1,8 +1,8 @@
 namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
 /// <summary>
-/// What the layout's header, footer and account sidebar need on every page: the signed-in user, the cart badge
-/// count, the catalog's categories, the notice to show and the current address (for "Sign in" to return to).
+/// What the layout's header, footer and account sidebar need on every page: the cart badge
+/// count, the catalog's categories, the notice to show and the current address.
 /// </summary>
 public sealed class StoreChrome
 {
@@ -21,19 +21,12 @@ public sealed class StoreChrome
     private HttpContext Context => _httpContextAccessor.HttpContext
         ?? throw new InvalidOperationException("The storefront chrome is only rendered within a request.");
 
-    public StoreUser? User => StoreUser.Of(Context.User);
-
     public int CartCount => Cart.Load(Context.Session).TotalQuantity;
 
     public string CurrentPath => Context.Request.Path.Value ?? "/";
 
     /// <summary>The current page address, path and query.</summary>
     public string ReturnUrl => CurrentPath + Context.Request.QueryString.Value;
-
-    public string SignInHref => "/sign-in?returnUrl=" + Uri.EscapeDataString(ReturnUrl);
-
-    /// <summary>The header's "Sign up" link (UC-013): Keycloak's registration form, then back to this page.</summary>
-    public string SignUpHref => "/sign-up?returnUrl=" + Uri.EscapeDataString(ReturnUrl);
 
     public Task<IReadOnlyList<string>> CategoriesAsync() => _catalog.CategoriesAsync();
 

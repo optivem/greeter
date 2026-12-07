@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyCompany.MyGreeter.Backend.Api.Security;
 using MyCompany.MyGreeter.Backend.Data;
-using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
@@ -18,7 +17,6 @@ public class BackendApplicationTests : IClassFixture<WebApplicationFactory<Progr
     {
         _factory = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseTestAuth();
             builder.ConfigureServices(services =>
             {
                 var descriptor = services.SingleOrDefault(

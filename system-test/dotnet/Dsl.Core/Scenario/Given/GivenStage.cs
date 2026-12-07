@@ -25,10 +25,6 @@ namespace Dsl.Core.Scenario.Given
         private GivenClock? _clock;
         private GivenErp? _erp;
         private GivenPromotion _promotion;
-        private GivenNewCustomer? _newCustomer;
-        private readonly CustomerAliases _customers = new();
-        private Func<Task<UserIdentity>> _loggedIn = () => Task.FromResult(UserIdentity.Default);
-        private bool _loggedInChosen;
 
         public GivenStage(Channel? channel, UseCaseDsl app, ScenarioDsl scenario)
             : base(channel)
@@ -130,74 +126,10 @@ namespace Dsl.Core.Scenario.Given
 
         IGivenProfile IGivenStage.Profile() => Profile();
 
-        public GivenNewCustomer NewCustomer()
-        {
-            if (_newCustomer == null)
-            {
-                _newCustomer = new GivenNewCustomer(this);
-                _customers.UseNewDefaultCustomer();
-            }
-            return _newCustomer;
-        }
-
-        IGivenNewCustomer IGivenStage.NewCustomer() => NewCustomer();
-
-        public GivenStage LoggedInAsCustomer()
-        {
-            _customers.ReserveDefaultCustomer();
-            return LoggedInAs(DefaultCustomer);
-        }
-
-        IGivenStage IGivenStage.LoggedInAsCustomer() => LoggedInAsCustomer();
-
-        public GivenStage LoggedInAsCustomer(string alias)
-        {
-            _customers.Register(alias);
-            return LoggedInAs(() => _customers.Resolve(alias));
-        }
-
-        IGivenStage IGivenStage.LoggedInAsCustomer(string alias) => LoggedInAsCustomer(alias);
-
-        public GivenStage LoggedInAsAdmin() => LoggedInAs(_app.AdminAsync);
-
-        IGivenStage IGivenStage.LoggedInAsAdmin() => LoggedInAsAdmin();
-
-        public GivenStage NotLoggedIn() => LoggedInAs(() => UserIdentity.Anonymous);
-
-        IGivenStage IGivenStage.NotLoggedIn() => NotLoggedIn();
-
-        private GivenStage LoggedInAs(Func<UserIdentity> identity) => LoggedInAs(() => Task.FromResult(identity()));
-
-        private GivenStage LoggedInAs(Func<Task<UserIdentity>> identity)
-        {
-            _loggedIn = identity;
-            _loggedInChosen = true;
-            return this;
-        }
-
-        /// <summary>Registers a customer alias for an order placed in this scenario.</summary>
-        internal void RegisterCustomer(string alias) => _customers.Register(alias);
-
-        /// <summary>Resolves the customer behind an alias; only valid once the scenario is being set up.</summary>
-        internal UserIdentity ResolveCustomer(string alias) => _customers.Resolve(alias);
-
-        /// <summary>
-        /// Resolves an alias first named in the when or then stage (e.g. filtering on a customer who placed no order),
-        /// registering it on first use, as Java's CustomerResolver and TS's withCustomer do.
-        /// </summary>
-        private UserIdentity RegisterAndResolveCustomer(string alias)
-        {
-            _customers.Register(alias);
-            return _customers.Resolve(alias);
-        }
-
-        /// <summary>The default customer: the new customer when the scenario has one (once set up), else customer1.</summary>
-        internal UserIdentity DefaultCustomer() => _newCustomer?.Identity() ?? CustomerAliases.DefaultCustomer();
-
         public WhenStage When()
         {
-            return new WhenStage(Channel, _app, _scenario, _defaults, SetupGiven, RegisterAndResolveCustomer,
-                new StagedProducts(ChangeProductPriceAsync, WithdrawProductAsync), DefaultCustomer);
+            return new WhenStage(Channel, _app, _scenario, _defaults, SetupGiven,
+                new StagedProducts(ChangeProductPriceAsync, WithdrawProductAsync));
         }
 
         private async Task WithdrawProductAsync(string skuAlias)
@@ -236,26 +168,11 @@ namespace Dsl.Core.Scenario.Given
 
         private async Task SetupGiven()
         {
-            if (_newCustomer != null)
-            {
-                await _newCustomer.Execute(_app);
-            }
-            ReserveDefaultCustomerIfUsed();
             await SetupClock();
             await SetupPromotion();
             await SetupErp();
             await SetupTax();
             await SetupMyGreeter();
-            _app.ActAs(await _loggedIn());
-        }
-
-        /// <summary>Operations with no explicit customer run as the default customer, so customer1 must stay theirs.</summary>
-        private void ReserveDefaultCustomerIfUsed()
-        {
-            if (!_loggedInChosen || _orders.Any(o => o.IsPlacedByDefaultCustomer) || _profiles.Any(p => p.IsSavedByDefaultCustomer))
-            {
-                _customers.ReserveDefaultCustomer();
-            }
         }
 
         private async Task SetupPromotion()

@@ -26,9 +26,9 @@ const _test = base.extend<{ myGreeterDriver: MyGreeterDriver; erpDriver: ErpDriv
         const channel = nonEmptyOr(ChannelContext.get(), ChannelType.API);
         let driver: MyGreeterDriver;
         if (channel === ChannelType.UI) {
-            driver = new MyGreeterUiDriver(config.myGreeter.frontendUrl, _myGreeterBrowser, config.keycloakUrl);
+            driver = new MyGreeterUiDriver(config.myGreeter.frontendUrl, _myGreeterBrowser);
         } else {
-            driver = new MyGreeterApiDriver(config.myGreeter.backendApiUrl, config.keycloakUrl);
+            driver = new MyGreeterApiDriver(config.myGreeter.backendApiUrl);
         }
         await use(driver);
         await driver.close();

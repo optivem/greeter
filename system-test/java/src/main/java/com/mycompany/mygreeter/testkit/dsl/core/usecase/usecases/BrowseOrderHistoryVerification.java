@@ -83,12 +83,11 @@ public class BrowseOrderHistoryVerification extends ResponseVerification<BrowseO
         return this;
     }
 
-    /** The listed order shows this customer (a username), SKU (an alias), quantity and status. */
-    public BrowseOrderHistoryVerification showsOrder(String orderNumberResultAlias, String expectedCustomer,
-                                                     String skuAlias, int expectedQuantity, OrderStatus expectedStatus) {
+    /** The listed order shows this SKU (an alias), quantity and status. */
+    public BrowseOrderHistoryVerification showsOrder(String orderNumberResultAlias, String skuAlias,
+                                                     int expectedQuantity, OrderStatus expectedStatus) {
         var order = listedOrder(orderNumberResultAlias);
         var expectedSku = getContext().getParamValue(skuAlias);
-        assertThat(order.getCustomer()).as("Customer of order '%s'", order.getOrderNumber()).isEqualTo(expectedCustomer);
         assertThat(order.getSku()).as("SKU of order '%s'", order.getOrderNumber()).isEqualTo(expectedSku);
         assertThat(order.getQuantity()).as("Quantity of order '%s'", order.getOrderNumber()).isEqualTo(expectedQuantity);
         assertThat(order.getStatus()).as("Status of order '%s'", order.getOrderNumber()).isEqualTo(expectedStatus);
@@ -103,34 +102,6 @@ public class BrowseOrderHistoryVerification extends ResponseVerification<BrowseO
                 .isNotNull()
                 .contains("/order-details")
                 .contains(URLEncoder.encode(order.getOrderNumber(), StandardCharsets.UTF_8).replace("+", "%20"));
-        return this;
-    }
-
-    /** UI only: the customer filter offers All customers and each of these usernames. */
-    public BrowseOrderHistoryVerification offersCustomers(List<String> expectedCustomers) {
-        assertThat(getResponse().getCustomerFilterOptions())
-                .as("Customer filter choices")
-                .isNotNull()
-                .contains("All customers")
-                .containsAll(expectedCustomers);
-        return this;
-    }
-
-    /** UI only: the customer filter's chosen option, as shown. */
-    public BrowseOrderHistoryVerification customerFilterSetTo(String expectedSelection) {
-        assertThat(getResponse().getCustomerFilterSelection()).as("Customer filter choice").isEqualTo(expectedSelection);
-        return this;
-    }
-
-    /** UI only: there is no customer filter. */
-    public BrowseOrderHistoryVerification noCustomerFilter() {
-        assertThat(getResponse().getCustomerFilterOptions()).as("Customer filter choices").isNull();
-        return this;
-    }
-
-    /** UI only: the list has no Customer column. */
-    public BrowseOrderHistoryVerification noCustomerColumn() {
-        assertThat(getResponse().getCustomerColumnShown()).as("Customer column shown").isFalse();
         return this;
     }
 

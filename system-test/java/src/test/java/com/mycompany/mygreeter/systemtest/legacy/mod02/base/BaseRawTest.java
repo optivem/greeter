@@ -6,7 +6,6 @@ import com.microsoft.playwright.*;
 import com.mycompany.mygreeter.systemtest.configuration.BaseConfigurableTest;
 import com.mycompany.mygreeter.systemtest.configuration.Configuration;
 import com.mycompany.mygreeter.testkit.common.Closer;
-import com.mycompany.mygreeter.testkit.driver.adapter.shared.client.playwright.KeycloakUiLogin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -63,13 +62,6 @@ public abstract class BaseRawTest extends BaseConfigurableTest {
 
     protected String getMyGreeterApiBaseUrl() {
         return configuration.getMyGreeterApiBaseUrl();
-    }
-
-    protected void loginToMyGreeterUiIfRequired() {
-        var login = KeycloakUiLogin.forBaseUrl(configuration.getKeycloakBaseUrl());
-        if (login != null) {
-            login.ensureLoggedIn(myGreeterUiPage, "a[href='/new-order']");
-        }
     }
 
     protected String getMyGreeterUiBaseUrl() {

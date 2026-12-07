@@ -3,7 +3,7 @@ import { ErpUnavailableError } from '@/lib/external';
 import { erpUnavailableResponse, internalErrorResponse, notFoundResponse } from '@/lib/errors';
 import { viewProductImage } from '@/lib/products';
 
-/** Public catalog: anonymous callers may view a product photo (see PUBLIC_RULES in lib/auth/policy). */
+/** Public catalog: anonymous callers may view a product photo. */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ sku: string }> }) {
   try {
     const { sku } = await params;

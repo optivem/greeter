@@ -78,7 +78,6 @@ A change moves through commit stage (compile, lint, unit, component, Sonar, imag
 | Three languages | [system-test/java](../system-test/java/), [system-test/dotnet](../system-test/dotnet/), [system-test/typescript](../system-test/typescript/) | Same design and test names in Java, .NET and TypeScript |
 | Monolith + multitier | [system/monolith/](../system/monolith/), [system/multitier/](../system/multitier/) | Multitier = React frontend + Java/.NET/TS backends |
 | Clean architecture | [backend-clean-java/](../system/multitier/backend-clean-java/) | Use cases, ports and adapters; domain entities free of persistence ids |
-| Keycloak / OIDC | [docker/keycloak/](../docker/keycloak/), [SecurityConfig.java](../system/monolith/java/src/main/java/com/mycompany/mygreeter/config/SecurityConfig.java) | Realm seeded for local/acceptance; prod realm strips test users at image build |
 | Postgres + Flyway | [system/db/](../system/db/), [migrations/](../system/db/migrations/), [schema-change doctrine](../CONTRIBUTING.md#schema-changes) | Forward-only, expand-contract migrations |
 | Terraform + GCP Cloud Run | [terraform/](../terraform/README.md), [_deploy-stage.yml](../.github/workflows/_deploy-stage.yml) | Infra as code, includes a billing kill switch |
 | SonarCloud | [sonar-scan action](../.github/actions/sonar-scan/action.yml) | Runs in every commit stage |

@@ -101,7 +101,6 @@ export const catalog = {
     serviceErp: 'ERP',
     serviceTax: 'Tax',
     serviceClock: 'Clock',
-    serviceAuth: 'Auth server',
     externalLabel: 'External systems',
     diagramAria: 'System status',
     statusWaking: 'Waking up…',

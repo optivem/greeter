@@ -1,13 +1,12 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { findAccessibleOrder, updateOrderStatus } from '@/lib/db';
-import { resolveCaller } from '@/lib/auth/caller';
+import { PUBLIC_CALLER } from '@/lib/caller';
 import { getCurrentTime } from '@/lib/external';
 import {
   conflictResponse,
   notFoundResponse,
   generalValidationErrorResponse,
   internalErrorResponse,
-  unauthorizedResponse,
 } from '@/lib/errors';
 
 export async function POST(
@@ -15,10 +14,7 @@ export async function POST(
   { params }: { params: Promise<{ orderNumber: string }> }
 ) {
   try {
-    const caller = await resolveCaller(request);
-    if (!caller) {
-      return unauthorizedResponse('Authentication is required');
-    }
+    const caller = PUBLIC_CALLER;
     const { orderNumber } = await params;
 
     const now = await getCurrentTime();

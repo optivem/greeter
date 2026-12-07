@@ -4,7 +4,7 @@ import { jsonResponseWithDecimals } from '@/lib/decimal-format';
 import { erpUnavailableResponse, internalErrorResponse, notFoundResponse } from '@/lib/errors';
 import { productNotFoundDetail, viewProduct } from '@/lib/products';
 
-/** Public catalog: anonymous callers may view a product (see PUBLIC_RULES in lib/auth/policy). */
+/** Public catalog: anonymous callers may view a product. */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ sku: string }> }) {
   try {
     const { sku } = await params;

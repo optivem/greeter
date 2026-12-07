@@ -9,8 +9,6 @@ import { criteria } from '../../commons/criteria.js';
 function givenANewCustomersThreeOrders(scenario: ScenarioDsl) {
     return scenario
         .given()
-        .newCustomer()
-        .and()
         .order()
         .withOrderNumber('ORD-1002')
         .placedAt('2026-01-12T14:30:00Z')
@@ -21,9 +19,7 @@ function givenANewCustomersThreeOrders(scenario: ScenarioDsl) {
         .and()
         .order()
         .withOrderNumber('ORD-1003')
-        .placedAt('2026-01-15T08:00:00Z')
-        .and()
-        .loggedInAsCustomer();
+        .placedAt('2026-01-15T08:00:00Z');
 }
 
 const pageCases = [
@@ -70,8 +66,6 @@ test.describe('@isolated', () => {
                 .withCountry('US')
                 .withCouponCode('SUMMER2025')
                 .placedAt('2026-01-10T09:00:00Z')
-                .and()
-                .loggedInAsCustomer()
                 .when()
                 .browseOrderHistory()
                 .withOrderNumber('ORD-1001')
@@ -132,36 +126,4 @@ test.describe('@isolated', () => {
         });
     });
 
-    forChannels(ChannelType.UI)(() => {
-        test('shouldShowEveryOrderAgainAfterResettingTheFilters', criteria('UC-011.8'), async ({ scenario }) => {
-            // All orders, newest first, hold more than one page, so ORD-A and ORD-B are placed after every other order
-            // (a century from now, later on each run) to be on the first page once the filters are reset.
-            const placedAt = Math.floor(Date.now() / 1000) * 1000 + 36_500 * 24 * 60 * 60 * 1000;
-            const iso = (millis: number) => new Date(millis).toISOString().replace('.000Z', 'Z');
-            await scenario
-                .given()
-                .order()
-                .withOrderNumber('ORD-A')
-                .placedByCustomer('A')
-                .placedAt(iso(placedAt))
-                .and()
-                .order()
-                .withOrderNumber('ORD-B')
-                .placedByCustomer('B')
-                .placedAt(iso(placedAt + 60_000))
-                .and()
-                .loggedInAsAdmin()
-                .when()
-                .browseOrderHistory()
-                .withCustomer('B')
-                .withOrderNumber('ORD-A')
-                .withFiltersResetAfterwards()
-                .then()
-                .shouldSucceed()
-                .orderHistory()
-                .containsOrder('ORD-A')
-                .containsOrder('ORD-B')
-                .hasCustomerFilterSetToAllCustomers();
-        });
-    });
 });

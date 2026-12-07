@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { CustomerProfile } from '../entities/customer-profile.entity';
 import { UpdateProfileRequest } from '../dtos/update-profile-request.dto';
 import { ViewProfileResponse } from '../dtos/view-profile-response.dto';
-import type { CurrentUser } from '../../auth/current-user';
+import type { CurrentUser } from '../current-user';
 
 /** UC-010 Manage Profile: one profile per customer, keyed by the token subject. */
 @Injectable()

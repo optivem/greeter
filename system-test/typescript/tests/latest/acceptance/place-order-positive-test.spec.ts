@@ -342,8 +342,6 @@ forChannels(ChannelType.API)(() => {
             .given()
             .order()
             .withIdempotencyKey('ORDER-KEY')
-            .and()
-            .loggedInAsCustomer()
             .when()
             .placeOrder()
             .withOrderNumber('REPLAYED-ORDER')
@@ -359,8 +357,6 @@ forChannels(ChannelType.API)(() => {
         await scenario
             .given()
             .order()
-            .and()
-            .loggedInAsCustomer()
             .when()
             .placeOrder()
             .withOrderNumber('SECOND-ORDER')

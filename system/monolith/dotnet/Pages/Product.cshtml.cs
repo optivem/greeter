@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MyCompany.MyGreeter.Monolith.Core.Dtos;
@@ -8,7 +7,6 @@ using MyCompany.MyGreeter.Monolith.Core.Services;
 namespace MyCompany.MyGreeter.Monolith.Pages
 {
     /// <summary>`/products/{sku}` (storefront-ux §4.2, UC-007): public; an unknown SKU is a 404 page.</summary>
-    [AllowAnonymous]
     public class ProductModel : PageModel
     {
         private readonly ProductService _productService;

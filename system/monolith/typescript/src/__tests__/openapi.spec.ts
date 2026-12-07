@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { API_OPERATIONS, buildOpenApiDocument } from '@/lib/openapi';
-import { decide } from '@/lib/auth/policy';
 
 const API_DIR = path.join(__dirname, '..', 'app', 'api');
 
@@ -36,21 +35,5 @@ describe('OpenAPI document', () => {
     expect(document.info.title).toBe('MyGreeter API');
     expect(JSON.stringify(document.paths['/api/orders']?.post)).toContain('"sku"');
     expect(JSON.stringify(document.paths['/api/products/{sku}']?.get)).toContain('"price"');
-  });
-
-  it('marks as public exactly the operations the auth policy lets anonymous callers use', () => {
-    for (const [urlPath, operations] of Object.entries(API_OPERATIONS)) {
-      for (const [method, operation] of Object.entries(operations)) {
-        const concrete = urlPath.replace(/\{\w+\}/g, 'X');
-        expect([`${method} ${urlPath}`, decide(method.toUpperCase(), concrete, null) === 'allow']).toEqual([
-          `${method} ${urlPath}`,
-          operation.public === true,
-        ]);
-      }
-    }
-  });
-
-  it('is served only to a signed-in caller, like springdoc on the Java side', () => {
-    expect(decide('GET', '/v3/api-docs', null)).toBe('unauthenticated');
   });
 });

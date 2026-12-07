@@ -8,7 +8,7 @@ import {
 // Code-first OpenAPI, the TypeScript twin of the Java backends' springdoc setup (OpenApiConfig):
 // the document is generated from the controllers (and, under `nest build`, the DTO classes via the
 // @nestjs/swagger CLI plugin in nest-cli.json) and served at springdoc's URL, /v3/api-docs, by
-// OpenApiController, so the global AuthGuard applies to it like any other route.
+// OpenApiController.
 export const OPENAPI_DOCUMENT_PATH = 'v3/api-docs';
 export const SWAGGER_UI_PATH = 'swagger-ui';
 
@@ -19,11 +19,10 @@ export function setUpOpenApi(app: INestApplication): void {
     .setTitle('MyGreeter API')
     .setDescription('REST API for the MyGreeter backend')
     .setVersion('1.0.0')
-    .addBearerAuth()
     .build();
   document = SwaggerModule.createDocument(app, config);
-  // Swagger UI only; raw: false stops it serving its own unguarded copy of the document, so the
-  // UI reads the guarded /v3/api-docs like any other caller.
+  // Swagger UI only; raw: false stops it serving its own copy of the document, so the UI reads
+  // /v3/api-docs like any other caller.
   SwaggerModule.setup(SWAGGER_UI_PATH, app, document, {
     raw: false,
     swaggerOptions: { url: `/${OPENAPI_DOCUMENT_PATH}` },

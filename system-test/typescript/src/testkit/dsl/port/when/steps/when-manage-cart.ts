@@ -25,6 +25,5 @@ export interface WhenManageCart {
   withLineRemoved(skuAlias: string): this;
   /** Leaves the site and comes back later in the same browser. */
   withSiteLeftAndRevisited(): this;
-  withSignedInAsCustomer(): this;
   then(): ThenCartResultStage;
 }

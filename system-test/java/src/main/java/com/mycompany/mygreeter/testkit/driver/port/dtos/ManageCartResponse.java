@@ -28,8 +28,6 @@ public class ManageCartResponse {
     /** The note that tax and discounts are calculated at checkout; null when it is not shown. */
     private String checkoutNote;
     private Boolean startShoppingOffered;
-    /** Whether the visitor ended up on the login form. */
-    private Boolean askedToSignIn;
 
     @Data
     @Builder

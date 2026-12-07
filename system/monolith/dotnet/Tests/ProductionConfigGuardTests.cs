@@ -14,8 +14,7 @@ public class ProductionConfigGuardTests
     [Fact]
     public void AcceptsRealValues()
     {
-        var config = Config(("POSTGRES_DB_PASSWORD", "s3cret"), ("AUTH_ISSUER_URI", "https://auth.example.com/realms/shop"),
-            ("AUTH_CLIENT_SECRET", "real-secret"), ("EXTERNAL_SYSTEM_MODE", "real"));
+        var config = Config(("POSTGRES_DB_PASSWORD", "s3cret"), ("EXTERNAL_SYSTEM_MODE", "real"));
 
         Assert.Empty(ProductionConfigGuard.Problems(config));
     }

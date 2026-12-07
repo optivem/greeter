@@ -3,15 +3,13 @@ import type { OrderConfig } from '../scenario-context.js';
 import type { ThenContractStage } from '../then/then-contract.js';
 import type { WhenStage } from '../when/when-stage.js';
 import type { GivenStage } from './given-stage.js';
-import type { CustomerAliases } from './customer-aliases.js';
 import type { GivenOrder as IGivenOrder } from '../../../port/given/steps/given-order.js';
 import { assertNotAwaited } from '../assert-not-awaited.js';
 
 export class GivenOrder implements IGivenOrder {
   constructor(
     private readonly stage: GivenStage,
-    private readonly config: OrderConfig,
-    private readonly customers: CustomerAliases,
+    private readonly config: OrderConfig
   ) {}
 
   withOrderNumber(orderNumber: string): this {
@@ -41,17 +39,6 @@ export class GivenOrder implements IGivenOrder {
 
   withIdempotencyKey(idempotencyKey: string): this {
     this.config.idempotencyKey = idempotencyKey;
-    return this;
-  }
-
-  /** The order is placed by the customer known in this scenario by the given alias, or by the default customer (customer1) when no alias is given. */
-  placedByCustomer(alias?: string): this {
-    if (alias === undefined) {
-      this.config.placedByAlias = undefined;
-    } else {
-      this.customers.register(alias);
-      this.config.placedByAlias = alias;
-    }
     return this;
   }
 

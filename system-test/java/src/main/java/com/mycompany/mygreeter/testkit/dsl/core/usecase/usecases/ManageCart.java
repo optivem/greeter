@@ -70,10 +70,6 @@ public class ManageCart extends BaseMyGreeterUseCase<ManageCartResponse, ManageC
         return action(ManageCartRequest.REVISIT, null, null);
     }
 
-    public ManageCart signIn() {
-        return action(ManageCartRequest.SIGN_IN, null, null);
-    }
-
     private ManageCart action(String action, String skuAlias, String quantity) {
         this.action = action;
         this.skuAlias = skuAlias;

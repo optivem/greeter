@@ -1,11 +1,10 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MyCompany.MyGreeter.Monolith.Api.Security;
 using MyCompany.MyGreeter.Monolith.Core.Services;
+using MyCompany.MyGreeter.Monolith.Core.Dtos;
 
 namespace MyCompany.MyGreeter.Monolith.Pages
 {
-    [Authorize(Roles = Roles.Customer)]
     public class NewOrderModel : PageModel
     {
         public const string FallbackCountry = "US";
@@ -26,7 +25,7 @@ namespace MyCompany.MyGreeter.Monolith.Pages
         {
             try
             {
-                var profile = await _profileService.ViewProfileAsync(CurrentUserResolver.Resolve(User));
+                var profile = await _profileService.ViewProfileAsync(CurrentUser.Public);
                 var saved = profile.Country?.Trim();
                 DefaultCountry = string.IsNullOrEmpty(saved) ? FallbackCountry : saved;
             }

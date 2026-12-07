@@ -43,7 +43,7 @@ title: Place Order
 
 What this use case's acceptance tests run to set a scenario up (Given) and to check its outcome (Then) ([how these are derived](../README.md#dependencies)).
 
-- **Use cases (Given):** [UC-014 Create Admin](../UC-014-create-admin/use-case-narrative.md) (the scenario's admin publishes the coupons), [UC-004 Publish Coupon](../UC-004-publish-coupon/use-case-narrative.md), [UC-001 Place Order](../UC-001-place-order/use-case-narrative.md) (orders placed earlier)
+- **Use cases (Given):** [UC-004 Publish Coupon](../UC-004-publish-coupon/use-case-narrative.md), [UC-001 Place Order](../UC-001-place-order/use-case-narrative.md) (orders placed earlier)
 - **Use cases (Then):** [UC-002 View Order](../UC-002-view-order/use-case-narrative.md) (the placed order), [UC-005 Browse Coupons](../UC-005-browse-coupons/use-case-narrative.md) (the coupon's usage count)
 - **External systems (stubbed):** ERP, Tax, Clock
 

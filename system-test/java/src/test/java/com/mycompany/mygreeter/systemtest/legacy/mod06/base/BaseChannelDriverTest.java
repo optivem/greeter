@@ -46,9 +46,9 @@ public abstract class BaseChannelDriverTest extends BaseConfigurableTest {
         }
 
         if (ChannelType.UI.equals(channel)) {
-            return new MyGreeterUiDriver(configuration.getMyGreeterUiBaseUrl(), BrowserLifecycleExtension.getBrowser(), configuration.getKeycloakBaseUrl());
+            return new MyGreeterUiDriver(configuration.getMyGreeterUiBaseUrl(), BrowserLifecycleExtension.getBrowser());
         } else if (ChannelType.API.equals(channel)) {
-            return new MyGreeterApiDriver(configuration.getMyGreeterApiBaseUrl(), configuration.getKeycloakBaseUrl());
+            return new MyGreeterApiDriver(configuration.getMyGreeterApiBaseUrl());
         } else {
             throw new IllegalStateException("Unknown channel: " + channel);
         }

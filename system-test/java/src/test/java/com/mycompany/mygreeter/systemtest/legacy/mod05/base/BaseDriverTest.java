@@ -25,11 +25,11 @@ public abstract class BaseDriverTest extends BaseConfigurableTest {
     }
 
     protected void setUpMyGreeterUiDriver() {
-        myGreeterDriver = new MyGreeterUiDriver(configuration.getMyGreeterUiBaseUrl(), BrowserLifecycleExtension.getBrowser(), configuration.getKeycloakBaseUrl());
+        myGreeterDriver = new MyGreeterUiDriver(configuration.getMyGreeterUiBaseUrl(), BrowserLifecycleExtension.getBrowser());
     }
 
     protected void setUpMyGreeterApiDriver() {
-        myGreeterDriver = new MyGreeterApiDriver(configuration.getMyGreeterApiBaseUrl(), configuration.getKeycloakBaseUrl());
+        myGreeterDriver = new MyGreeterApiDriver(configuration.getMyGreeterApiBaseUrl());
     }
 
     protected void setUpExternalDrivers() {

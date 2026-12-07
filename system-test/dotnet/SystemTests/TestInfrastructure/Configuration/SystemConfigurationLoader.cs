@@ -24,22 +24,8 @@ public static class SystemConfigurationLoader
         var taxBaseUrl = GetEnvVarOrDefault("TAX_API_BASE_URL" + suffix, GetValue(configuration, "Tax:ApiBaseUrl"));
         var clockBaseUrl = GetEnvVarOrDefault("CLOCK_API_BASE_URL" + suffix, GetValue(configuration, "Clock:ApiBaseUrl"));
 
-        var keycloakBaseUrl = ResolveKeycloakBaseUrl(externalSystemMode);
-
         return new Dsl.Core.Configuration(shopUiBaseUrl, shopApiBaseUrl, erpBaseUrl, taxBaseUrl, clockBaseUrl,
-            keycloakBaseUrl, externalSystemMode, channelMode);
-    }
-
-    /// <summary>
-    /// Returns null when no Keycloak URL is configured; suites that need authentication must reject null.
-    /// </summary>
-    public static string? ResolveKeycloakBaseUrl(ExternalSystemMode externalSystemMode)
-    {
-        var suffix = "_" + externalSystemMode.ToString().ToUpper();
-        var keycloakBaseUrl = System.Environment.GetEnvironmentVariable("KEYCLOAK_URL" + suffix);
-        if (string.IsNullOrWhiteSpace(keycloakBaseUrl))
-            keycloakBaseUrl = System.Environment.GetEnvironmentVariable("KEYCLOAK_URL");
-        return string.IsNullOrWhiteSpace(keycloakBaseUrl) ? null : keycloakBaseUrl;
+            externalSystemMode, channelMode);
     }
 
     private static string GetEnvVarOrDefault(string envVarName, string fileValue)

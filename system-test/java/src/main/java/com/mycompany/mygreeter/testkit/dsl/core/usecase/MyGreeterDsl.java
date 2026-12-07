@@ -1,21 +1,18 @@
 package com.mycompany.mygreeter.testkit.dsl.core.usecase;
 
 import com.mycompany.mygreeter.testkit.driver.port.MyGreeterDriver;
-import com.mycompany.mygreeter.testkit.driver.port.UserIdentity;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.BrowseCatalog;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.ManageCart;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.CheckOut;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.CheckAccessibility;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.ViewProduct;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.BrowseCoupons;
-import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.BrowseCustomers;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.BrowseOrderHistory;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.CancelOrder;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.DeliverOrder;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.GoToMyGreeter;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.PlaceOrder;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.PublishCoupon;
-import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.SignUp;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.UpdateProfile;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.ViewOrder;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.usecases.ViewProfile;
@@ -36,10 +33,6 @@ public class MyGreeterDsl implements Closeable {
     @Override
     public void close() {
         Closer.close(driver);
-    }
-
-    public void actAs(UserIdentity identity) {
-        driver.actAs(identity);
     }
 
     public GoToMyGreeter goToMyGreeter() {
@@ -74,20 +67,12 @@ public class MyGreeterDsl implements Closeable {
         return new BrowseCoupons(driver, context);
     }
 
-    public BrowseCustomers browseCustomers() {
-        return new BrowseCustomers(driver, context);
-    }
-
     public ViewProfile viewProfile() {
         return new ViewProfile(driver, context);
     }
 
     public UpdateProfile updateProfile() {
         return new UpdateProfile(driver, context);
-    }
-
-    public SignUp signUp() {
-        return new SignUp(driver, context);
     }
 
     public BrowseCatalog browseCatalog() {

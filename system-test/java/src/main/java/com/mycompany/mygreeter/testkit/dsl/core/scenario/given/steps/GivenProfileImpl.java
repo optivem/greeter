@@ -7,7 +7,6 @@ import static com.mycompany.mygreeter.testkit.dsl.core.scenario.ScenarioDefaults
 import static com.mycompany.mygreeter.testkit.dsl.core.scenario.ScenarioDefaults.DEFAULT_PROFILE_COUNTRY;
 import static com.mycompany.mygreeter.testkit.dsl.core.scenario.ScenarioDefaults.DEFAULT_STREET;
 
-import com.mycompany.mygreeter.testkit.driver.port.UserIdentity;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.GivenImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.port.given.steps.GivenProfile;
@@ -20,7 +19,6 @@ public class GivenProfileImpl extends BaseGivenStep implements GivenProfile {
     private String postalCode = DEFAULT_POSTAL_CODE;
     private String city = DEFAULT_CITY;
     private String country = DEFAULT_PROFILE_COUNTRY;
-    private String savedByAlias;
 
     public GivenProfileImpl(GivenImpl given) {
         super(given);
@@ -57,36 +55,16 @@ public class GivenProfileImpl extends BaseGivenStep implements GivenProfile {
         return this;
     }
 
-    public GivenProfileImpl savedByCustomer() {
-        this.savedByAlias = null;
-        return this;
-    }
-
-    public GivenProfileImpl savedByCustomer(String alias) {
-        given.registerCustomer(alias);
-        this.savedByAlias = alias;
-        return this;
-    }
-
-    public boolean isSavedByDefaultCustomer() {
-        return savedByAlias == null;
-    }
-
     @Override
     public void execute(UseCaseDsl app) {
-        app.actAs(savedByAlias == null ? given.defaultCustomer() : given.resolveCustomer(savedByAlias));
-        try {
-            app.myGreeter().updateProfile()
-                    .firstName(firstName)
-                    .lastName(lastName)
-                    .street(street)
-                    .postalCode(postalCode)
-                    .city(city)
-                    .country(country)
-                    .execute()
-                    .shouldSucceed();
-        } finally {
-            app.actAs(UserIdentity.DEFAULT);
-        }
+        app.myGreeter().updateProfile()
+                .firstName(firstName)
+                .lastName(lastName)
+                .street(street)
+                .postalCode(postalCode)
+                .city(city)
+                .country(country)
+                .execute()
+                .shouldSucceed();
     }
 }

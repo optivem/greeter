@@ -6,12 +6,10 @@ import { CancelOrder } from './usecases/CancelOrder.js';
 import { DeliverOrder } from './usecases/DeliverOrder.js';
 import { BrowseCoupons } from './usecases/BrowseCoupons.js';
 import { BrowseOrderHistory } from './usecases/BrowseOrderHistory.js';
-import { BrowseCustomers } from './usecases/BrowseCustomers.js';
 import { PublishCoupon } from './usecases/PublishCoupon.js';
 import { GoToMyGreeter } from './usecases/GoToMyGreeter.js';
 import { ViewProfile } from './usecases/ViewProfile.js';
 import { UpdateProfile } from './usecases/UpdateProfile.js';
-import { SignUp } from './usecases/SignUp.js';
 import { BrowseCatalog } from './usecases/BrowseCatalog.js';
 import { ViewProduct } from './usecases/ViewProduct.js';
 import { ManageCart } from './usecases/ManageCart.js';
@@ -51,10 +49,6 @@ export class MyGreeterDsl {
     return new BrowseCoupons(this.driver, this.context);
   }
 
-  browseCustomers(): BrowseCustomers {
-    return new BrowseCustomers(this.driver, this.context);
-  }
-
   publishCoupon(): PublishCoupon {
     return new PublishCoupon(this.driver, this.context);
   }
@@ -65,10 +59,6 @@ export class MyGreeterDsl {
 
   updateProfile(): UpdateProfile {
     return new UpdateProfile(this.driver, this.context);
-  }
-
-  signUp(): SignUp {
-    return new SignUp(this.driver, this.context);
   }
 
   browseCatalog(): BrowseCatalog {

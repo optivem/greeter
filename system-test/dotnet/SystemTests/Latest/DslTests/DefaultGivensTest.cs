@@ -60,7 +60,7 @@ public class DefaultGivensTest
     private static UseCaseDsl CreateApp(IErpDriver erp, ITaxDriver tax, IClockDriver clock, IMyGreeterDriver shop)
     {
         var configuration = new Configuration("http://ui", "http://api", "http://erp", "http://tax", "http://clock",
-            null, ExternalSystemMode.Stub, ChannelMode.Static);
+            ExternalSystemMode.Stub, ChannelMode.Static);
         var app = new UseCaseDsl(configuration);
 
         var context = (UseCaseContext)Field("_context").GetValue(app)!;
@@ -162,10 +162,6 @@ public class DefaultGivensTest
 
     private sealed class FakeMyGreeterDriver : IMyGreeterDriver
     {
-        public void ActAs(UserIdentity identity) { }
-
-        public void UseScenarioAdmin(Func<Task<UserIdentity>> admin) { }
-
         public Task<Result<GoToMyGreeterResponse, SystemError>> GoToMyGreeterAsync(GoToMyGreeterRequest request) =>
             throw new NotSupportedException();
 
@@ -185,9 +181,6 @@ public class DefaultGivensTest
         public Task<Result<BrowseOrderHistoryResponse, SystemError>> BrowseOrderHistoryAsync(BrowseOrderHistoryRequest request) =>
             throw new NotSupportedException();
 
-        public Task<Result<BrowseCustomersResponse, SystemError>> BrowseCustomersAsync(BrowseCustomersRequest request) =>
-            throw new NotSupportedException();
-
         public Task<Result<PublishCouponResponse, SystemError>> PublishCouponAsync(PublishCouponRequest request) =>
             Task.FromResult(Result<PublishCouponResponse, SystemError>.Success(new PublishCouponResponse()));
 
@@ -198,9 +191,6 @@ public class DefaultGivensTest
             throw new NotSupportedException();
 
         public Task<Result<ViewProfileResponse, SystemError>> UpdateProfileAsync(UpdateProfileRequest request) =>
-            throw new NotSupportedException();
-
-        public Task<Result<SignUpResponse, SystemError>> SignUpAsync(SignUpRequest request) =>
             throw new NotSupportedException();
 
         public Task<Result<BrowseCatalogResponse, SystemError>> BrowseCatalogAsync(BrowseCatalogRequest request) =>

@@ -37,10 +37,6 @@ export class WhenCheckOut {
     return this.step((checkOut) => checkOut.proceedFromCart());
   }
 
-  withProceededFromCartAndSignedIn(): this {
-    return this.step((checkOut) => checkOut.proceedFromCart().signIn());
-  }
-
   withShippingAddress(firstName: string, lastName: string, street: string, postalCode: string, city: string, country: string): this {
     return this.step((checkOut) => checkOut.shippingAddress(firstName, lastName, street, postalCode, city, country));
   }

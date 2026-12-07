@@ -159,23 +159,9 @@ class ViewProductPositiveIsolatedTest extends BaseViewProductTest {
 
     @Tag("UC-007.4")
     @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void shouldLetAnAnonymousVisitorViewAProductWithoutSigningIn() {
-        givenTheCatalog()
-                .and().notLoggedIn()
-                .when().viewProduct()
-                    .withSku(LENOVO_T14)
-                .then().shouldSucceed()
-                    .productPage()
-                        .hasTitle("Lenovo ThinkPad T14");
-    }
-
-    @Tag("UC-007.4")
-    @TestTemplate
     @Channel(ChannelType.UI)
     void shouldShowASignedInCustomerTheSameProductPage() {
         givenTheCatalog()
-                .and().loggedInAsCustomer()
                 .when().viewProduct()
                     .withSku(LENOVO_T14)
                 .then().shouldSucceed()

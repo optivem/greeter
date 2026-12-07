@@ -17,8 +17,6 @@ public class ManageProfilePositiveIsolatedTest : BaseAcceptanceTest
             .Given().Profile()
             .WithFirstName("Ana").WithLastName("Novak")
             .WithStreet("Main St 1").WithPostalCode("10115").WithCity("Berlin").WithCountry("DE")
-            .SavedByCustomer()
-            .And().LoggedInAsCustomer()
             .When().ViewProfile()
             .Then().ShouldSucceed()
             .Profile()
@@ -37,7 +35,7 @@ public class ManageProfilePositiveIsolatedTest : BaseAcceptanceTest
     public async Task ShouldNotLetTheCustomerChangeTheEmail(Channel channel)
     {
         await Scenario(channel)
-            .Given().LoggedInAsCustomer()
+            .Given()
             .When().ViewProfile()
             .Then().ShouldSucceed()
             .Profile()
@@ -51,8 +49,7 @@ public class ManageProfilePositiveIsolatedTest : BaseAcceptanceTest
     public async Task ShouldShowChangedProfileAfterSaving(Channel channel)
     {
         var then = Scenario(channel)
-            .Given().Profile().WithCountry("DE").SavedByCustomer()
-            .And().LoggedInAsCustomer()
+            .Given().Profile().WithCountry("DE")
             .When().UpdateProfile().WithStreet("1 High St").WithPostalCode("SW1A 1AA").WithCity("London").WithCountry("GB")
             .Then();
 
@@ -77,7 +74,7 @@ public class ManageProfilePositiveIsolatedTest : BaseAcceptanceTest
     public async Task ShouldTellTheCustomerTheProfileWasSaved(Channel channel)
     {
         await Scenario(channel)
-            .Given().LoggedInAsCustomer()
+            .Given()
             .When().UpdateProfile()
             .Then().ShouldSucceed()
             .Profile()
@@ -90,7 +87,7 @@ public class ManageProfilePositiveIsolatedTest : BaseAcceptanceTest
     public async Task ShouldOfferOnlyTheSupportedShippingCountries(Channel channel)
     {
         await Scenario(channel)
-            .Given().LoggedInAsCustomer()
+            .Given()
             .When().ViewProfile()
             .Then().ShouldSucceed()
             .Profile()
@@ -103,7 +100,7 @@ public class ManageProfilePositiveIsolatedTest : BaseAcceptanceTest
     public async Task ShouldTellTheCustomerThatTaxFollowsTheShippingCountry(Channel channel)
     {
         await Scenario(channel)
-            .Given().LoggedInAsCustomer()
+            .Given()
             .When().ViewProfile()
             .Then().ShouldSucceed()
             .Profile()
@@ -118,58 +115,12 @@ public class ManageProfilePositiveIsolatedTest : BaseAcceptanceTest
     public async Task ShouldPrefillTheQuickOrderCountryFromTheProfile(Channel channel)
     {
         await Scenario(channel)
-            .Given().Profile().WithCountry("GB").SavedByCustomer()
+            .Given().Profile().WithCountry("GB")
             .And().Country().WithLiteralCode("GB").WithTaxRate("0.20")
-            .And().LoggedInAsCustomer()
             .When().PlaceOrder().WithPrefilledCountry()
             .Then().ShouldSucceed()
             .And().Order()
             .HasCountryCode("GB");
     }
 
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-010.5")]
-    public async Task ShouldKeepEachCustomersProfilePrivate(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().Profile().WithStreet("Private Lane 7").SavedByCustomer("A")
-            .And().LoggedInAsCustomer("B")
-            .When().ViewProfile()
-            .Then().ShouldSucceed()
-            .Profile()
-            .DoesNotHaveStreet("Private Lane 7");
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-010.6")]
-    public async Task ShouldAskAnAnonymousVisitorToSignInAndReturnToTheProfile(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().NotLoggedIn()
-            .When().ViewProfile().WithSignInWhenAsked()
-            .Then().ShouldSucceed()
-            .Profile()
-            .HasEmail("customer1@example.com");
-    }
-
-    // The new customer's email is unique to the run, so the email shown is checked by ShouldShowSavedProfile.
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-010.7")]
-    public async Task ShouldShowAnEmptyProfileWithNamesFromTheSignInAccount(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().NewCustomer()
-            .WithFirstName("Ana")
-            .WithLastName("Novak")
-            .And().LoggedInAsCustomer()
-            .When().ViewProfile()
-            .Then().ShouldSucceed()
-            .Profile()
-            .HasFirstName("Ana")
-            .HasLastName("Novak")
-            .HasNoSavedAddress();
-    }
 }

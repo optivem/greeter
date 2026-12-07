@@ -1,12 +1,11 @@
 package com.mycompany.mygreeter.controllers.web;
 
-import com.mycompany.mygreeter.config.CurrentUserResolver;
+import com.mycompany.mygreeter.core.dtos.CurrentUser;
 import com.mycompany.mygreeter.core.dtos.PlaceOrderRequest;
 import com.mycompany.mygreeter.core.dtos.PlaceOrderResponse;
 import com.mycompany.mygreeter.core.exceptions.ValidationException;
 import com.mycompany.mygreeter.core.services.OrderService;
 import com.mycompany.mygreeter.core.services.ProfileService;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,14 +31,14 @@ public class MyGreeterController {
 
     /** Quick order, with its Country prefilled from the customer's saved profile (UC-001 1a, UC-010 BR-5). */
     @GetMapping("/new-order")
-    public String myGreeter(Model model, Authentication authentication) {
-        model.addAttribute("defaultCountry", defaultCountry(authentication));
+    public String myGreeter(Model model) {
+        model.addAttribute("defaultCountry", defaultCountry());
         return "new-order";
     }
 
-    private String defaultCountry(Authentication authentication) {
+    private String defaultCountry() {
         try {
-            var profile = profileService.getProfile(CurrentUserResolver.resolve(authentication));
+            var profile = profileService.getProfile(CurrentUser.PUBLIC);
             var saved = profile == null || profile.getCountry() == null ? "" : profile.getCountry().trim();
             return saved.isEmpty() ? DEFAULT_COUNTRY : saved;
         } catch (RuntimeException e) {
@@ -52,8 +51,7 @@ public class MyGreeterController {
                              @RequestParam String quantity,
                              @RequestParam(required = false, defaultValue = "") String country,
                              @RequestParam(required = false, defaultValue = "") String couponCode,
-                             RedirectAttributes redirectAttributes,
-                             Authentication authentication) {
+                             RedirectAttributes redirectAttributes) {
         try {
             var request = new PlaceOrderRequest();
             request.setSku(sku);
@@ -77,7 +75,7 @@ public class MyGreeterController {
             request.setCountry(country);
             request.setCouponCode(couponCode.isBlank() ? null : couponCode);
 
-            PlaceOrderResponse response = orderService.placeOrder(request, CurrentUserResolver.resolve(authentication));
+            PlaceOrderResponse response = orderService.placeOrder(request, CurrentUser.PUBLIC);
             redirectAttributes.addFlashAttribute("success",
                     "Success! Order has been created with Order Number " + response.getOrderNumber());
             return REDIRECT_NEW_ORDER;

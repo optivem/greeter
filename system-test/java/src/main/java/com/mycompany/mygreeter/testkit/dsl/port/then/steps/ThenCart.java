@@ -32,6 +32,4 @@ public interface ThenCart extends ThenStep<ThenCart> {
     ThenCart saysTaxAndDiscountsAreCalculatedAtCheckout();
 
     ThenCart offersStartShopping();
-
-    ThenCart didNotAskToSignIn();
 }

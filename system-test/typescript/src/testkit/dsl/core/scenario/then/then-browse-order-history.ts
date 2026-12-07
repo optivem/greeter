@@ -8,10 +8,8 @@ import type { UseCaseContext } from '../../shared/use-case-context.js';
 import type { AppContext } from '../app-context.js';
 import { arrangeGiven } from '../given/arrange-given.js';
 import type { ScenarioContext } from '../scenario-context.js';
-import { UserIdentity } from '../../../../driver/port/user-identity.js';
 import type { OrderStatus } from '../../../../common/domain/OrderStatus.js';
 
-const ALL_CUSTOMERS = 'All customers';
 const ORDER_NUMBER_PART_START = 4;
 const ORDER_NUMBER_PART_LENGTH = 8;
 
@@ -33,15 +31,9 @@ export class ThenBrowseOrderHistoryResultStage implements PromiseLike<void> {
     private readonly orderNumber: string,
     private readonly page: string | null = null,
     private readonly size: string | null = null,
-    private readonly customer: (() => string) | null = null,
     private readonly followUp: string | null = null,
     private readonly orderNumberPartOnly = false,
   ) {}
-
-  /** The username of the customer known in this scenario by the given alias; valid once the scenario is set up. */
-  _customerUsername(alias: string): string {
-    return UserIdentity.usernameOf(this.ctx.customers.resolve(alias));
-  }
 
   shouldSucceed(): ThenBrowseOrderHistorySuccess {
     this._expectSuccess = true;
@@ -72,12 +64,10 @@ export class ThenBrowseOrderHistoryResultStage implements PromiseLike<void> {
 
     const resolvedOrderNumber = this.useCaseContext.getResultValue(this.orderNumber);
     const orderNumber = this.orderNumberPartOnly ? partOf(resolvedOrderNumber) : resolvedOrderNumber;
-    const customer = this.customer ? this.customer() : null;
     const result = await this.app.myGreeter('dynamic').browseOrderHistory({
       orderNumber,
       page: this.page,
       size: this.size,
-      customer,
       followUp: this.followUp,
     });
 
@@ -203,11 +193,10 @@ export class ThenBrowseOrderHistoryOrderHistory implements PromiseLike<void> {
     return this;
   }
 
-  /** The listed order shows who placed it (a customer alias), its SKU (an alias), quantity and status. */
-  showsOrder(orderNumber: string, customerAlias: string, skuAlias: string, expectedQuantity: number, expectedStatus: OrderStatus): this {
+  /** The listed order shows its SKU (an alias), quantity and status. */
+  showsOrder(orderNumber: string, skuAlias: string, expectedQuantity: number, expectedStatus: OrderStatus): this {
     this.stage._addHistoryAssertion((history, useCaseContext) => {
       const order = listedOrder(history, useCaseContext.getResultValue(orderNumber));
-      expect(order.customer, `Customer of order '${order.orderNumber}'`).toBe(this.stage._customerUsername(customerAlias));
       expect(order.sku, `SKU of order '${order.orderNumber}'`).toBe(useCaseContext.getParamValue(skuAlias));
       expect(order.quantity, `Quantity of order '${order.orderNumber}'`).toBe(expectedQuantity);
       expect(order.status, `Status of order '${order.orderNumber}'`).toBe(expectedStatus);
@@ -222,42 +211,6 @@ export class ThenBrowseOrderHistoryOrderHistory implements PromiseLike<void> {
       const link = order.detailsPath ?? '';
       expect(link, `Details link of order '${order.orderNumber}'`).toContain('/order-details');
       expect(link, `Details link of order '${order.orderNumber}'`).toContain(encodeURIComponent(order.orderNumber));
-    });
-    return this;
-  }
-
-  /** The customer filter offers All customers and these customers (aliases), among the others who ordered (UI only). */
-  offersCustomers(...customerAliases: string[]): this {
-    this.stage._addHistoryAssertion((history) => {
-      const options = history.customerFilterOptions ?? [];
-      expect(options, 'Customer filter choices').toContain(ALL_CUSTOMERS);
-      for (const alias of customerAliases) {
-        expect(options, 'Customer filter choices').toContain(this.stage._customerUsername(alias));
-      }
-    });
-    return this;
-  }
-
-  /** The customer filter is set to All customers (UI only). */
-  hasCustomerFilterSetToAllCustomers(): this {
-    this.stage._addHistoryAssertion((history) => {
-      expect(history.customerFilterSelection, 'Customer filter choice').toBe(ALL_CUSTOMERS);
-    });
-    return this;
-  }
-
-  /** There is no customer filter (UI only). */
-  offersNoCustomerFilter(): this {
-    this.stage._addHistoryAssertion((history) => {
-      expect(history.customerFilterOptions ?? null, 'Customer filter choices').toBeNull();
-    });
-    return this;
-  }
-
-  /** The list has no Customer column (UI only). */
-  showsNoCustomers(): this {
-    this.stage._addHistoryAssertion((history) => {
-      expect(history.customerColumnShown, 'Customer column shown').toBe(false);
     });
     return this;
   }

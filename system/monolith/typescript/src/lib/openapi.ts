@@ -15,8 +15,7 @@ import { IDEMPOTENCY_KEY_HEADER } from './idempotency';
 // Code-first OpenAPI, the Next.js twin of the Java backends' springdoc setup (OpenApiConfig). The
 // schemas are generated from the same zod schemas the routes validate requests with and the pages
 // parse responses with, so they cannot drift from the code; openapi.spec.ts fails when a route under
-// src/app/api is missing here (or listed here but gone). Served at springdoc's URL, /v3/api-docs, and,
-// like the Java side, only to a signed-in caller (the middleware's secure-by-default policy).
+// src/app/api is missing here (or listed here but gone). Served at springdoc's URL, /v3/api-docs.
 
 type Schema = Record<string, unknown>;
 
@@ -64,7 +63,6 @@ const ERP_UNAVAILABLE = {
 
 interface Operation {
   summary: string;
-  public?: boolean;
   parameters?: unknown[];
   requestBody?: Schema;
   responses: Record<string, unknown>;
@@ -75,14 +73,12 @@ export const API_OPERATIONS: Record<string, Partial<Record<'get' | 'post' | 'put
   '/api/products': {
     get: {
       summary: 'Browse the product catalog',
-      public: true,
       responses: { '200': { description: 'The catalog', ...json(responseSchema(productsResponseSchema)) }, '503': ERP_UNAVAILABLE },
     },
   },
   '/api/products/{sku}': {
     get: {
       summary: 'View a product',
-      public: true,
       parameters: [pathParam('sku')],
       responses: {
         '200': { description: 'The product', ...json(responseSchema(productSchema)) },
@@ -94,7 +90,6 @@ export const API_OPERATIONS: Record<string, Partial<Record<'get' | 'post' | 'put
   '/api/products/{sku}/image': {
     get: {
       summary: 'View the photo of a product, proxied from the ERP',
-      public: true,
       parameters: [pathParam('sku')],
       responses: {
         '200': { description: 'The product photo', content: { 'image/*': { schema: { type: 'string', format: 'binary' } } } },
@@ -166,11 +161,11 @@ export const API_OPERATIONS: Record<string, Partial<Record<'get' | 'post' | 'put
   },
   '/api/account/profile': {
     get: {
-      summary: "View the signed-in user's profile",
+      summary: "View the profile",
       responses: { '200': { description: 'The profile', ...json(responseSchema(profileResponseSchema)) } },
     },
     put: {
-      summary: "Update the signed-in user's profile",
+      summary: "Update the profile",
       requestBody: { required: true, ...json(requestSchema(updateProfileSchema)) },
       responses: { '200': { description: 'The updated profile', ...json(responseSchema(profileResponseSchema)) }, '400': problem('The request is invalid') },
     },
@@ -178,24 +173,12 @@ export const API_OPERATIONS: Record<string, Partial<Record<'get' | 'post' | 'put
 };
 
 export function buildOpenApiDocument(): Schema {
-  const paths = Object.fromEntries(
-    Object.entries(API_OPERATIONS).map(([path, operations]) => [
-      path,
-      Object.fromEntries(
-        Object.entries(operations).map(([method, { public: isPublic, ...operation }]) => [
-          method,
-          { ...operation, ...(isPublic ? { security: [] } : {}) },
-        ])
-      ),
-    ])
-  );
+  const paths = API_OPERATIONS;
   return {
     openapi: '3.1.0',
     info: { title: 'MyGreeter API', description: 'REST API for the MyGreeter backend', version: '1.0.0' },
-    security: [{ bearerAuth: [] }],
     paths,
     components: {
-      securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } },
       schemas: { ProblemDetail: problemDetail },
     },
   };

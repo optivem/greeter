@@ -27,8 +27,7 @@ public class CancelOrderPositiveTest : BaseAcceptanceTest
     public async Task AdminShouldBeAbleToCancelCustomerOrder(Channel channel)
     {
         await Scenario(channel)
-            .Given().Order().PlacedByCustomer()
-            .And().LoggedInAsAdmin()
+            .Given().Order()
             .When().CancelOrder()
             .Then().ShouldSucceed()
             .And().Order()

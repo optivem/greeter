@@ -31,7 +31,7 @@ public class ProductionConfigGuardTest
     [Fact]
     public void AcceptsRealValues()
     {
-        var config = Config(("POSTGRES_DB_PASSWORD", "s3cret"), ("AUTH_ISSUER_URI", "https://auth.example.com/realms/shop"));
+        var config = Config(("POSTGRES_DB_PASSWORD", "s3cret"));
 
         Assert.Empty(ProductionConfigGuard.Problems(config));
     }
@@ -42,7 +42,7 @@ public class ProductionConfigGuardTest
         var config = Config(("POSTGRES_DB_PASSWORD", "app"));
 
         Assert.Equal(
-            ["POSTGRES_DB_PASSWORD is missing or the test default", "AUTH_ISSUER_URI is missing or points at localhost"],
+            ["POSTGRES_DB_PASSWORD is missing or the test default"],
             ProductionConfigGuard.Problems(config));
     }
 

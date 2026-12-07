@@ -4,7 +4,7 @@ This directory contains the Terraform configuration and helper scripts that set 
 
 - **GCP Project** with automatic naming
 - **Workload Identity Federation** for GitHub Actions authentication
-- **Secret Manager** for the database credentials, the Keycloak admin password and the production monolith's client and session secrets
+- **Secret Manager** for the database credentials
 - **IAM bindings** for GitHub Actions deployment
 - **Neon Postgres** project with one database per variant (created by `neonctl`, not Terraform)
 - **Billing kill-switch**: a budget, a Pub/Sub topic and a Cloud Function that unlinks billing at about $5 (see [Cost](#cost))
@@ -44,8 +44,8 @@ The script will:
 5. Point Application Default Credentials at the new project as their quota project (skipped without ADC)
 6. Configure GitHub repository variables
 7. Create the Neon project and the variant databases (a variant added later gets its databases on the next run)
-8. Store the Neon credentials and the Keycloak admin password in Secret Manager (the password is generated unless `KC_ADMIN_PASSWORD` is set)
-9. Report any missing GitHub secrets (`GHCR_TOKEN`, `WORKFLOW_TOKEN`, `KEYCLOAK_TEST_ADMIN_CLIENT_SECRET`: the acceptance realm's `shop-system-test-admin` service account, which the system tests create customers with)
+8. Store the Neon credentials in Secret Manager
+9. Report any missing GitHub secrets (`GHCR_TOKEN`, `WORKFLOW_TOKEN`)
 
 ### Manual Terraform Usage
 
@@ -76,10 +76,10 @@ Every name derives from the GitHub repo, or from the `SYSTEM_NAME` environment v
 | System name | `shop` |
 | GCP project | `shop-<random 6 hex>` |
 | Neon project | `shop` |
-| Secrets | `greeter-db`, `greeter-keycloak-admin-password`, `greeter-monolith-client-secret`, `greeter-monolith-session-secret` |
-| Databases | `shop_<arch>_<language>_<real\|stub\|qa\|production>` for every variant (`multitier`/`monolith` × `java`/`dotnet`/`typescript`, e.g. `shop_multitier_java_real`), `shop_keycloak` |
+| Secrets | `greeter-db` |
+| Databases | `shop_<arch>_<language>_<real\|stub\|qa\|production>` for every variant (`multitier`/`monolith` × `java`/`dotnet`/`typescript`, e.g. `shop_multitier_java_real`) |
 
-Hyphens are valid in GCP names but not in unquoted Postgres identifiers, so database names replace them with underscores. The system name is limited to 14 characters because it prefixes Cloud Run service names, which are limited to 49 (e.g. `<system>-multitier-typescript-real-frontend`). The longest names, `<system>-multitier-typescript-production-{frontend,backend}`, leave only 8 (12 for multitier-dotnet): Terraform warns at plan time and the deploy fails early with the name if it's longer. The names can't simply be shortened, because the imported Keycloak realms hold redirect URIs built from them.
+Hyphens are valid in GCP names but not in unquoted Postgres identifiers, so database names replace them with underscores. The system name is limited to 14 characters because it prefixes Cloud Run service names, which are limited to 49 (e.g. `<system>-multitier-typescript-real-frontend`). The longest names, `<system>-multitier-typescript-production-{frontend,backend}`, leave only 8 (12 for multitier-dotnet): Terraform warns at plan time and the deploy fails early with the name if it's longer.
 
 ## Variables
 
@@ -132,7 +132,7 @@ It asks you to type the GCP project ID before deleting anything, and is safe to 
 Google Cloud Project
 ├── Workload Identity Pool (GitHub OIDC)
 │   └── Service Account (github-deployer)
-├── Secret Manager (<system>-db, <system>-keycloak-admin-password, <system>-monolith-client-secret, <system>-monolith-session-secret)
+├── Secret Manager (<system>-db)
 ├── Service Account (runtime, Cloud Run runtime identity)
 ├── Billing kill-switch (budget → Pub/Sub topic → Cloud Function, own service accounts)
 └── IAM Roles
@@ -151,7 +151,7 @@ Google Cloud bills **per resource, by usage**. Each service has its own meter (t
 
 | Driver | When it happens | Why it stays at $0 |
 |---|---|---|
-| **Cloud Run** requests (vCPU-s, GiB-s, requests) | Only while a cloud stage runs tests or someone uses QA/production. Every cloud stage is manual (`workflow_dispatch`); the cloud acceptance cron is commented out, and QA/prod have none. | Request-based billing: an instance is billed only while it handles a request, and every service scales to zero (`--min-instances 0`). The free tier is 180,000 vCPU-s, 360,000 GiB-s and 2M requests a month. A cloud acceptance run keeps roughly 5–7 services (Keycloak, two stacks of system or backend+frontend, simulators, stubs) busy for the length of its suites, about 5,000–10,000 vCPU-s at 1 vCPU, so a few dozen runs a month fit. QA and production runs are only a deploy plus smoke tests. |
+| **Cloud Run** requests (vCPU-s, GiB-s, requests) | Only while a cloud stage runs tests or someone uses QA/production. Every cloud stage is manual (`workflow_dispatch`); the cloud acceptance cron is commented out, and QA/prod have none. | Request-based billing: an instance is billed only while it handles a request, and every service scales to zero (`--min-instances 0`). The free tier is 180,000 vCPU-s, 360,000 GiB-s and 2M requests a month. A cloud acceptance run keeps roughly 4–6 services (two stacks of system or backend+frontend, simulators, stubs) busy for the length of its suites, about 5,000–10,000 vCPU-s at 1 vCPU, so a few dozen runs a month fit. QA and production runs are only a deploy plus smoke tests. |
 | **Network egress** | Responses leaving Google: pages and API responses to the test runners and browsers, and Cloud Run's queries to Neon (AWS us-east-2), which also leave Google. | The free allowance is about 1 GiB a month from North America. Database traffic is a few MB per run; UI suites loading the frontend bundle are the larger part. Past the allowance, egress costs about $0.12/GiB, i.e. cents. |
 | **Image storage** | — | None: Cloud Run deploys the public GHCR images directly (`ghcr.io/<owner>/<repo>/...`, including the shared `shop-*` images), and Cloud Run imports an image once per deploy, not per instance. GitHub doesn't bill public package storage or pulls. The only Artifact Registry storage left is the kill-switch function's build image (a few MB, 0.5 GB free). |
 | **Secret Manager** | Every deploy reads `<system>-db`. | 4 secret versions (6 free) and a few accesses per run (10,000 free). |
@@ -172,12 +172,12 @@ Not on the GCP bill: **Neon Postgres** bills through the Neon account (free plan
 
 ### Scale and limits
 
-- **Scale to zero**: every service is deployed with `--min-instances 0`. The trade-off is a cold start on the first request (Keycloak's is the slowest).
+- **Scale to zero**: every service is deployed with `--min-instances 0`. The trade-off is a cold start on the first request.
 - **Small `max-instances`**: 1–2 per service, so a traffic spike or a runaway test can't fan out.
 
 ### Stages
 
-Every flavor has manual QA and production stages (`<flavor>-{qa,prod}-stage.yml`, thin callers of `_qa-stage.yml` / `_prod-stage.yml`). Each has its own services and database, and shares the one Keycloak through its own realm (`greeter-qa`, `greeter-prod`; see `docker/keycloak/Dockerfile`). `greeter-prod` has no test client and no users, so add real users in the Keycloak admin console.
+Every flavor has manual QA and production stages (`<flavor>-{qa,prod}-stage.yml`, thin callers of `_qa-stage.yml` / `_prod-stage.yml`). Each has its own services and database.
 
 ### What would start costing money
 

@@ -81,7 +81,7 @@ public class CartController {
             Cart.of(session).add(sku, parsed.get());
             redirectAttributes.addFlashAttribute(Notice.ATTRIBUTE, Notice.success(ADDED_TO_CART));
         }
-        return "redirect:" + SignInController.safeReturnUrl(returnUrl);
+        return "redirect:" + safeReturnUrl(returnUrl);
     }
 
     /** A typed quantity is checked when committed; one that is not 1..99 keeps the previous quantity. */
@@ -125,5 +125,11 @@ public class CartController {
         public int increased() {
             return Quantity.clamp(quantity + 1);
         }
+    }
+
+    /** Only same-site relative paths are accepted as destinations (no open redirect). */
+    static String safeReturnUrl(String value) {
+        var sameSite = value != null && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\");
+        return sameSite ? value : "/";
     }
 }

@@ -1,19 +1,5 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
-import { ErrorMessages } from '../../commons/constants/error-messages.js';
 import { criteria } from '../../commons/criteria.js';
-
-forChannels(ChannelType.UI, ChannelType.API)(() => {
-    test('customerShouldNotBeAbleToBrowseCoupons', criteria('UC-005.5'), async ({ scenario }) => {
-        await scenario
-            .given()
-            .loggedInAsCustomer()
-            .when()
-            .browseCoupons()
-            .then()
-            .shouldFail()
-            .errorMessage(ErrorMessages.PERMISSION_DENIED);
-    });
-});
 
 forChannels(ChannelType.API)(() => {
     test('shouldRejectPageSizeAboveTheCap', criteria('UC-005.6'), async ({ scenario }) => {

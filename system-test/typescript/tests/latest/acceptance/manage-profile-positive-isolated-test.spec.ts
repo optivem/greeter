@@ -15,9 +15,6 @@ test.describe('@isolated', () => {
                 .withPostalCode('10115')
                 .withCity('Berlin')
                 .withCountry('DE')
-                .savedByCustomer()
-                .and()
-                .loggedInAsCustomer()
                 .when()
                 .viewProfile()
                 .then()
@@ -37,9 +34,6 @@ test.describe('@isolated', () => {
                 .given()
                 .profile()
                 .withCountry('DE')
-                .savedByCustomer()
-                .and()
-                .loggedInAsCustomer()
                 .when()
                 .updateProfile()
                 .withStreet('1 High St')
@@ -56,47 +50,12 @@ test.describe('@isolated', () => {
                 .hasCountry('GB');
         });
 
-        test('shouldKeepEachCustomersProfilePrivate', criteria('UC-010.5'), async ({ scenario }) => {
-            await scenario
-                .given()
-                .profile()
-                .withStreet('Private Lane 7')
-                .savedByCustomer('A')
-                .and()
-                .loggedInAsCustomer('B')
-                .when()
-                .viewProfile()
-                .then()
-                .shouldSucceed()
-                .profile()
-                .doesNotHaveStreet('Private Lane 7');
-        });
-
-        // The new customer's email is unique to the run, so the email shown is checked by shouldShowSavedProfile.
-        test('shouldShowAnEmptyProfileWithNamesFromTheSignInAccount', criteria('UC-010.7'), async ({ scenario }) => {
-            await scenario
-                .given()
-                .newCustomer()
-                .withFirstName('Ana')
-                .withLastName('Novak')
-                .and()
-                .loggedInAsCustomer()
-                .when()
-                .viewProfile()
-                .then()
-                .shouldSucceed()
-                .profile()
-                .hasFirstName('Ana')
-                .hasLastName('Novak')
-                .hasNoSavedAddress();
-        });
     });
 
     forChannels(ChannelType.UI)(() => {
         test('shouldNotLetTheCustomerChangeTheEmail', criteria('UC-010.1'), async ({ scenario }) => {
             await scenario
                 .given()
-                .loggedInAsCustomer()
                 .when()
                 .viewProfile()
                 .then()
@@ -109,7 +68,6 @@ test.describe('@isolated', () => {
         test('shouldTellTheCustomerTheProfileWasSaved', criteria('UC-010.1'), async ({ scenario }) => {
             await scenario
                 .given()
-                .loggedInAsCustomer()
                 .when()
                 .updateProfile()
                 .then()
@@ -121,7 +79,6 @@ test.describe('@isolated', () => {
         test('shouldOfferOnlyTheSupportedShippingCountries', criteria('UC-010.3'), async ({ scenario }) => {
             await scenario
                 .given()
-                .loggedInAsCustomer()
                 .when()
                 .viewProfile()
                 .then()
@@ -133,7 +90,6 @@ test.describe('@isolated', () => {
         test('shouldTellTheCustomerThatTaxFollowsTheShippingCountry', criteria('UC-010.4'), async ({ scenario }) => {
             await scenario
                 .given()
-                .loggedInAsCustomer()
                 .when()
                 .viewProfile()
                 .then()
@@ -149,13 +105,10 @@ test.describe('@isolated', () => {
                 .given()
                 .profile()
                 .withCountry('GB')
-                .savedByCustomer()
                 .and()
                 .country()
                 .withLiteralCode('GB')
                 .withTaxRate('0.20')
-                .and()
-                .loggedInAsCustomer()
                 .when()
                 .placeOrder()
                 .withPrefilledCountry()
@@ -166,17 +119,5 @@ test.describe('@isolated', () => {
                 .hasCountryCode('GB');
         });
 
-        test('shouldAskAnAnonymousVisitorToSignInAndReturnToTheProfile', criteria('UC-010.6'), async ({ scenario }) => {
-            await scenario
-                .given()
-                .notLoggedIn()
-                .when()
-                .viewProfile()
-                .withSignInWhenAsked()
-                .then()
-                .shouldSucceed()
-                .profile()
-                .hasEmail('customer1@example.com');
-        });
     });
 });

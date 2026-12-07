@@ -1,6 +1,5 @@
 package com.mycompany.mygreeter.testkit.driver.adapter.api.client;
 
-import com.mycompany.mygreeter.testkit.driver.adapter.api.client.controllers.AdminController;
 import com.mycompany.mygreeter.testkit.driver.adapter.api.client.controllers.CouponController;
 import com.mycompany.mygreeter.testkit.driver.adapter.api.client.controllers.HealthController;
 import com.mycompany.mygreeter.testkit.driver.adapter.api.client.controllers.OrderController;
@@ -8,8 +7,6 @@ import com.mycompany.mygreeter.testkit.driver.adapter.api.client.controllers.Pro
 import com.mycompany.mygreeter.testkit.driver.adapter.api.client.controllers.ProfileController;
 import com.mycompany.mygreeter.testkit.driver.adapter.api.client.dtos.errors.ProblemDetailResponse;
 import com.mycompany.mygreeter.testkit.driver.adapter.shared.client.http.JsonHttpClient;
-import com.mycompany.mygreeter.testkit.driver.adapter.shared.client.http.KeycloakTokenProvider;
-import com.mycompany.mygreeter.testkit.driver.adapter.shared.client.http.TestUser;
 import com.mycompany.mygreeter.testkit.common.Closer;
 
 public class MyGreeterApiClient implements AutoCloseable {
@@ -19,46 +16,14 @@ public class MyGreeterApiClient implements AutoCloseable {
     private final CouponController couponController;
     private final ProfileController profileController;
     private final ProductController productController;
-    private final AdminController adminController;
-    private final KeycloakTokenProvider tokenProvider;
-    /** Who calls are made as; null for no credentials. */
-    private volatile TestUser user = TestUser.CUSTOMER;
 
     public MyGreeterApiClient(String baseUrl) {
-        this(baseUrl, null);
-    }
-
-    /**
-     * @param keycloakBaseUrl when null or blank, no token is acquired and no Authorization header is sent.
-     */
-    public MyGreeterApiClient(String baseUrl, String keycloakBaseUrl) {
         this.httpClient = new JsonHttpClient<>(baseUrl, ProblemDetailResponse.class);
         this.healthController = new HealthController(httpClient);
         this.orderController = new OrderController(httpClient);
         this.couponController = new CouponController(httpClient);
         this.profileController = new ProfileController(httpClient);
         this.productController = new ProductController(httpClient);
-        this.adminController = new AdminController(httpClient);
-        if (keycloakBaseUrl != null && !keycloakBaseUrl.isBlank()) {
-            this.tokenProvider = KeycloakTokenProvider.forBaseUrl(keycloakBaseUrl);
-            this.httpClient.setBearerTokenSource(this::tokenFor);
-        } else {
-            this.tokenProvider = null;
-        }
-    }
-
-    public MyGreeterApiClient as(ApiIdentity identity) {
-        this.user = switch (identity) {
-            case ANONYMOUS -> null;
-            case CUSTOMER -> TestUser.CUSTOMER;
-        };
-        return this;
-    }
-
-    /** Calls are made as the given user (a customer or an admin), until changed again. */
-    public MyGreeterApiClient asUser(TestUser user) {
-        this.user = user;
-        return this;
     }
 
     public HealthController health() {
@@ -81,17 +46,8 @@ public class MyGreeterApiClient implements AutoCloseable {
         return productController;
     }
 
-    public AdminController admin() {
-        return adminController;
-    }
-
     @Override
     public void close() {
         Closer.close(httpClient);
-    }
-
-    private String tokenFor() {
-        var current = user;
-        return current == null ? null : tokenProvider.getToken(current);
     }
 }

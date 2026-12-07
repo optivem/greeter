@@ -2,7 +2,6 @@ package com.mycompany.mygreeter.testkit.dsl.core.scenario.when;
 
 import com.mycompany.mygreeter.testkit.dsl.core.ScenarioDslImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.DefaultGivens;
-import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.CustomerResolver;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.StagedProducts;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenBrowseCatalogImpl;
@@ -11,7 +10,6 @@ import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenManageCa
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenCheckOutImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenBrowseCouponsImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenBrowseOrderHistoryImpl;
-import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenBrowseCustomersImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenCancelOrderImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenDeliverOrderImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenPlaceOrderImpl;
@@ -26,24 +24,17 @@ public class WhenImpl implements WhenStage {
     private final UseCaseDsl app;
     private final ScenarioDslImpl scenario;
     private final DefaultGivens defaults;
-    private final CustomerResolver customers;
     private final StagedProducts stagedProducts;
 
-    public WhenImpl(UseCaseDsl app, ScenarioDslImpl scenario, DefaultGivens defaults, CustomerResolver customers,
-                    StagedProducts stagedProducts) {
+    public WhenImpl(UseCaseDsl app, ScenarioDslImpl scenario, DefaultGivens defaults, StagedProducts stagedProducts) {
         this.app = app;
         this.scenario = scenario;
         this.defaults = defaults;
-        this.customers = customers;
         this.stagedProducts = stagedProducts;
     }
 
-    public WhenImpl(UseCaseDsl app, ScenarioDslImpl scenario, DefaultGivens defaults, CustomerResolver customers) {
-        this(app, scenario, defaults, customers, StagedProducts.NONE);
-    }
-
     public WhenImpl(UseCaseDsl app, ScenarioDslImpl scenario, DefaultGivens defaults) {
-        this(app, scenario, defaults, CustomerResolver.standalone());
+        this(app, scenario, defaults, StagedProducts.NONE);
     }
 
     public WhenImpl(UseCaseDsl app, ScenarioDslImpl scenario) {
@@ -82,12 +73,7 @@ public class WhenImpl implements WhenStage {
 
     public WhenBrowseOrderHistoryImpl browseOrderHistory() {
         ensureDefaults();
-        return new WhenBrowseOrderHistoryImpl(app, scenario, customers);
-    }
-
-    public WhenBrowseCustomersImpl browseCustomers() {
-        ensureDefaults();
-        return new WhenBrowseCustomersImpl(app, scenario, customers);
+        return new WhenBrowseOrderHistoryImpl(app, scenario);
     }
 
     public WhenPublishCouponImpl publishCoupon() {

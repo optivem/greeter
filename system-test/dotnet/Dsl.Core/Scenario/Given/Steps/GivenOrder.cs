@@ -18,7 +18,6 @@ public class GivenOrder : BaseGiven, IGivenOrder
     private string? _idempotencyKey;
     private OrderStatus _status;
     private readonly GivenStage _given;
-    private string? _placedByAlias;
     private string? _placedAt;
 
     public GivenOrder(GivenStage givenClause) : base(givenClause)
@@ -95,24 +94,7 @@ public class GivenOrder : BaseGiven, IGivenOrder
 
     IGivenOrder IGivenOrder.PlacedAt(string orderTimestamp) => PlacedAt(orderTimestamp);
 
-    public GivenOrder PlacedByCustomer()
-    {
-        _placedByAlias = null;
-        return this;
-    }
 
-    IGivenOrder IGivenOrder.PlacedByCustomer() => PlacedByCustomer();
-
-    public GivenOrder PlacedByCustomer(string alias)
-    {
-        _given.RegisterCustomer(alias);
-        _placedByAlias = alias;
-        return this;
-    }
-
-    IGivenOrder IGivenOrder.PlacedByCustomer(string alias) => PlacedByCustomer(alias);
-
-    internal bool IsPlacedByDefaultCustomer => _placedByAlias == null;
 
     public GivenOrder WithStatus(OrderStatus status)
     {
@@ -132,15 +114,7 @@ public class GivenOrder : BaseGiven, IGivenOrder
                 .ShouldSucceed();
         }
 
-        app.ActAs(_placedByAlias == null ? _given.DefaultCustomer() : _given.ResolveCustomer(_placedByAlias));
-        try
-        {
-            await PlaceAndCancel(app);
-        }
-        finally
-        {
-            app.ActAs(UserIdentity.Default);
-        }
+        await PlaceAndCancel(app);
 
         if (_status == OrderStatus.Delivered)
         {

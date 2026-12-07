@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -10,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyCompany.MyGreeter.Backend.Core.Entities;
 using MyCompany.MyGreeter.Backend.Data;
-using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
@@ -23,7 +21,7 @@ namespace MyCompany.MyGreeter.Backend.Tests.Component;
 /// </summary>
 public class IdempotencyAndPagingComponentTests : IClassFixture<WebApplicationFactory<Program>>
 {
-    private const string Customer = "idempotency-customer";
+    private const string Customer = "public";
     private const string StoredOrderNumber = "ORD-IDEMPOTENT";
     private const string Key = "key-1";
     private const string RequestBody = "{\"sku\":\"BOOK-123\",\"quantity\":2,\"country\":\"US\"}";
@@ -34,7 +32,6 @@ public class IdempotencyAndPagingComponentTests : IClassFixture<WebApplicationFa
     {
         _factory = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseTestAuth();
             builder.ConfigureServices(services =>
             {
                 var descriptor = services.SingleOrDefault(
@@ -80,7 +77,6 @@ public class IdempotencyAndPagingComponentTests : IClassFixture<WebApplicationFa
         {
             Content = new StringContent(body, Encoding.UTF8, "application/json")
         };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", TestAuth.CustomerTokenFor(Customer));
         if (key != null)
             request.Headers.Add("Idempotency-Key", key);
         return await _factory.CreateClient().SendAsync(request);
@@ -90,7 +86,6 @@ public class IdempotencyAndPagingComponentTests : IClassFixture<WebApplicationFa
     {
         await Seed();
         var request = new HttpRequestMessage(HttpMethod.Get, path);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", TestAuth.AdminToken);
         return await _factory.CreateClient().SendAsync(request);
     }
 

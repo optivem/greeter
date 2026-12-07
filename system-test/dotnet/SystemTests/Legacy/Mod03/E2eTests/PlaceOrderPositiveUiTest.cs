@@ -26,7 +26,6 @@ public partial class PlaceOrderPositiveUiTest : BaseE2eTest
         ((int)createProductResponse.StatusCode).ShouldBe(201);
 
         await shopUiPage!.GotoAsync(_configuration.MyGreeterUiBaseUrl);
-        await LoginToMyGreeterUiIfRequiredAsync();
         await shopUiPage.Locator("a[href='/new-order']").ClickAsync();
 
         await shopUiPage.Locator("[aria-label=\"SKU\"]").FillAsync(sku);

@@ -22,9 +22,6 @@ public interface IWhenCheckOut : IWhenStep
     /// <summary>Proceeds to checkout from the cart instead of opening the checkout by its address.</summary>
     IWhenCheckOut WithProceededFromCart();
 
-    /// <summary>Proceeds to checkout from the cart, and signs in as a customer when asked to.</summary>
-    IWhenCheckOut WithProceededFromCartAndSignedIn();
-
     /// <summary>Chooses to ship to this address instead of the saved one (the form is open anyway on a first order).</summary>
     IWhenCheckOut WithShippingAddress(string firstName, string lastName, string street, string postalCode, string city,
         string country);

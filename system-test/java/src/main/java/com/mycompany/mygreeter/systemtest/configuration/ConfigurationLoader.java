@@ -34,12 +34,9 @@ public class ConfigurationLoader {
         var taxBaseUrl = getEnvVarOrDefault("TAX_API_BASE_URL" + suffix,
                 getNestedStringValue(config, "test", "tax", "api", BASE_URL));
 
-        // Optional at load time (legacy suites run without it); latest acceptance suites require it.
-        var keycloakBaseUrl = getEnvVarOrDefault("KEYCLOAK_URL" + suffix,
-                getEnvVarOrDefault("KEYCLOAK_URL", null));
 
         return new Configuration(myGreeterUiBaseUrl, myGreeterApiBaseUrl, erpBaseUrl, clockBaseUrl, taxBaseUrl,
-                keycloakBaseUrl, externalSystemMode, channelMode);
+                externalSystemMode, channelMode);
     }
 
     private static String getEnvVarOrDefault(String envVarName, String fileValue) {

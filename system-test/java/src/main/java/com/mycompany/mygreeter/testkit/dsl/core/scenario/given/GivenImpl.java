@@ -1,6 +1,5 @@
 package com.mycompany.mygreeter.testkit.dsl.core.scenario.given;
 
-import com.mycompany.mygreeter.testkit.driver.port.UserIdentity;
 import com.mycompany.mygreeter.testkit.dsl.core.ScenarioDslImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.DefaultGivens;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
@@ -9,7 +8,6 @@ import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.steps.GivenClockI
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.steps.GivenCouponImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.steps.GivenCountryImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.steps.GivenErpImpl;
-import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.steps.GivenNewCustomerImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.steps.GivenOrderImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.steps.GivenProductImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.steps.GivenProductsImpl;
@@ -21,7 +19,6 @@ import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.WhenImpl;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 public class GivenImpl implements GivenStage {
     private final UseCaseDsl app;
@@ -36,10 +33,6 @@ public class GivenImpl implements GivenStage {
     private final List<GivenCouponImpl> coupons;
     private final List<GivenProfileImpl> profiles;
     private final DefaultGivens defaults;
-    private GivenNewCustomerImpl newCustomer;
-    private final CustomerAliases customers = new CustomerAliases();
-    private Supplier<UserIdentity> loggedIn = () -> UserIdentity.DEFAULT;
-    private boolean loggedInChosen;
 
     public GivenImpl(UseCaseDsl app, ScenarioDslImpl scenario) {
         this.app = app;
@@ -115,61 +108,9 @@ public class GivenImpl implements GivenStage {
         return profile;
     }
 
-    @Override
-    public GivenNewCustomerImpl newCustomer() {
-        if (newCustomer == null) {
-            newCustomer = new GivenNewCustomerImpl(this);
-            customers.useNewDefaultCustomer();
-        }
-        return newCustomer;
-    }
-
-    @Override
-    public GivenImpl loggedInAsCustomer() {
-        customers.reserveDefaultCustomer();
-        return loggedInAs(this::defaultCustomer);
-    }
-
-    @Override
-    public GivenImpl loggedInAsCustomer(String alias) {
-        customers.register(alias);
-        return loggedInAs(() -> customers.resolve(alias));
-    }
-
-    @Override
-    public GivenImpl loggedInAsAdmin() {
-        return loggedInAs(app::admin);
-    }
-
-    @Override
-    public GivenImpl notLoggedIn() {
-        return loggedInAs(() -> UserIdentity.ANONYMOUS);
-    }
-
-    private GivenImpl loggedInAs(Supplier<UserIdentity> identity) {
-        this.loggedIn = identity;
-        this.loggedInChosen = true;
-        return this;
-    }
-
-    /** Registers a customer alias for an order placed in this scenario. */
-    public void registerCustomer(String alias) {
-        customers.register(alias);
-    }
-
-    /** Resolves the customer behind an alias; only valid once the scenario is being set up. */
-    public UserIdentity resolveCustomer(String alias) {
-        return customers.resolve(alias);
-    }
-
-    /** The default customer: the new customer when the scenario has one (once set up), else customer1. */
-    public UserIdentity defaultCustomer() {
-        return newCustomer != null ? newCustomer.identity() : customers.defaultCustomer();
-    }
-
     public WhenImpl when() {
         setup();
-        return new WhenImpl(app, scenario, defaults, customerResolver(), stagedProducts());
+        return new WhenImpl(app, scenario, defaults, stagedProducts());
     }
 
     private StagedProducts stagedProducts() {
@@ -205,46 +146,17 @@ public class GivenImpl implements GivenStage {
         }
     }
 
-    /** Resolves aliases named in the when stage (e.g. a customer filter) against this scenario's customers. */
-    private CustomerResolver customerResolver() {
-        return new CustomerResolver() {
-            @Override
-            public UserIdentity defaultCustomer() {
-                return GivenImpl.this.defaultCustomer();
-            }
-
-            @Override
-            public UserIdentity customer(String alias) {
-                registerCustomer(alias);
-                return resolveCustomer(alias);
-            }
-        };
-    }
-
     public ThenStage then() {
         setup();
         return new ThenImpl(app);
     }
 
     private void setup() {
-        if (newCustomer != null) {
-            newCustomer.execute(app);
-        }
-        reserveDefaultCustomerIfUsed();
         setupClock();
         setupErp();
         setupTax();
         setupPromotion();
         setupMyGreeter();
-        app.actAs(loggedIn.get());
-    }
-
-    /** Operations with no explicit customer run as the default customer, so customer1 must stay theirs. */
-    private void reserveDefaultCustomerIfUsed() {
-        if (!loggedInChosen || orders.stream().anyMatch(GivenOrderImpl::isPlacedByDefaultCustomer)
-                || profiles.stream().anyMatch(GivenProfileImpl::isSavedByDefaultCustomer)) {
-            customers.reserveDefaultCustomer();
-        }
     }
 
     private void setupPromotion() {

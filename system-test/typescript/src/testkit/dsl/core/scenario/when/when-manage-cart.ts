@@ -71,10 +71,6 @@ export class WhenManageCart {
     return this.withAction((manageCart) => manageCart.revisit());
   }
 
-  withSignedInAsCustomer(): this {
-    return this.withAction((manageCart) => manageCart.signIn());
-  }
-
   private withAction(action: CartAction): this {
     this.management.action = action;
     return this;

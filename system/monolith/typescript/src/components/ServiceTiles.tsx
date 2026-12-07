@@ -4,7 +4,7 @@ import { Icon, type IconName } from "./Icon";
 const SERVICES: { icon: IconName; title: string; detail: string }[] = [
   { icon: "truck", title: "Free shipping", detail: "on orders over $1,000" },
   { icon: "rotate-ccw", title: "30-day returns", detail: "send it back within a month" },
-  { icon: "shield-check", title: "Secure checkout", detail: "signed in with your account" },
+  { icon: "shield-check", title: "Secure checkout", detail: "no sign-in needed" },
 ];
 
 /** The home page shows the three promises in full; the product page shows a tighter version under the buy box. */

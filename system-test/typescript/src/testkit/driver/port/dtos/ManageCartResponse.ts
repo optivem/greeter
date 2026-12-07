@@ -15,8 +15,6 @@ export interface ManageCartResponse {
   /** The note that tax and discounts are calculated at checkout; null when it is not shown. */
   checkoutNote?: string | null;
   startShoppingOffered?: boolean;
-  /** Whether the visitor ended up on the login form. */
-  askedToSignIn?: boolean;
 }
 
 export interface ManageCartLineDto {

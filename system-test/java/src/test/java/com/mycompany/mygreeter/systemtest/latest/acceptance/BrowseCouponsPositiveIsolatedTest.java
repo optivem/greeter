@@ -32,7 +32,7 @@ class BrowseCouponsPositiveIsolatedTest extends BaseAcceptanceTest {
                     .withDiscountRate("0.20")
                     .withValidFrom("2026-01-01T00:00:00Z")
                     .withUsageLimit(2)
-                .and().loggedInAsAdmin();
+                .and();
     }
 
     @Tag("UC-005.1")

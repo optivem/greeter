@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loginToMyGreeterUiIfRequired } from '../../../../../src/testkit/driver/adapter/shared/client/playwright/keycloak-ui-login.js';
-import { getConfiguration, getMyGreeterUiBaseUrl, setUpMyGreeterBrowser, tearDownMyGreeterBrowser, type MyGreeterBrowser } from '../../base/BaseRawTest.js';
+import { getMyGreeterUiBaseUrl, setUpMyGreeterBrowser, tearDownMyGreeterBrowser, type MyGreeterBrowser } from '../../base/BaseRawTest.js';
 
 test('shouldBeAbleToGoToMyGreeter', async () => {
     let myGreeterBrowser: MyGreeterBrowser | null = null;
@@ -10,7 +9,6 @@ test('shouldBeAbleToGoToMyGreeter', async () => {
 
         expect(response?.status()).toBe(200);
 
-        await loginToMyGreeterUiIfRequired(myGreeterBrowser.page, getConfiguration().keycloakUrl);
 
         const contentType = response?.headers()['content-type'];
         expect(contentType).toBeDefined();

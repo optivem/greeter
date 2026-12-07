@@ -1,11 +1,9 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MyCompany.MyGreeter.Monolith.Api.Security;
 using MyCompany.MyGreeter.Monolith.Core.Services.External;
 
 namespace MyCompany.MyGreeter.Monolith.Pages
 {
-    [Authorize(Roles = Roles.Admin)]
     public class AdminCouponsModel : PageModel
     {
         private readonly ClockGateway _clockGateway;

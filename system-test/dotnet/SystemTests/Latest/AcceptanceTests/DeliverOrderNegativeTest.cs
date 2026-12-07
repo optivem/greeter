@@ -8,20 +8,6 @@ namespace SystemTests.Latest.AcceptanceTests;
 
 public class DeliverOrderNegativeTest : BaseAcceptanceTest
 {
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-012.4")]
-    public async Task CustomerShouldNotBeAbleToDeliverOrder(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().Order().PlacedByCustomer()
-            .And().LoggedInAsCustomer()
-            .When().DeliverOrder()
-            .Then().ShouldFail()
-            .ErrorMessage(PermissionDenied)
-            .And().Order()
-            .HasStatus(OrderStatus.Placed);
-    }
 
     [Theory]
     [ChannelData(ChannelType.API)]
@@ -29,7 +15,7 @@ public class DeliverOrderNegativeTest : BaseAcceptanceTest
     public async Task ShouldNotDeliverNonExistentOrder(Channel channel)
     {
         await Scenario(channel)
-            .Given().LoggedInAsAdmin()
+            .Given()
             .When().DeliverOrder().WithOrderNumber("NON-EXISTENT-ORDER-99999")
             .Then().ShouldFail()
             .ErrorMessage("Order NON-EXISTENT-ORDER-99999 does not exist.");
@@ -43,8 +29,7 @@ public class DeliverOrderNegativeTest : BaseAcceptanceTest
     public async Task ShouldNotDeliverOrderThatIsNotPlaced(Channel channel, OrderStatus status)
     {
         await Scenario(channel)
-            .Given().Order().PlacedByCustomer().WithStatus(status)
-            .And().LoggedInAsAdmin()
+            .Given().Order().WithStatus(status)
             .When().DeliverOrder()
             .Then().ShouldFail()
             .ErrorMessage("Order cannot be delivered in its current status")
@@ -58,8 +43,7 @@ public class DeliverOrderNegativeTest : BaseAcceptanceTest
     public async Task ShouldOfferNeitherDeliverNorCancelOnceTheOrderIsDelivered(Channel channel)
     {
         await Scenario(channel)
-            .Given().Order().PlacedByCustomer().WithStatus(OrderStatus.Delivered)
-            .And().LoggedInAsAdmin()
+            .Given().Order().WithStatus(OrderStatus.Delivered)
             .When().ViewOrder()
             .Then().ShouldSucceed()
             .And().Order()
@@ -73,8 +57,7 @@ public class DeliverOrderNegativeTest : BaseAcceptanceTest
     public async Task CustomerShouldNotBeOfferedDeliverOrder(Channel channel)
     {
         await Scenario(channel)
-            .Given().Order().PlacedByCustomer()
-            .And().LoggedInAsCustomer()
+            .Given().Order()
             .When().ViewOrder()
             .Then().ShouldSucceed()
             .And().Order()

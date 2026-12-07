@@ -64,8 +64,7 @@ public class ViewProductNegativeIsolatedTest : BaseViewProductTest
     public async Task ShouldKeepTheRestOfTheSiteWorkingWhenTheErpIsUnavailable(Channel channel)
     {
         await GivenTheCatalog(channel)
-            .And().LoggedInAsCustomer()
-            .Erp().Unavailable()
+            .And().Erp().Unavailable()
             .When().ViewProduct().WithSku(Hp15)
             .Then().ShouldSucceed()
             .ProductPage()

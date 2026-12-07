@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using MyCompany.MyGreeter.Monolith.Api;
 using MyCompany.MyGreeter.Monolith.Api.OpenApi;
@@ -60,8 +57,6 @@ var connectionString = $"Host={pgHost};Port={pgPort};Database={pgName};Username=
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-builder.Services.AddShopAuthentication();
-
 // Register services
 // Typed HttpClients for the external systems, each behind timeout + retry + circuit breaker.
 builder.Services.AddShopExternalSystemClients(builder.Configuration);
@@ -72,9 +67,7 @@ builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<ProductService>();
 
 // The storefront (storefront-ux §6.3): the cart lives in the server session, whose ID travels only in an
-// HttpOnly cookie (never in page links). The session cookie is independent of the sign-in cookie, so the cart
-// survives sign-in.
-builder.Services.AddDistributedMemoryCache();
+// HttpOnly cookie (never in page links). builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
     options.Cookie.Name = "mygreeter.session";
@@ -121,29 +114,10 @@ app.UseRouting();
 
 app.UseSession();
 
-app.UseAuthentication();
-app.UseShopCsrfProtection();
-app.UseAuthorization();
-
 app.MapRazorPages();
 app.MapControllers();
 app.MapShopOpenApi();
 app.MapShopHealthProbes();
-
-// The header's "Sign in" link (storefront-ux §6.4). The route requires a login, so an anonymous visitor is sent to
-// Keycloak and, once signed in, comes back here and on to returnUrl (default "/"); a signed-in visitor goes straight there.
-app.MapGet("/sign-in", (string? returnUrl) => Results.Redirect(ReturnUrls.Safe(returnUrl)));
-
-// The header's "Sign up" link (UC-013). Like /sign-in, but the login it starts opens Keycloak's registration form
-// (prompt=create, set in AuthenticationExtensions), so a visitor creates a customer account and comes back signed in.
-app.MapGet(AuthenticationExtensions.SignUpPath, (string? returnUrl) => Results.Redirect(ReturnUrls.Safe(returnUrl)));
-
-app.MapPost("/logout", async (HttpContext context) =>
-{
-    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-    await context.SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme,
-        new AuthenticationProperties { RedirectUri = "/" });
-});
 
 await app.RunAsync();
 

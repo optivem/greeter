@@ -9,8 +9,6 @@ public class BrowseOrderHistoryRequest
     public string? Page { get; set; }
     public string? Size { get; set; }
 
-    /// <summary>The username whose orders an admin wants to see; ignored for customers.</summary>
-    public string? Customer { get; set; }
 
     /// <summary>What the user does after browsing: <see cref="ResetFilters"/>, or nothing (unset). UI only.</summary>
     public string? FollowUp { get; set; }

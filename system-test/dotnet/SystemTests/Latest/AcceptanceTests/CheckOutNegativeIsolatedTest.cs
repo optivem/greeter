@@ -6,8 +6,7 @@ namespace SystemTests.Latest.AcceptanceTests;
 
 // The cart lives in the browser and only the UI checks it out; there is no checkout API.
 //
-// The @UC-009.10 scenarios (first order) sign in as a new customer, who has no saved profile. The @UC-009.11 scenarios
-// start from a saved address and choose "Ship to a different address": the same form and the same rules as on a
+// The @UC-009.11 scenarios start from a saved address and choose "Ship to a different address": the same form and the same rules as on a
 // first order.
 
 /// <summary>Isolated: stages the shared ERP stub's product list and saves the shared test customer's profile.</summary>
@@ -20,136 +19,15 @@ public class CheckOutNegativeIsolatedTest : BaseCheckOutTest
 
     [Theory]
     [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-009.7")]
-    public async Task ShouldAskAnAnonymousVisitorToSignInBeforeCheckout(Channel channel)
-    {
-        await GivenTheCatalogAndTaxRates(channel)
-            .And().NotLoggedIn()
-            .When().CheckOut()
-            .WithCartContaining(Hp15, 1)
-            .WithProceededFromCart()
-            .Then().ShouldFail()
-            .ErrorMessage(AuthenticationRequired);
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-009.7")]
-    public async Task ShouldReturnToTheCheckoutWithTheCartUnchangedAfterSignIn(Channel channel)
-    {
-        await GivenTheCatalogAndTaxRates(channel)
-            .And().NotLoggedIn()
-            .When().CheckOut()
-            .WithCartContaining(Hp15, 2)
-            .WithCartContaining(LogiMx3S, 1)
-            .WithProceededFromCartAndSignedIn()
-            .Then().ShouldSucceed()
-            .Checkout()
-            .IsShown()
-            .HasReviewLines(Hp15, LogiMx3S)
-            .HasReviewQuantity(Hp15, 2)
-            .HasReviewQuantity(LogiMx3S, 1);
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-009.8")]
-    public async Task AdminShouldNotBeAbleToCheckOut(Channel channel)
-    {
-        await GivenTheCatalogAndTaxRates(channel)
-            .And().LoggedInAsAdmin()
-            .When().CheckOut()
-            .Then().ShouldFail()
-            .ErrorMessage(PermissionDenied);
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI)]
     [Trait("tag", "UC-009.9")]
     public async Task ShouldSendTheCustomerToTheCartWhenTheCartIsEmpty(Channel channel)
     {
         await GivenTheCatalogAndTaxRates(channel)
-            .And().LoggedInAsCustomer()
             .When().CheckOut()
             .Then().ShouldSucceed()
             .Checkout()
             .ShowsTheCart()
             .ShowsMessage("Your cart is empty.");
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-009.10")]
-    public async Task ShouldOpenTheAddressFormOnAFirstOrder(Channel channel)
-    {
-        await GivenTheCatalogAndTaxRates(channel)
-            .And().NewCustomer()
-            .WithFirstName("Ana")
-            .WithLastName("Novak")
-            .And().LoggedInAsCustomer()
-            .When().CheckOut()
-            .WithCartContaining(Hp15, 1)
-            .Then().ShouldSucceed()
-            .Checkout()
-            .HasAddressFormOpen()
-            .HasShippingName("Ana", "Novak")
-            .HasSaveAsDefaultTicked();
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-009.10")]
-    public async Task ShouldSaveTheAddressToTheProfileWhenSaveAsDefaultIsTicked(Channel channel)
-    {
-        var address = AnaNovakBerlin;
-        var then = GivenTheCatalogAndTaxRates(channel)
-            .And().NewCustomer()
-            .And().LoggedInAsCustomer()
-            .When().CheckOut()
-            .WithCartContaining(Hp15, 1)
-            .WithShippingAddress(address.FirstName, address.LastName, address.Street,
-                address.PostalCode, address.City, address.Country)
-            .WithOrderPlaced()
-            .Then();
-
-        await then.ShouldSucceed()
-            .Checkout()
-            .ConfirmsOrdersFor(Hp15);
-
-        await then.ShouldSucceed()
-            .And().Profile()
-            .HasFirstName(address.FirstName)
-            .HasLastName(address.LastName)
-            .HasStreet(address.Street)
-            .HasPostalCode(address.PostalCode)
-            .HasCity(address.City)
-            .HasCountry(address.Country);
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-009.10")]
-    public async Task ShouldNotSaveTheAddressWhenSaveAsDefaultIsUnticked(Channel channel)
-    {
-        var address = AnaNovakBerlin;
-        var then = GivenTheCatalogAndTaxRates(channel)
-            .And().NewCustomer()
-            .And().LoggedInAsCustomer()
-            .When().CheckOut()
-            .WithCartContaining(Hp15, 1)
-            .WithShippingAddress(address.FirstName, address.LastName, address.Street,
-                address.PostalCode, address.City, address.Country)
-            .WithSaveAsDefaultUnticked()
-            .WithOrderPlaced()
-            .Then();
-
-        await then.ShouldSucceed()
-            .Checkout()
-            .ConfirmsOrdersFor(Hp15);
-
-        await then.ShouldSucceed()
-            .And().Profile()
-            .HasNoSavedAddress();
     }
 
     public static IEnumerable<object[]> MissingFieldCases()

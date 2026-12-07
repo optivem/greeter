@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using MyCompany.MyGreeter.Monolith.Core.Entities;
@@ -15,8 +14,8 @@ namespace MyCompany.MyGreeter.Monolith.Tests;
 /// </summary>
 public class MoneyWireFormatTests : IClassFixture<ShopWebApplicationFactory>
 {
-    // ShopWebApplicationFactory mints tokens for this subject.
-    private const string Owner = "test-user";
+    // Every request is made by the public caller.
+    private const string Owner = "public";
     private const string OrderNumber = "ORD-MONEY-WIRE";
     private const string CouponCode = "MONEY-WIRE";
 
@@ -58,11 +57,10 @@ public class MoneyWireFormatTests : IClassFixture<ShopWebApplicationFactory>
         await dbContext.SaveChangesAsync();
     }
 
-    private async Task<JsonElement> GetJson(string path, string role)
+    private async Task<JsonElement> GetJson(string path)
     {
         await Seed();
         var client = _factory.CreateClient(new() { AllowAutoRedirect = false });
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _factory.CreateToken(role));
         var response = await client.GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
@@ -78,7 +76,7 @@ public class MoneyWireFormatTests : IClassFixture<ShopWebApplicationFactory>
     [Fact]
     public async Task ViewOrder_WritesMoneyAndRatesAsFixedScaleStrings()
     {
-        var order = await GetJson($"/api/orders/{OrderNumber}", "CUSTOMER");
+        var order = await GetJson($"/api/orders/{OrderNumber}");
 
         AssertWireString(order, "unitPrice", "10.00");
         AssertWireString(order, "basePrice", "20.00");
@@ -94,7 +92,7 @@ public class MoneyWireFormatTests : IClassFixture<ShopWebApplicationFactory>
     [Fact]
     public async Task BrowseOrderHistory_WritesTotalPriceAsFixedScaleString()
     {
-        var history = await GetJson("/api/orders", "CUSTOMER");
+        var history = await GetJson("/api/orders");
 
         var order = history.GetProperty("orders").EnumerateArray()
             .Single(o => o.GetProperty("orderNumber").GetString() == OrderNumber);
@@ -104,7 +102,7 @@ public class MoneyWireFormatTests : IClassFixture<ShopWebApplicationFactory>
     [Fact]
     public async Task BrowseCoupons_WritesDiscountRateAsFixedScaleString()
     {
-        var coupons = await GetJson("/api/coupons", "ADMIN");
+        var coupons = await GetJson("/api/coupons");
 
         var coupon = coupons.GetProperty("coupons").EnumerateArray()
             .Single(c => c.GetProperty("code").GetString() == CouponCode);

@@ -23,7 +23,6 @@ public class JsonHttpClient<E> : IDisposable
 
     private readonly HttpClient _httpClient;
     private readonly string _baseUrl;
-    private Func<Task<string?>>? _bearerTokenSource;
     private bool _disposed;
 
     public JsonHttpClient(string baseUrl)
@@ -35,15 +34,6 @@ public class JsonHttpClient<E> : IDisposable
     {
         _httpClient = httpClient;
         _baseUrl = baseUrl;
-    }
-
-    /// <summary>
-    /// Supplies the access token for each request (method, path), or null to send it without an
-    /// Authorization header.
-    /// </summary>
-    public void SetBearerTokenSource(Func<Task<string?>> bearerTokenSource)
-    {
-        _bearerTokenSource = bearerTokenSource;
     }
 
     public void Dispose()
@@ -214,16 +204,6 @@ public class JsonHttpClient<E> : IDisposable
 
     private async Task<HttpResponseMessage> SendOnce(HttpRequestMessage httpRequest)
     {
-        var tokenSource = _bearerTokenSource;
-        if (tokenSource != null)
-        {
-            var token = await tokenSource();
-            if (token != null)
-            {
-                httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            }
-        }
-
         return await _httpClient.SendAsync(httpRequest);
     }
 

@@ -1,5 +1,6 @@
 package com.mycompany.mygreeter.backend.api.controller;
 
+import com.mycompany.mygreeter.backend.core.dtos.CurrentUser;
 import com.mycompany.mygreeter.backend.core.dtos.BrowseOrderHistoryResponse;
 import com.mycompany.mygreeter.backend.core.dtos.ViewOrderDetailsResponse;
 import com.mycompany.mygreeter.backend.core.dtos.PlaceOrderRequest;
@@ -9,9 +10,6 @@ import com.mycompany.mygreeter.backend.core.services.IdempotentOrderService;
 import com.mycompany.mygreeter.backend.core.services.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,36 +35,28 @@ public class OrderController {
     public ResponseEntity<BrowseOrderHistoryResponse> browseOrderHistory(@RequestParam(required = false) String orderNumber,
                                                                         @RequestParam(required = false) String customer,
                                                                         @RequestParam(required = false) Integer page,
-                                                                        @RequestParam(required = false) Integer size,
-                                                                        Authentication authentication,
-                                                                        @AuthenticationPrincipal Jwt jwt) {
-        var response = orderService.browseOrderHistory(orderNumber, customer, page, size, CurrentUserResolver.resolve(authentication, jwt));
+                                                                        @RequestParam(required = false) Integer size) {
+        var response = orderService.browseOrderHistory(orderNumber, customer, page, size, CurrentUser.PUBLIC);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/api/orders")
     public ResponseEntity<PlaceOrderResponse> placeOrder(@Valid @RequestBody PlaceOrderRequest request,
-                                                           @RequestHeader(name = IdempotencyKeyStore.HEADER, required = false) String idempotencyKey,
-                                                           Authentication authentication,
-                                                           @AuthenticationPrincipal Jwt jwt) {
-        var result = idempotentOrderService.placeOrder(request, CurrentUserResolver.resolve(authentication, jwt), idempotencyKey);
+                                                           @RequestHeader(name = IdempotencyKeyStore.HEADER, required = false) String idempotencyKey) {
+        var result = idempotentOrderService.placeOrder(request, CurrentUser.PUBLIC, idempotencyKey);
         var location = URI.create("/api/orders/" + result.body().getOrderNumber());
         return ResponseEntity.status(result.status()).location(location).body(result.body());
     }
 
     @GetMapping("/api/orders/{orderNumber}")
-    public ResponseEntity<ViewOrderDetailsResponse> getOrder(@PathVariable String orderNumber,
-                                                              Authentication authentication,
-                                                              @AuthenticationPrincipal Jwt jwt) {
-        var response = orderService.getOrder(orderNumber, CurrentUserResolver.resolve(authentication, jwt));
+    public ResponseEntity<ViewOrderDetailsResponse> getOrder(@PathVariable String orderNumber) {
+        var response = orderService.getOrder(orderNumber, CurrentUser.PUBLIC);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/api/orders/{orderNumber}/cancel")
-    public ResponseEntity<Void> cancelOrder(@PathVariable String orderNumber,
-                                            Authentication authentication,
-                                            @AuthenticationPrincipal Jwt jwt) {
-        orderService.cancelOrder(orderNumber, CurrentUserResolver.resolve(authentication, jwt));
+    public ResponseEntity<Void> cancelOrder(@PathVariable String orderNumber) {
+        orderService.cancelOrder(orderNumber, CurrentUser.PUBLIC);
         return ResponseEntity.noContent().build();
     }
 

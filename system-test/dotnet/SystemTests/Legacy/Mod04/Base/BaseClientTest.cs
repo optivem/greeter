@@ -30,12 +30,12 @@ public abstract class BaseClientTest : BaseConfigurableTest, IAsyncLifetime
 
     protected async Task SetUpMyGreeterUiClientAsync()
     {
-        _shopUiClient = await MyGreeterUiClient.CreateAsync(_configuration.MyGreeterUiBaseUrl, _configuration.KeycloakBaseUrl);
+        _shopUiClient = await MyGreeterUiClient.CreateAsync(_configuration.MyGreeterUiBaseUrl);
     }
 
     protected void SetUpMyGreeterApiClient()
     {
-        _shopApiClient = new MyGreeterApiClient(_configuration.MyGreeterApiBaseUrl, _configuration.KeycloakBaseUrl);
+        _shopApiClient = new MyGreeterApiClient(_configuration.MyGreeterApiBaseUrl);
     }
 
     protected void SetUpExternalClients()

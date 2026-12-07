@@ -7,9 +7,7 @@ import com.mycompany.mygreeter.testkit.dsl.port.ExternalSystemMode;
 public abstract class BaseAcceptanceTest extends BaseScenarioDslTest {
     @Override
     protected Configuration loadConfiguration() {
-        var configuration = super.loadConfiguration();
-        requireKeycloakBaseUrl(configuration);
-        return configuration;
+        return super.loadConfiguration();
     }
 
     @Override

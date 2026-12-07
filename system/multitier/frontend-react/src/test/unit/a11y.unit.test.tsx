@@ -4,9 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { AuthContext, type AuthContextProps } from 'react-oidc-context';
 import type { ReactNode } from 'react';
-import { SessionCheckedContext } from '../../auth/session-check';
 import { CartProvider } from '../../contexts/CartContext';
 import { CART_STORAGE_KEY } from '../../contexts/cart-storage';
 import { CatalogContext } from '../../contexts/catalog-context';
@@ -18,34 +16,26 @@ import { Checkout } from '../../pages/Checkout';
 import { OrderDetails } from '../../pages/OrderDetails';
 import { OrderHistory } from '../../pages/OrderHistory';
 import { ProductDetail } from '../../pages/ProductDetail';
-import { SignIn } from '../../pages/SignIn';
 import { orderService } from '../../services/order-service';
 import { productService } from '../../services/product-service';
 import { profileService } from '../../services/profile-service';
 import type { ProfileResponse } from '../../types/api.types';
 import { seriousA11yViolations } from '../axe';
 import { catalogValue, CATALOG } from '../storefront-fixtures';
-import { createMockAuth } from '../test-utils';
 
-const customer = () => createMockAuth({}, ['CUSTOMER']);
-
-function renderScreen(ui: ReactNode, { path, entry = path, auth = customer() }: { path: string; entry?: string; auth?: AuthContextProps }) {
+function renderScreen(ui: ReactNode, { path, entry = path }: { path: string; entry?: string }) {
   return render(
-    <AuthContext.Provider value={auth}>
-      <SessionCheckedContext.Provider value={true}>
-        <NotificationProvider>
-          <CatalogContext.Provider value={catalogValue()}>
-            <CartProvider>
-              <MemoryRouter initialEntries={[entry]}>
-                <Routes>
-                  <Route path={path} element={ui} />
-                </Routes>
-              </MemoryRouter>
-            </CartProvider>
-          </CatalogContext.Provider>
-        </NotificationProvider>
-      </SessionCheckedContext.Provider>
-    </AuthContext.Provider>,
+    <NotificationProvider>
+      <CatalogContext.Provider value={catalogValue()}>
+        <CartProvider>
+          <MemoryRouter initialEntries={[entry]}>
+            <Routes>
+              <Route path={path} element={ui} />
+            </Routes>
+          </MemoryRouter>
+        </CartProvider>
+      </CatalogContext.Provider>
+    </NotificationProvider>
   );
 }
 
@@ -69,7 +59,7 @@ describe('accessibility (axe, serious and critical)', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('catalog', async () => {
-    const { container } = renderScreen(<Catalog />, { path: '/', auth: createMockAuth({ isAuthenticated: false, user: null }) });
+    const { container } = renderScreen(<Catalog />, { path: '/' });
     expect(within(screen.getByLabelText('Product List')).getAllByRole('article')).toHaveLength(CATALOG.length);
     expect(await seriousA11yViolations(container)).toEqual([]);
   });
@@ -152,13 +142,6 @@ describe('accessibility (axe, serious and critical)', () => {
     });
     const { container } = renderScreen(<OrderDetails />, { path: '/order-details/:orderNumber', entry: '/order-details/ORD-1001' });
     await screen.findByLabelText('Display Order Number');
-    expect(await seriousA11yViolations(container)).toEqual([]);
-  });
-
-  it('sign-in redirect', async () => {
-    const auth = createMockAuth({ isAuthenticated: false, user: null, signinRedirect: vi.fn().mockResolvedValue(undefined) });
-    const { container } = renderScreen(<SignIn />, { path: '/sign-in', entry: '/sign-in?returnUrl=%2Fcheckout', auth });
-    await screen.findByRole('status');
     expect(await seriousA11yViolations(container)).toEqual([]);
   });
 

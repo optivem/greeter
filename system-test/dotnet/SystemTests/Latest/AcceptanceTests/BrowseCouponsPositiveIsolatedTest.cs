@@ -25,7 +25,7 @@ public class BrowseCouponsPositiveIsolatedTest : BaseAcceptanceTest
             .And().Coupon().WithCouponCode("SAVE10").WithDiscountRate("0.10")
             .And().Coupon().WithCouponCode("LIMITED2026").WithDiscountRate("0.20")
                 .WithValidFrom("2026-01-01T00:00:00Z").WithUsageLimit(2)
-            .And().LoggedInAsAdmin();
+            .And();
 
     [Theory]
     [Isolated(NewestReason)]

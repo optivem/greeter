@@ -22,7 +22,7 @@ public class PlaceOrderNegativeApiTest : BaseE2eTest
 
         var uri = new Uri(_configuration.MyGreeterApiBaseUrl + "/api/orders");
         var content = new StringContent(placeOrderJson, Encoding.UTF8, "application/json");
-        var request = await WithCustomerAuthAsync(new HttpRequestMessage(HttpMethod.Post, uri) { Content = content });
+        var request = await Task.FromResult(new HttpRequestMessage(HttpMethod.Post, uri) { Content = content });
         var response = await _shopApiHttpClient!.SendAsync(request);
 
         ((int)response.StatusCode).ShouldBe(422);

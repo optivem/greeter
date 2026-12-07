@@ -81,11 +81,6 @@ public class ManageCartVerification extends ResponseVerification<ManageCartRespo
         return this;
     }
 
-    public ManageCartVerification notAskedToSignIn() {
-        assertThat(response().getAskedToSignIn()).as("Visitor should not be asked to sign in").isFalse();
-        return this;
-    }
-
     private ManageCartResponse.CartLineDto line(String skuAlias) {
         var sku = getContext().getParamValue(skuAlias);
         return lines().stream()

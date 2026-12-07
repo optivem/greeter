@@ -10,9 +10,8 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
     where TSuccessVerification : ResponseVerification<TSuccessResponse>
 {
     private readonly ThenStage<TSuccessResponse, TSuccessVerification> _thenClause;
-    private const string AllCustomers = "All customers";
 
-    private readonly List<Action<BrowseOrderHistoryVerification, Func<string, string>>> _verifications = [];
+    private readonly List<Action<BrowseOrderHistoryVerification>> _verifications = [];
 
     internal ThenSuccessOrderHistory(ThenStage<TSuccessResponse, TSuccessVerification> thenClause)
     {
@@ -21,7 +20,7 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
 
     public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> ContainsOrder(string orderNumber)
     {
-        _verifications.Add((v, _) => v.ContainsOrder(orderNumber));
+        _verifications.Add(v => v.ContainsOrder(orderNumber));
         return this;
     }
 
@@ -29,7 +28,7 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
 
     public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> DoesNotContainOrder(string orderNumber)
     {
-        _verifications.Add((v, _) => v.DoesNotContainOrder(orderNumber));
+        _verifications.Add(v => v.DoesNotContainOrder(orderNumber));
         return this;
     }
 
@@ -37,7 +36,7 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
 
     public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> IsEmpty()
     {
-        _verifications.Add((v, _) => v.IsEmpty());
+        _verifications.Add(v => v.IsEmpty());
         return this;
     }
 
@@ -45,7 +44,7 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
 
     public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> HasTotalElements(int expectedTotalElements)
     {
-        _verifications.Add((v, _) => v.TotalElements(expectedTotalElements));
+        _verifications.Add(v => v.TotalElements(expectedTotalElements));
         return this;
     }
 
@@ -53,7 +52,7 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
 
     public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> ShowsOrders(params string[] orderNumbers)
     {
-        _verifications.Add((v, _) => v.OrdersInOrder(orderNumbers.ToList()));
+        _verifications.Add(v => v.OrdersInOrder(orderNumbers.ToList()));
         return this;
     }
 
@@ -63,7 +62,7 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
         string expectedOrderTimestamp, string skuAlias, int expectedQuantity, string expectedTotalPrice,
         OrderStatus expectedStatus)
     {
-        _verifications.Add((v, _) => v.ShowsOrderSummary(orderNumber, expectedOrderTimestamp, skuAlias, expectedQuantity,
+        _verifications.Add(v => v.ShowsOrderSummary(orderNumber, expectedOrderTimestamp, skuAlias, expectedQuantity,
             expectedTotalPrice, expectedStatus));
         return this;
     }
@@ -75,7 +74,7 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
 
     public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> HasPage(int expectedPage)
     {
-        _verifications.Add((v, _) => v.Page(expectedPage));
+        _verifications.Add(v => v.Page(expectedPage));
         return this;
     }
 
@@ -83,67 +82,35 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
 
     public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> HasPageSize(int expectedPageSize)
     {
-        _verifications.Add((v, _) => v.PageSize(expectedPageSize));
+        _verifications.Add(v => v.PageSize(expectedPageSize));
         return this;
     }
 
     IThenOrderHistory IThenOrderHistory.HasPageSize(int expectedPageSize) => HasPageSize(expectedPageSize);
 
-    public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> ShowsOrder(string orderNumber, string customerAlias,
+    public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> ShowsOrder(string orderNumber,
         string skuAlias, int expectedQuantity, OrderStatus expectedStatus)
     {
-        _verifications.Add((v, customerUsername) =>
-            v.ShowsOrder(orderNumber, customerUsername(customerAlias), skuAlias, expectedQuantity, expectedStatus));
+        _verifications.Add(v => v.ShowsOrder(orderNumber, skuAlias, expectedQuantity, expectedStatus));
         return this;
     }
 
-    IThenOrderHistory IThenOrderHistory.ShowsOrder(string orderNumber, string customerAlias, string skuAlias,
+    IThenOrderHistory IThenOrderHistory.ShowsOrder(string orderNumber, string skuAlias,
         int expectedQuantity, OrderStatus expectedStatus)
-        => ShowsOrder(orderNumber, customerAlias, skuAlias, expectedQuantity, expectedStatus);
+        => ShowsOrder(orderNumber, skuAlias, expectedQuantity, expectedStatus);
 
     public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> LinksOrderToItsDetails(string orderNumber)
     {
-        _verifications.Add((v, _) => v.LinksOrderToItsDetails(orderNumber));
+        _verifications.Add(v => v.LinksOrderToItsDetails(orderNumber));
         return this;
     }
 
     IThenOrderHistory IThenOrderHistory.LinksOrderToItsDetails(string orderNumber) => LinksOrderToItsDetails(orderNumber);
 
-    public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> OffersCustomers(params string[] customerAliases)
-    {
-        _verifications.Add((v, customerUsername) => v.OffersCustomers(customerAliases.Select(customerUsername).ToList()));
-        return this;
-    }
-
-    IThenOrderHistory IThenOrderHistory.OffersCustomers(params string[] customerAliases) => OffersCustomers(customerAliases);
-
-    public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> HasCustomerFilterSetToAllCustomers()
-    {
-        _verifications.Add((v, _) => v.CustomerFilterSetTo(AllCustomers));
-        return this;
-    }
-
-    IThenOrderHistory IThenOrderHistory.HasCustomerFilterSetToAllCustomers() => HasCustomerFilterSetToAllCustomers();
-
-    public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> OffersNoCustomerFilter()
-    {
-        _verifications.Add((v, _) => v.NoCustomerFilter());
-        return this;
-    }
-
-    IThenOrderHistory IThenOrderHistory.OffersNoCustomerFilter() => OffersNoCustomerFilter();
-
-    public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> ShowsNoCustomers()
-    {
-        _verifications.Add((v, _) => v.NoCustomerColumn());
-        return this;
-    }
-
-    IThenOrderHistory IThenOrderHistory.ShowsNoCustomers() => ShowsNoCustomers();
 
     public ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> ShowsMessage(string expectedMessage)
     {
-        _verifications.Add((v, _) => v.Message(expectedMessage));
+        _verifications.Add(v => v.Message(expectedMessage));
         return this;
     }
 
@@ -159,7 +126,7 @@ public class ThenSuccessOrderHistory<TSuccessResponse, TSuccessVerification> : I
 
         foreach (var v in _verifications)
         {
-            v(verification, result.CustomerUsername);
+            v(verification);
         }
     }
 }

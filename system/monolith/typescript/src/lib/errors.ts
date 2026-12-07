@@ -97,32 +97,6 @@ export function conflictResponse() {
   );
 }
 
-export function unauthorizedResponse(detail: string) {
-  return problemResponse(
-    {
-      type: `${BASE_URL}/unauthorized`,
-      title: 'Unauthorized',
-      status: 401,
-      detail,
-      timestamp: new Date().toISOString(),
-    },
-    { status: 401, headers: { 'WWW-Authenticate': 'Bearer' } }
-  );
-}
-
-export function forbiddenResponse() {
-  return problemResponse(
-    {
-      type: `${BASE_URL}/forbidden`,
-      title: 'Forbidden',
-      status: 403,
-      detail: 'You do not have permission to perform this action',
-      timestamp: new Date().toISOString(),
-    },
-    { status: 403 }
-  );
-}
-
 // The ERP failure details (URL, status, body) are logged server-side only; the client is told
 // product information is temporarily unavailable.
 const ERP_UNAVAILABLE_DETAIL = "Product information can't be retrieved right now";

@@ -1,6 +1,5 @@
 import { uiTest as test, expect } from './base/BaseE2eTest.js';
 import { randomUUID } from 'node:crypto';
-import { loginToMyGreeterUiIfRequired } from '../../../../src/testkit/driver/adapter/shared/client/playwright/keycloak-ui-login.js';
 
 const TIMEOUT = 30_000;
 
@@ -19,7 +18,6 @@ test('shouldPlaceOrderForValidInput', async ({ config, myGreeterPage }) => {
 
     // When: place order via UI
     await myGreeterPage.goto(myGreeterUiUrl);
-    await loginToMyGreeterUiIfRequired(myGreeterPage, config.keycloakUrl);
     await myGreeterPage.locator("a[href='/new-order']").click({ timeout: TIMEOUT });
     await myGreeterPage.locator('[aria-label="SKU"]').fill(sku, { timeout: TIMEOUT });
     await myGreeterPage.locator('[aria-label="Quantity"]').fill('5', { timeout: TIMEOUT });
@@ -37,7 +35,6 @@ test('shouldPlaceOrderForValidInput', async ({ config, myGreeterPage }) => {
     // Then: navigate to order history, filter, view details, assert fields
     // A full page load drops the in-memory token and login lands on the home page, so navigate in-app.
     await myGreeterPage.goto(myGreeterUiUrl);
-    await loginToMyGreeterUiIfRequired(myGreeterPage, config.keycloakUrl);
     await myGreeterPage.locator("a[href='/order-history']").click({ timeout: TIMEOUT });
     await myGreeterPage.locator("[aria-label='Order Number']").fill(orderNumber, { timeout: TIMEOUT });
     await myGreeterPage.locator("[aria-label='Refresh Order List']").click({ timeout: TIMEOUT });

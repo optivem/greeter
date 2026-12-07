@@ -1,8 +1,8 @@
 import type { NextRequest } from 'next/server';
 import Decimal from 'decimal.js';
 import { findAccessibleOrder } from '@/lib/db';
-import { resolveCaller } from '@/lib/auth/caller';
-import { notFoundResponse, internalErrorResponse, unauthorizedResponse } from '@/lib/errors';
+import { PUBLIC_CALLER } from '@/lib/caller';
+import { notFoundResponse, internalErrorResponse } from '@/lib/errors';
 import { jsonResponseWithDecimals } from '@/lib/decimal-format';
 
 export async function GET(
@@ -10,10 +10,7 @@ export async function GET(
   { params }: { params: Promise<{ orderNumber: string }> }
 ) {
   try {
-    const caller = await resolveCaller(request);
-    if (!caller) {
-      return unauthorizedResponse('Authentication is required');
-    }
+    const caller = PUBLIC_CALLER;
     const { orderNumber } = await params;
     const order = await findAccessibleOrder(orderNumber, caller);
 

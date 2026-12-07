@@ -3,19 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AuthContext, type AuthContextProps } from 'react-oidc-context';
 import type { ReactNode } from 'react';
 import { CartProvider } from '../../contexts/CartContext';
 import { CART_STORAGE_KEY } from '../../contexts/cart-storage';
 import { NotificationProvider } from '../../contexts/NotificationContext';
-import { SessionCheckedContext } from '../../auth/session-check';
 import { Cart } from '../../pages/Cart';
 import { Catalog } from '../../pages/Catalog';
 import { ProductDetail } from '../../pages/ProductDetail';
 import { productService } from '../../services/product-service';
 import { catalogValue, CATALOG } from '../storefront-fixtures';
 import { CatalogContext } from '../../contexts/catalog-context';
-import { createMockAuth } from '../test-utils';
 import type { CatalogContextType } from '../../contexts/catalog-context';
 
 function LocationProbe() {
@@ -29,27 +26,21 @@ function renderStore(
     path = '/',
     entry = '/',
     catalog = catalogValue(),
-    auth = createMockAuth({ isAuthenticated: false, user: null }),
-    sessionChecked = true,
-  }: { path?: string; entry?: string; catalog?: CatalogContextType; auth?: AuthContextProps; sessionChecked?: boolean } = {},
+  }: { path?: string; entry?: string; catalog?: CatalogContextType } = {},
 ) {
   return render(
-    <AuthContext.Provider value={auth}>
-      <SessionCheckedContext.Provider value={sessionChecked}>
-        <NotificationProvider>
-          <CatalogContext.Provider value={catalog}>
-            <CartProvider>
-              <MemoryRouter initialEntries={[entry]}>
-                <Routes>
-                  <Route path={path} element={ui} />
-                </Routes>
-                <LocationProbe />
-              </MemoryRouter>
-            </CartProvider>
-          </CatalogContext.Provider>
-        </NotificationProvider>
-      </SessionCheckedContext.Provider>
-    </AuthContext.Provider>,
+    <NotificationProvider>
+      <CatalogContext.Provider value={catalog}>
+        <CartProvider>
+          <MemoryRouter initialEntries={[entry]}>
+            <Routes>
+              <Route path={path} element={ui} />
+            </Routes>
+            <LocationProbe />
+          </MemoryRouter>
+        </CartProvider>
+      </CatalogContext.Provider>
+    </NotificationProvider>
   );
 }
 
@@ -65,24 +56,11 @@ const shownSkus = () => gridCards().map((article) => article.getAttribute('aria-
 describe('header', () => {
   beforeEach(() => localStorage.clear());
 
-  it('offers an anonymous visitor "Sign In" back to the current page, and hides the signed-in links', () => {
-    renderStore(<Catalog />, { entry: '/?category=Laptops' });
-    expect(screen.getByRole('link', { name: /sign in/i })).toHaveAttribute('href', '/sign-in?returnUrl=%2F%3Fcategory%3DLaptops');
-    expect(screen.getByRole('link', { name: /sign up/i })).toHaveAttribute('href', '/sign-up?returnUrl=%2F%3Fcategory%3DLaptops');
-    expect(document.querySelector("a[href='/order-history']")).toBeNull();
-  });
-
-  it('shows neither "Sign In" nor the signed-in links while the session is being checked', () => {
-    renderStore(<Catalog />, { sessionChecked: false });
-    expect(screen.queryByRole('link', { name: /sign in/i })).not.toBeInTheDocument();
-    expect(document.querySelector("a[href='/order-history']")).toBeNull();
-  });
-
-  it('shows the account links to a signed-in customer on the catalog', () => {
-    renderStore(<Catalog />, { auth: createMockAuth({}, ['CUSTOMER']) });
+  it('shows the account links on the catalog, with no sign-in', () => {
+    renderStore(<Catalog />);
     expect(document.querySelector("a[href='/new-order']")).not.toBeNull();
     expect(document.querySelector("a[href='/order-history']")).not.toBeNull();
-    expect(document.querySelector("a[href='/admin-coupons']")).toBeNull();
+    expect(document.querySelector("a[href='/admin-coupons']")).not.toBeNull();
     expect(screen.queryByRole('link', { name: /sign in/i })).not.toBeInTheDocument();
   });
 

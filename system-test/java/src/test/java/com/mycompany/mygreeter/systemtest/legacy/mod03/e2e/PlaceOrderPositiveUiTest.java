@@ -45,7 +45,6 @@ class PlaceOrderPositiveUiTest extends BaseE2eTest {
         assertThat(createProductResponse.statusCode()).isEqualTo(201);
 
         myGreeterUiPage.navigate(getMyGreeterUiBaseUrl());
-        loginToMyGreeterUiIfRequired();
         myGreeterUiPage.locator("a[href='/new-order']").click();
 
         myGreeterUiPage.locator("[aria-label=\"SKU\"]").fill(sku);

@@ -94,12 +94,6 @@ public class ThenCartImpl<R, V extends ResponseVerification<R>>
     }
 
     @Override
-    public ThenCartImpl<R, V> didNotAskToSignIn() {
-        verification.notAskedToSignIn();
-        return this;
-    }
-
-    @Override
     public ThenCartImpl<R, V> isAccessible() {
         expectPageIsAccessible();
         return this;

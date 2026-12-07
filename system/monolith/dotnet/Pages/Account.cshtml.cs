@@ -18,6 +18,6 @@ namespace MyCompany.MyGreeter.Monolith.Pages
         public ViewProfileResponse Profile { get; private set; } = new();
 
         public async Task OnGetAsync() =>
-            Profile = await _profileService.ViewProfileAsync(CurrentUserResolver.Resolve(User));
+            Profile = await _profileService.ViewProfileAsync(CurrentUser.Public);
     }
 }

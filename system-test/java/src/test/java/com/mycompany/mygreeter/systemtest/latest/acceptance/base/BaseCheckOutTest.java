@@ -22,7 +22,7 @@ public abstract class BaseCheckOutTest extends BaseManageCartTest {
                 .and().country().withLiteralCode("GB").withTaxRate("0.20");
     }
 
-    /** Given the background, the user is logged in as a customer whose saved shipping address is this one. */
+    /** Given the background, the customer's saved shipping address is this one. */
     protected GivenStage givenTheCatalogAndSavedAddress(Address address) {
         return givenTheCatalogAndTaxRates()
                 .and().profile()
@@ -32,8 +32,7 @@ public abstract class BaseCheckOutTest extends BaseManageCartTest {
                     .withPostalCode(address.postalCode())
                     .withCity(address.city())
                     .withCountry(address.country())
-                    .savedByCustomer()
-                .and().loggedInAsCustomer();
+                .and();
     }
 
     /** A shipping address, written in the specs as "Ana Novak, Main St 1, 10115 Berlin, DE". */

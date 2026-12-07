@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using MyCompany.MyGreeter.Backend.Api.Security;
 using MyCompany.MyGreeter.Backend.Core.Dtos;
 using MyCompany.MyGreeter.Backend.Core.Services;
 
@@ -20,14 +19,14 @@ public class ProfileController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> ViewProfile()
     {
-        var response = await _profileService.ViewProfileAsync(CurrentUserResolver.Resolve(User));
+        var response = await _profileService.ViewProfileAsync(CurrentUser.Public);
         return Ok(response);
     }
 
     [HttpPut]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request)
     {
-        var response = await _profileService.UpdateProfileAsync(request, CurrentUserResolver.Resolve(User));
+        var response = await _profileService.UpdateProfileAsync(request, CurrentUser.Public);
         return Ok(response);
     }
 }

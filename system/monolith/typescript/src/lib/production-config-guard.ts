@@ -2,22 +2,11 @@ export const PROFILE_VARIABLE = 'APP_PROFILE';
 export const PROD_PROFILE = 'prod';
 export const REAL_MODE = 'real';
 export const TEST_DB_PASSWORD = 'app';
-export const TEST_CLIENT_SECRET = 'greeter-monolith-test-secret';
-export const TEST_SESSION_SECRET = 'greeter-monolith-test-session-secret-change-me';
 
 type Env = Record<string, string | undefined>;
 
 function isBlank(value: string | undefined): value is undefined {
   return value === undefined || value.trim() === '';
-}
-
-function isLocalhost(uri: string): boolean {
-  try {
-    const host = new URL(uri).hostname;
-    return host === 'localhost' || host === '127.0.0.1';
-  } catch {
-    return true;
-  }
 }
 
 /** True under APP_PROFILE=prod, which only the production deploy sets. */
@@ -28,24 +17,9 @@ export function isProdProfile(env: Env = process.env): boolean {
 /** Every missing or test-default setting that must not reach production. */
 export function productionConfigProblems(env: Env): string[] {
   const problems: string[] = [];
-  const {
-    POSTGRES_DB_PASSWORD: dbPassword,
-    AUTH_ISSUER_URI: issuer,
-    AUTH_CLIENT_SECRET: clientSecret,
-    AUTH_SESSION_SECRET: sessionSecret,
-  } = env;
+  const { POSTGRES_DB_PASSWORD: dbPassword } = env;
   if (isBlank(dbPassword) || dbPassword === TEST_DB_PASSWORD) {
     problems.push('POSTGRES_DB_PASSWORD is missing or the test default');
-  }
-  if (isBlank(issuer) || isLocalhost(issuer)) {
-    problems.push('AUTH_ISSUER_URI is missing or points at localhost');
-  }
-  if (isBlank(clientSecret) || clientSecret === TEST_CLIENT_SECRET) {
-    problems.push('AUTH_CLIENT_SECRET is missing or the test-realm secret');
-  }
-  // REL #76: the session secret seals the session and login cookies; the committed default would let anyone forge one.
-  if (isBlank(sessionSecret) || sessionSecret === TEST_SESSION_SECRET) {
-    problems.push('AUTH_SESSION_SECRET is missing or the test default');
   }
   // B-PRG 2.3: production reads the local system clock; the external (stub) clock exists so tests control "now".
   const externalSystemMode = env.EXTERNAL_SYSTEM_MODE;

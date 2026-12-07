@@ -1,5 +1,4 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
-import { ErrorMessages } from '../../commons/constants/error-messages.js';
 import { criteria } from '../../commons/criteria.js';
 
 // The two test customers are shared by every test, so profile tests must not run in parallel.
@@ -19,7 +18,7 @@ test.describe('@isolated', () => {
             'shouldRequireEveryNameAndAddressField_field=$field',
             criteria('UC-010.2'),
             async ({ scenario, field, message }) => {
-                const update = scenario.given().loggedInAsCustomer().when().updateProfile();
+                const update = scenario.given().when().updateProfile();
                 switch (field) {
                     case 'firstName':
                         update.withFirstName('');
@@ -51,7 +50,6 @@ test.describe('@isolated', () => {
         test('shouldTreatProfileFieldOfOnlySpacesAsEmpty', criteria('UC-010.2'), async ({ scenario }) => {
             await scenario
                 .given()
-                .loggedInAsCustomer()
                 .when()
                 .updateProfile()
                 .withCity('   ')
@@ -64,7 +62,6 @@ test.describe('@isolated', () => {
         test('shouldRejectUnsupportedProfileCountry', criteria('UC-010.3'), async ({ scenario }) => {
             await scenario
                 .given()
-                .loggedInAsCustomer()
                 .when()
                 .updateProfile()
                 .withCountry('FR')
@@ -82,9 +79,6 @@ test.describe('@isolated', () => {
                 .withPostalCode('10115')
                 .withCity('Berlin')
                 .withCountry('DE')
-                .savedByCustomer()
-                .and()
-                .loggedInAsCustomer()
                 .when()
                 .updateProfile()
                 .withStreet('')
@@ -100,15 +94,5 @@ test.describe('@isolated', () => {
                 .hasCountry('DE');
         });
 
-        test('anonymousVisitorShouldNotBeAbleToViewProfile', async ({ scenario }) => {
-            await scenario
-                .given()
-                .notLoggedIn()
-                .when()
-                .viewProfile()
-                .then()
-                .shouldFail()
-                .errorMessage(ErrorMessages.AUTHENTICATION_REQUIRED);
-        });
     });
 });

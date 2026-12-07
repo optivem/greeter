@@ -65,8 +65,7 @@ class ViewProductNegativeIsolatedTest extends BaseViewProductTest {
     @Channel(ChannelType.UI)
     void shouldKeepTheRestOfTheSiteWorkingWhenTheErpIsUnavailable() {
         givenTheCatalog()
-                .and().loggedInAsCustomer()
-                .erp()
+                .and().erp()
                     .unavailable()
                 .when().viewProduct()
                     .withSku(HP_15)

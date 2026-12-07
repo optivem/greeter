@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** The catalog is public: every route is reachable without signing in (see SecurityConfig). */
+/** The catalog is public: every route is reachable. */
 @RestController
 @RequestMapping("/api/products")
 public class ProductApiController {

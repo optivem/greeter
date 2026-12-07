@@ -2,46 +2,22 @@
 @inject StoreChrome Chrome
 @{
     Layout = "_Layout";
-    var storeUser = Chrome.User;
     var currentPath = Chrome.CurrentPath;
     string LinkClass(string path) =>
         "list-group-item list-group-item-action" + (string.Equals(currentPath, path, StringComparison.OrdinalIgnoreCase) ? " active" : "");
 }
-@* The signed-in area (Quick order, My orders, order details, admin pages, My account) adds the side navigation. *@
+@* The account area (Quick order, order history, order details, admin pages, profile) adds the side navigation. *@
 <div class="row g-4">
     <aside class="col-lg-3">
-        @if (storeUser != null)
-        {
-            var heading = storeUser.Admin ? "Admin" : "My account";
-            <nav class="account-nav mb-4" aria-label="@heading">
-                @if (storeUser.DisplayName.Length > 0)
-                {
-                    <div class="account-nav-user">
-                        <span class="account-nav-avatar" aria-hidden="true">@storeUser.Initials</span>
-                        <span class="account-nav-name">@storeUser.DisplayName</span>
-                    </div>
-                }
-                <h2 class="account-nav-heading">@heading</h2>
-                @if (storeUser.Admin)
-                {
-                    <div class="list-group">
-                        <a class="@LinkClass("/order-history")" href="/order-history">All orders</a>
-                        <a class="@LinkClass("/admin-coupons")" href="/admin-coupons">Coupons</a>
-                    </div>
-                }
-                else
-                {
-                    <div class="list-group">
-                        <a class="@LinkClass("/order-history")" href="/order-history">My orders</a>
-                        <a class="@LinkClass("/account")" href="/account">Profile &amp; address</a>
-                        @if (storeUser.CanPlaceOrder)
-                        {
-                            <a class="@LinkClass("/new-order")" href="/new-order">Quick order</a>
-                        }
-                    </div>
-                }
-            </nav>
-        }
+        <nav class="account-nav mb-4" aria-label="Account">
+            <h2 class="account-nav-heading">Account</h2>
+            <div class="list-group">
+                <a class="@LinkClass("/order-history")" href="/order-history">All orders</a>
+                <a class="@LinkClass("/admin-coupons")" href="/admin-coupons">Coupons</a>
+                <a class="@LinkClass("/account")" href="/account">Profile &amp; address</a>
+                <a class="@LinkClass("/new-order")" href="/new-order">Quick order</a>
+            </div>
+        </nav>
     </aside>
     <div class="col-lg-9">
         @RenderBody()

@@ -6,7 +6,7 @@ namespace MyCompany.MyGreeter.Monolith.Api.OpenApi;
 /// <summary>
 /// Code-first OpenAPI, the .NET twin of the Java backends' springdoc setup (OpenApiConfig): the document is generated
 /// at runtime from the controllers and served at the same URL as springdoc's, <c>/v3/api-docs</c>, with Swagger UI at
-/// <c>/swagger-ui</c>. Like the Java side, the document is not public: reading it needs an authenticated caller.
+/// <c>/swagger-ui</c>. Like the Java side, the document is served by the application itself.
 /// </summary>
 public static class OpenApiSetup
 {
@@ -39,7 +39,7 @@ public static class OpenApiSetup
         {
             return app;
         }
-        app.MapSwagger(DocumentRoute).RequireAuthorization();
+        app.MapSwagger(DocumentRoute);
         app.UseSwaggerUI(options =>
         {
             options.SwaggerEndpoint($"/{DocumentName}/api-docs", "MyGreeter API");

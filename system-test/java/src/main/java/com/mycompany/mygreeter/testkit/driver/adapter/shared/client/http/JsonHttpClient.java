@@ -43,7 +43,6 @@ public class JsonHttpClient<E> implements AutoCloseable {
     private final HttpClient httpClient;
     private final String baseUrl;
     private final Class<E> errorType;
-    private volatile BearerTokenSource bearerTokenSource;
 
     public JsonHttpClient(HttpClient httpClient, String baseUrl, Class<E> errorType, ObjectMapper objectMapper) {
         this.httpClient = httpClient;
@@ -65,10 +64,6 @@ public class JsonHttpClient<E> implements AutoCloseable {
         mapper.setConfig(mapper.getDeserializationConfig()
                 .with(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES));
         return mapper;
-    }
-
-    public void setBearerTokenSource(BearerTokenSource bearerTokenSource) {
-        this.bearerTokenSource = bearerTokenSource;
     }
 
     @Override
@@ -180,13 +175,7 @@ public class JsonHttpClient<E> implements AutoCloseable {
     }
 
     private HttpRequest.Builder requestBuilder(URI uri) {
-        var builder = HttpRequest.newBuilder().uri(uri);
-        var source = bearerTokenSource;
-        var token = source == null ? null : source.tokenFor();
-        if (token != null) {
-            builder.header("Authorization", "Bearer " + token);
-        }
-        return builder;
+        return HttpRequest.newBuilder().uri(uri);
     }
 
     private HttpResponse<String> doGet(String path) {

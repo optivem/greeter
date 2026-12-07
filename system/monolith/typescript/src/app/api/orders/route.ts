@@ -17,11 +17,10 @@ import {
   generalValidationErrorResponse,
   erpUnavailableResponse,
   internalErrorResponse,
-  unauthorizedResponse,
 } from '@/lib/errors';
 import { isRecord } from '@/lib/type-guards';
 import { jsonResponseWithDecimals } from '@/lib/decimal-format';
-import { resolveCaller } from '@/lib/auth/caller';
+import { PUBLIC_CALLER } from '@/lib/caller';
 import { isPastEnd, pageEnvelope, resolvePage } from '@/lib/paging';
 import {
   IDEMPOTENCY_KEY_HEADER,
@@ -97,10 +96,7 @@ function usageLimitExceededMessage(couponCode: string): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const caller = await resolveCaller(request);
-    if (!caller) {
-      return unauthorizedResponse('Authentication is required');
-    }
+    const caller = PUBLIC_CALLER;
 
     // Malformed JSON and non-object JSON (null, array, primitive) are both an invalid request format.
     const body: unknown = await request.json().catch(() => undefined);
@@ -240,10 +236,7 @@ function blankAsUndefined(value: string | null): string | undefined {
 
 export async function GET(request: NextRequest) {
   try {
-    const caller = await resolveCaller(request);
-    if (!caller) {
-      return unauthorizedResponse('Authentication is required');
-    }
+    const caller = PUBLIC_CALLER;
     const params = request.nextUrl.searchParams;
     const pageResolution = resolvePage(params.get('page'), params.get('size'));
     if (!pageResolution.ok) {

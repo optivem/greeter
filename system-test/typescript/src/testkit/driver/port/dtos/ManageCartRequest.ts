@@ -16,8 +16,6 @@ export const DECREASE_QUANTITY = 'decrease-quantity';
 export const REMOVE_LINE = 'remove-line';
 /** Leaves the site and comes back in the same browser. */
 export const REVISIT = 'revisit';
-/** Signs in as the customer from the header. */
-export const SIGN_IN = 'sign-in';
 
 /**
  * How the visitor manages the cart: a fresh browser session first gets the cart lines, each added from its product

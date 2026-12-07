@@ -11,7 +11,6 @@ using MyCompany.MyGreeter.Backend.Core.Entities;
 using MyCompany.MyGreeter.Backend.Data;
 using PactNet.Infrastructure.Outputters;
 using PactNet.Verifier;
-using MyCompany.MyGreeter.Backend.Tests.Support;
 using System.Net;
 using System.Text.Json;
 using Testcontainers.PostgreSql;
@@ -123,7 +122,6 @@ public class BackendPactVerificationTest : IAsyncLifetime
         new PactVerifier("backend", config)
             .WithHttpEndpoint(new Uri(_factory.ServerAddress))
             .WithFileSource(new FileInfo(pactPath))
-            .WithCustomHeader("Authorization", "Bearer " + TestAuth.AdminAndCustomerToken)
             .WithProviderStateUrl(new Uri($"http://127.0.0.1:{_statePort}/"))
             .Verify();
     }
@@ -403,7 +401,6 @@ public class BackendPactVerificationTest : IAsyncLifetime
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.UseTestAuth();
             builder.ConfigureServices(services =>
             {
                 var descriptor = services.SingleOrDefault(

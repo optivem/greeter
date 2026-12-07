@@ -6,9 +6,6 @@ import com.microsoft.playwright.*;
 import com.mycompany.mygreeter.systemtest.configuration.BaseConfigurableTest;
 import com.mycompany.mygreeter.systemtest.configuration.Configuration;
 import com.mycompany.mygreeter.testkit.common.Closer;
-import com.mycompany.mygreeter.testkit.driver.adapter.shared.client.playwright.KeycloakUiLogin;
-import com.mycompany.mygreeter.testkit.driver.adapter.shared.client.http.KeycloakTokenProvider;
-import com.mycompany.mygreeter.testkit.driver.adapter.shared.client.http.TestUser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -63,22 +60,6 @@ public abstract class BaseRawTest extends BaseConfigurableTest {
 
     protected String getMyGreeterApiBaseUrl() {
         return configuration.getMyGreeterApiBaseUrl();
-    }
-
-    protected HttpRequest.Builder withCustomerAuth(HttpRequest.Builder builder) {
-        var keycloakBaseUrl = configuration.getKeycloakBaseUrl();
-        if (keycloakBaseUrl == null || keycloakBaseUrl.isBlank()) {
-            return builder;
-        }
-        var token = KeycloakTokenProvider.forBaseUrl(keycloakBaseUrl).getToken(TestUser.CUSTOMER);
-        return builder.header("Authorization", "Bearer " + token);
-    }
-
-    protected void loginToMyGreeterUiIfRequired() {
-        var login = KeycloakUiLogin.forBaseUrl(configuration.getKeycloakBaseUrl());
-        if (login != null) {
-            login.ensureLoggedIn(myGreeterUiPage, "a[href='/new-order']");
-        }
     }
 
     protected String getMyGreeterUiBaseUrl() {

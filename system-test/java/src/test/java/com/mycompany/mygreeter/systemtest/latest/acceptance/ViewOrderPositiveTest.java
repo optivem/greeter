@@ -43,51 +43,6 @@ class ViewOrderPositiveTest extends BaseAcceptanceTest {
                     .hasStatus(OrderStatus.PLACED);
     }
 
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void customerShouldBeAbleToViewOwnOrder() {
-        scenario
-                .given().order()
-                    .placedByCustomer()
-                .and().loggedInAsCustomer()
-                .when().viewOrder()
-                .then().shouldSucceed();
-    }
-
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void sameCustomerAliasShouldResolveToSameCustomer() {
-        scenario
-                .given().order()
-                    .placedByCustomer("B")
-                .and().loggedInAsCustomer("B")
-                .when().viewOrder()
-                .then().shouldSucceed();
-    }
-
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void adminShouldBeAbleToViewCustomerOrder() {
-        scenario
-                .given().order()
-                    .placedByCustomer()
-                .and().loggedInAsAdmin()
-                .when().viewOrder()
-                .then().shouldSucceed();
-    }
-
-    @Tag("UC-011.1")
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void adminShouldBeAbleToViewAnotherCustomersOrder() {
-        scenario
-                .given().order()
-                    .placedByCustomer("B")
-                .and().loggedInAsAdmin()
-                .when().viewOrder()
-                .then().shouldSucceed();
-    }
-
     @Tag("UC-002.5")
     @TestTemplate
     @Channel(value = {ChannelType.API}, alsoForFirstRow = ChannelType.UI)
@@ -115,18 +70,4 @@ class ViewOrderPositiveTest extends BaseAcceptanceTest {
                     .hasNoAppliedCoupon();
     }
 
-    @Tag("UC-002.11")
-    @TestTemplate
-    @Channel(ChannelType.UI)
-    void shouldAskAnAnonymousVisitorToSignInAndReturnToTheOrderDetails() {
-        scenario
-                .given().order()
-                .and().notLoggedIn()
-                .when().viewOrder()
-                    .withSignInWhenAsked()
-                .then().shouldSucceed()
-                .and().order()
-                    .hasOrderNumberPrefix("ORD-")
-                    .hasStatus(OrderStatus.PLACED);
-    }
 }

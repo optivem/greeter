@@ -48,19 +48,6 @@ class CancelOrderNegativeTest extends BaseAcceptanceTest {
                     .errorMessage("Order non-existent-order-12345 does not exist.");
     }
 
-    @Tag("UC-003.6")
-    @TestTemplate
-    @Channel({ChannelType.API})
-    void customerShouldNotBeAbleToCancelAnotherCustomersOrder() {
-        scenario
-                .given().order()
-                    .placedByCustomer("B")
-                .and().loggedInAsCustomer("A")
-                .when().cancelOrder()
-                .then().shouldFail()
-                    .errorMessage("Order " + DEFAULT_ORDER_NUMBER + " does not exist.");
-    }
-
     @Tag("UC-003.2")
     @TestTemplate
     @Channel(ChannelType.UI)

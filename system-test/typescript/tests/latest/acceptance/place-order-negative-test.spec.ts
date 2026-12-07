@@ -1,5 +1,4 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
-import { ErrorMessages } from '../../commons/constants/error-messages.js';
 import { emptyArguments } from '../../commons/providers/empty-arguments-provider.js';
 import { criteria } from '../../commons/criteria.js';
 import { DEFAULTS } from '../../../src/testkit/dsl/core/scenario/defaults.js';
@@ -194,32 +193,6 @@ forChannels(ChannelType.API)(() => {
 
 });
 
-forChannels(ChannelType.UI, ChannelType.API)(() => {
-    test('adminShouldNotBeAbleToPlaceOrder', criteria('UC-001.12'), async ({ scenario }) => {
-        await scenario
-            .given()
-            .loggedInAsAdmin()
-            .when()
-            .placeOrder()
-            .then()
-            .shouldFail()
-            .errorMessage(ErrorMessages.PERMISSION_DENIED);
-    });
-});
-
-forChannels(ChannelType.API)(() => {
-    test('anonymousShouldNotBeAbleToPlaceOrder', criteria('UC-001.18'), async ({ scenario }) => {
-        await scenario
-            .given()
-            .notLoggedIn()
-            .when()
-            .placeOrder()
-            .then()
-            .shouldFail()
-            .errorMessage(ErrorMessages.AUTHENTICATION_REQUIRED);
-    });
-});
-
 forChannels(ChannelType.API)(() => {
     test('shouldRejectReusingAnIdempotencyKeyForADifferentOrder', async ({ scenario }) => {
         await scenario
@@ -227,8 +200,6 @@ forChannels(ChannelType.API)(() => {
             .order()
             .withIdempotencyKey('ORDER-KEY')
             .withQuantity('1')
-            .and()
-            .loggedInAsCustomer()
             .when()
             .placeOrder()
             .withOrderNumber('SECOND-ORDER')

@@ -1,7 +1,6 @@
 package com.mycompany.mygreeter.testkit.dsl.core.scenario.given.steps;
 
 import com.mycompany.mygreeter.testkit.common.Converter;
-import com.mycompany.mygreeter.testkit.driver.port.UserIdentity;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.given.GivenImpl;
 import com.mycompany.mygreeter.testkit.dsl.port.given.steps.GivenOrder;
@@ -18,7 +17,6 @@ public class GivenOrderImpl extends BaseGivenStep implements GivenOrder {
     private String idempotencyKey;
     private OrderStatus status;
     private final GivenImpl given;
-    private String placedByAlias;
     private String placedAt;
 
     public GivenOrderImpl(GivenImpl given) {
@@ -73,21 +71,6 @@ public class GivenOrderImpl extends BaseGivenStep implements GivenOrder {
         return this;
     }
 
-    public GivenOrderImpl placedByCustomer() {
-        this.placedByAlias = null;
-        return this;
-    }
-
-    public GivenOrderImpl placedByCustomer(String alias) {
-        given.registerCustomer(alias);
-        this.placedByAlias = alias;
-        return this;
-    }
-
-    public boolean isPlacedByDefaultCustomer() {
-        return placedByAlias == null;
-    }
-
     public GivenOrderImpl withStatus(OrderStatus status) {
         this.status = status;
         return this;
@@ -105,12 +88,7 @@ public class GivenOrderImpl extends BaseGivenStep implements GivenOrder {
                     .execute()
                     .shouldSucceed();
         }
-        app.actAs(placedByAlias == null ? given.defaultCustomer() : given.resolveCustomer(placedByAlias));
-        try {
-            placeAndCancel(app);
-        } finally {
-            app.actAs(UserIdentity.DEFAULT);
-        }
+        placeAndCancel(app);
 
         if (status == OrderStatus.DELIVERED) {
             app.myGreeter().deliverOrder()

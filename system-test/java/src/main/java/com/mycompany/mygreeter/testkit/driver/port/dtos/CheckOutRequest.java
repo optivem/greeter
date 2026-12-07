@@ -26,8 +26,6 @@ public class CheckOutRequest {
     private List<CartLineDto> cartLines;
     private Boolean continueSession;
     private String entry;
-    /** After proceeding to the login form, signs in as the customer there. */
-    private Boolean signIn;
     /** Ship to this address instead of the saved one; the country is a code as the form offers it. */
     private ShippingAddress shippingAddress;
     /** False unticks "Save as my default shipping address" (offered on a first order); null leaves it as shown. */

@@ -11,8 +11,8 @@ export interface ArrangeGivenOptions {
 }
 
 /**
- * Sets up everything the Given stage declared (a new customer, clock, tax, promotion, products, ERP availability, coupons, orders, profiles), supplying the
- * defaults the given orders need, and then selects the identity the scenario action runs as.
+ * Sets up everything the Given stage declared (clock, tax, promotion, products, ERP availability, coupons, orders, profiles), supplying the
+ * defaults the given orders need, 
  */
 export async function arrangeGiven(
   app: AppContext,
@@ -20,15 +20,6 @@ export async function arrangeGiven(
   useCaseContext: UseCaseContext,
   options: ArrangeGivenOptions = {},
 ): Promise<void> {
-  if (ctx.newCustomerConfig && ctx.customers.needsNewCustomer()) {
-    const { firstName, lastName, email, country, signedUp } = ctx.newCustomerConfig;
-    ctx.customers.setNewCustomer(
-      signedUp
-        ? await app.signedUpCustomer(firstName, lastName, email, country, useCaseContext)
-        : await app.newCustomer(firstName, lastName, email),
-    );
-  }
-  ctx.reserveDefaultCustomerIfUsed();
   // Profile actions never touch the ERP or tax service: without given orders, only what was declared is staged.
   const declaredOnly = options.declaredOnly === true && ctx.orderConfigs.length === 0;
 
@@ -88,6 +79,4 @@ export async function arrangeGiven(
   for (const profileConfig of ctx.profileConfigs) {
     await saveGivenProfile(app, ctx, profileConfig);
   }
-
-  app.actAs(await ctx.loggedInIdentity());
 }

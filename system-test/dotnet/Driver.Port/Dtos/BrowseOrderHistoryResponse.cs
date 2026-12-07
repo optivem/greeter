@@ -10,14 +10,6 @@ public class BrowseOrderHistoryResponse
     public long TotalElements { get; set; }
     public int TotalPages { get; set; }
 
-    /// <summary>UI only: the customer filter's choices as shown ("All customers", then usernames); null when there is no filter.</summary>
-    public List<string>? CustomerFilterOptions { get; set; }
-
-    /// <summary>UI only: the customer filter's chosen option as shown, such as "All customers"; null when there is no filter.</summary>
-    public string? CustomerFilterSelection { get; set; }
-
-    /// <summary>UI only: whether the list has a Customer column.</summary>
-    public bool? CustomerColumnShown { get; set; }
 
     /// <summary>UI only: the message the list shows instead of orders, such as "No orders found".</summary>
     public string? Message { get; set; }

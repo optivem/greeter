@@ -11,8 +11,8 @@ import './styles/wake-up.css';
 import './styles/pages-orders.css';
 import './styles/pages-account.css';
 import './i18n';
+import './runtime-config';
 import { App } from './App';
-import { AuthGate } from './auth/AuthGate';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -22,9 +22,7 @@ if (!rootElement) {
 function render(root: HTMLElement): void {
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
-      <AuthGate>
-        <App />
-      </AuthGate>
+      <App />
     </React.StrictMode>
   );
 }

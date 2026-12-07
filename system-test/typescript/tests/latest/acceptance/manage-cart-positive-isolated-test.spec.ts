@@ -211,20 +211,6 @@ test.describe('@isolated', () => {
                 .hasCartBadge(1);
         });
 
-        test('shouldKeepTheCartWithoutSigningIn', criteria('UC-008.8'), async ({ scenario }) => {
-            await givenTheCatalog(scenario)
-                .and()
-                .notLoggedIn()
-                .when()
-                .manageCart()
-                .withAddedFromCatalog(HP_15)
-                .then()
-                .shouldSucceed()
-                .cart()
-                .didNotAskToSignIn()
-                .hasLines(HP_15);
-        });
-
         // The monoliths keep the cart in the server session or a cookie, React in local storage: a visit later in the
         // same browser keeps all of them.
         test('shouldKeepTheCartAcrossVisits', criteria('UC-008.8'), async ({ scenario }) => {
@@ -240,22 +226,5 @@ test.describe('@isolated', () => {
                 .hasLineQuantity(HP_15, 2);
         });
 
-        test('shouldKeepTheCartWhenTheVisitorSignsIn', criteria('UC-008.8'), async ({ scenario }) => {
-            await givenTheCatalog(scenario)
-                .and()
-                .notLoggedIn()
-                .when()
-                .manageCart()
-                .withCartContaining(HP_15, 2)
-                .withCartContaining(DELL_XPS, 1)
-                .withSignedInAsCustomer()
-                .then()
-                .shouldSucceed()
-                .cart()
-                .hasLines(HP_15, DELL_XPS)
-                .hasLineQuantity(HP_15, 2)
-                .hasLineQuantity(DELL_XPS, 1)
-                .hasCartBadge(3);
-        });
     });
 });

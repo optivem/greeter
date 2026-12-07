@@ -11,7 +11,7 @@ const config = loadConfiguration();
 // Client fixtures for API tests
 export const apiTest = base.extend<{ myGreeterApiClient: MyGreeterApiClient; erpClient: ErpRealClient }>({
     myGreeterApiClient: async ({}, use) => {
-        await use(new MyGreeterApiClient(config.myGreeter.backendApiUrl, config.keycloakUrl));
+        await use(new MyGreeterApiClient(config.myGreeter.backendApiUrl));
     },
     erpClient: async ({}, use) => {
         await use(new ErpRealClient(config.externalSystems.erp.url));
@@ -26,7 +26,7 @@ export const uiTest = base.extend<{ myGreeterUiClient: MyGreeterUiClient; _myGre
         await browser.close();
     },
     myGreeterUiClient: async ({ _myGreeterBrowser }, use) => {
-        const client = new MyGreeterUiClient(config.myGreeter.frontendUrl, _myGreeterBrowser, config.keycloakUrl);
+        const client = new MyGreeterUiClient(config.myGreeter.frontendUrl, _myGreeterBrowser);
         await use(client);
         await client.close();
     },

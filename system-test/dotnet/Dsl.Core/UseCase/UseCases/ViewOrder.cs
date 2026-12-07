@@ -9,7 +9,6 @@ namespace Dsl.Core.UseCase.UseCases;
 public class ViewOrder : BaseMyGreeterUseCase<ViewOrderResponse, ViewOrderVerification>
 {
     private string? _orderNumberResultAlias;
-    private string? _whenAskedToSignIn;
 
     public ViewOrder(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
@@ -22,17 +21,10 @@ public class ViewOrder : BaseMyGreeterUseCase<ViewOrderResponse, ViewOrderVerifi
         return this;
     }
 
-    /// <summary>A visitor asked to sign in signs in as the customer (UI only).</summary>
-    public ViewOrder SignInWhenAsked()
-    {
-        _whenAskedToSignIn = ViewOrderRequest.SignIn;
-        return this;
-    }
-
     public override async Task<MyGreeterUseCaseResult<ViewOrderResponse, ViewOrderVerification>> Execute()
     {
         var orderNumber = _context.GetResultValue(_orderNumberResultAlias);
-        var request = new ViewOrderRequest { OrderNumber = orderNumber, WhenAskedToSignIn = _whenAskedToSignIn };
+        var request = new ViewOrderRequest { OrderNumber = orderNumber };
 
         var result = await _driver.ViewOrderAsync(request);
 

@@ -3,7 +3,6 @@ import type { UpdateProfileRequest } from '../../../../port/dtos/UpdateProfileRe
 import type { ViewProfileResponse } from '../../../../port/dtos/ViewProfileResponse.js';
 import type { SystemError } from '../../../../port/dtos/errors/SystemError.js';
 import { JsonHttpClient } from '../../../shared/client/http/json-http-client.js';
-import type { BearerTokenSource } from '../../../shared/client/http/bearer-token-source.js';
 import { SystemErrorMapper } from '../../SystemErrorMapper.js';
 
 export class ProfileController {
@@ -11,8 +10,8 @@ export class ProfileController {
 
   private readonly httpClient: JsonHttpClient<SystemError>;
 
-  constructor(baseUrl: string, tokenSource?: BearerTokenSource) {
-    this.httpClient = new JsonHttpClient(baseUrl, SystemErrorMapper.fromResponse, tokenSource);
+  constructor(baseUrl: string) {
+    this.httpClient = new JsonHttpClient(baseUrl, SystemErrorMapper.fromResponse);
   }
 
   viewProfile(): Promise<Result<ViewProfileResponse, SystemError>> {

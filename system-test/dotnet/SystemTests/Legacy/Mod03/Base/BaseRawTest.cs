@@ -54,26 +54,6 @@ public abstract class BaseRawTest : BaseConfigurableTest, IAsyncLifetime
         shopUiPage = await shopUiBrowserContext.NewPageAsync();
     }
 
-    protected async Task<HttpRequestMessage> WithCustomerAuthAsync(HttpRequestMessage request)
-    {
-        var keycloakBaseUrl = _configuration.KeycloakBaseUrl;
-        if (!string.IsNullOrWhiteSpace(keycloakBaseUrl))
-        {
-            var token = await KeycloakTokenProvider.ForBaseUrl(keycloakBaseUrl).GetTokenAsync(TestUser.Customer);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
-        return request;
-    }
-
-    protected async Task LoginToMyGreeterUiIfRequiredAsync()
-    {
-        var login = KeycloakUiLogin.ForBaseUrl(_configuration.KeycloakBaseUrl);
-        if (login != null)
-        {
-            await login.EnsureLoggedInAsync(shopUiPage!, "a[href='/new-order']");
-        }
-    }
-
     protected void SetUpMyGreeterHttpClient()
     {
         _shopApiHttpClient = new HttpClient();

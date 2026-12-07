@@ -28,7 +28,6 @@ describe('production config guard', () => {
     expect(
       productionConfigProblems({
         POSTGRES_DB_PASSWORD: 's3cret',
-        AUTH_ISSUER_URI: 'https://auth.example.com/realms/shop',
       }),
     ).toEqual([]);
   });
@@ -37,13 +36,9 @@ describe('production config guard', () => {
     expect(
       productionConfigProblems({
         POSTGRES_DB_PASSWORD: 'app',
-        AUTH_ISSUER_URI: 'http://localhost:8191/realms/shop',
       }),
-    ).toEqual([
-      'POSTGRES_DB_PASSWORD is missing or the test default',
-      'AUTH_ISSUER_URI is missing or points at localhost',
-    ]);
-    expect(productionConfigProblems({})).toHaveLength(2);
+    ).toEqual(['POSTGRES_DB_PASSWORD is missing or the test default']);
+    expect(productionConfigProblems({})).toHaveLength(1);
   });
 
   it('only checks under the prod profile', () => {

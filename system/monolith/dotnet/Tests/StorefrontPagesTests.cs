@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -13,8 +12,8 @@ namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>
 /// The server-rendered storefront over HTTP (storefront-ux §2–§4): the public catalog, product and cart pages, the
-/// session cart, and the customer-only checkout, with the ERP, tax and clock systems answered by a stub HTTP handler.
-/// Each test signs in as its own subject, so profiles and orders don't leak between tests.
+/// session cart and the checkout, with the ERP, tax and clock systems answered by a stub HTTP handler.
+/// Each browser gets its own in-memory database, so profiles and orders don't leak between tests.
 /// </summary>
 public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFactory>
 {
@@ -29,22 +28,17 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
     public StorefrontPagesTests(ShopWebApplicationFactory factory) => _factory = factory;
 
     /// <summary>A browser-like client: it keeps cookies (the session cart) and does not follow redirects.</summary>
-    private HttpClient Browser(StubErpHandler? externalSystems = null, string? role = null)
+    private HttpClient Browser(StubErpHandler? externalSystems = null)
     {
         var stub = externalSystems ?? ExternalSystems();
         var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
         {
+            ShopWebApplicationFactory.UseInMemoryDatabase(services, "BrowserDb-" + Guid.NewGuid());
             services.AddScoped(sp => new ErpGateway(new HttpClient(stub), sp.GetRequiredService<IConfiguration>()));
             services.AddScoped(sp => new TaxGateway(new HttpClient(stub), sp.GetRequiredService<IConfiguration>()));
             services.AddScoped(sp => new ClockGateway(new HttpClient(stub), sp.GetRequiredService<IConfiguration>()));
         }));
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        if (role != null)
-        {
-            var token = _factory.CreateToken(role, subject: "sub-" + Guid.NewGuid());
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
-
         return client;
     }
 
@@ -61,7 +55,7 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
         .Returns("/api/countries/GB", HttpStatusCode.OK, """{"id":"GB","countryName":"UK","taxRate":0.20}""");
 
     [Fact]
-    public async Task AnonymousVisitorBrowsesTheCatalogAndIsOfferedToSignIn()
+    public async Task VisitorBrowsesTheCatalogWithoutSigningIn()
     {
         var client = Browser();
 
@@ -71,12 +65,9 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("aria-label=\"Product DELL-XPS\"", html);
         Assert.Contains("$1,299.99", html);
-        Assert.Contains("href=\"/sign-in?returnUrl=%2F\"", html);
-        Assert.Contains("data-testid=\"sign-in\"", html);
-        Assert.Contains("href=\"/sign-up?returnUrl=%2F\"", html);
-        Assert.Contains("data-testid=\"sign-up\"", html);
+        Assert.DoesNotContain("data-testid=\"sign-in\"", html);
+        Assert.DoesNotContain("data-testid=\"sign-up\"", html);
         Assert.Contains("href=\"/?category=Accessories\"", html);
-        Assert.DoesNotContain("href=\"/order-history\"", html);
         Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(new HttpRequestMessage(HttpMethod.Head, "/"))).StatusCode);
     }
 
@@ -92,27 +83,14 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
     }
 
     [Fact]
-    public async Task SignedInCustomerSeesEachAccountLinkOnceOnTheCatalog()
+    public async Task CatalogShowsEachAccountLinkOnce()
     {
-        var html = await (await Browser(role: "CUSTOMER").GetAsync("/")).Content.ReadAsStringAsync();
+        var html = await (await Browser().GetAsync("/")).Content.ReadAsStringAsync();
 
         Assert.Equal(1, Count(html, "href=\"/new-order\""));
         Assert.Equal(1, Count(html, "href=\"/order-history\""));
-        Assert.Contains(">My orders<", html);
-        Assert.Contains("data-testid=\"username\"", html);
-        Assert.DoesNotContain("href=\"/admin-coupons\"", html);
-        Assert.DoesNotContain("data-testid=\"sign-in\"", html);
-        Assert.DoesNotContain("data-testid=\"sign-up\"", html);
-    }
-
-    [Fact]
-    public async Task SignedInAdminSeesAllOrdersAndAdminButNoQuickOrder()
-    {
-        var html = await (await Browser(role: "ADMIN").GetAsync("/")).Content.ReadAsStringAsync();
-
-        Assert.Contains(">All orders<", html);
         Assert.Equal(1, Count(html, "href=\"/admin-coupons\""));
-        Assert.DoesNotContain("href=\"/new-order\"", html);
+        Assert.Contains(">All orders<", html);
     }
 
     [Fact]
@@ -277,26 +255,16 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
     [Fact]
     public async Task CheckoutWithAnEmptyCartGoesToTheCart()
     {
-        var response = await Browser(role: "CUSTOMER").GetAsync("/checkout");
+        var response = await Browser().GetAsync("/checkout");
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/cart", response.Headers.Location!.ToString());
     }
 
-    [Theory]
-    [InlineData("/checkout")]
-    [InlineData("/checkout/confirmation")]
-    public async Task CheckoutIsForCustomersOnly(string path)
-    {
-        var response = await Browser(role: "ADMIN").GetAsync(path);
-
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
-
     [Fact]
     public async Task FirstCheckoutOffersTheAddressFormWithSaveAsDefault()
     {
-        var client = Browser(role: "CUSTOMER");
+        var client = Browser();
         await PostFormAsync(client, "/", "/cart/add", ("sku", "HP-15"), ("quantity", "1"), ("returnUrl", "/"));
 
         var html = await (await client.GetAsync("/checkout")).Content.ReadAsStringAsync();
@@ -309,7 +277,7 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
     [Fact]
     public async Task CheckoutPreselectsTheSavedAddressAndEstimatesItsTax()
     {
-        var client = Browser(role: "CUSTOMER");
+        var client = Browser();
         await SaveProfileAsync(client);
         await PostFormAsync(client, "/", "/cart/add", ("sku", "HP-15"), ("quantity", "1"), ("returnUrl", "/"));
 
@@ -324,7 +292,7 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
     [Fact]
     public async Task CheckoutPlacesOneOrderPerLineAndKeepsTheRejectedOnesInTheCart()
     {
-        var client = Browser(role: "CUSTOMER");
+        var client = Browser();
         await PostFormAsync(client, "/", "/cart/add", ("sku", "HP-15"), ("quantity", "2"), ("returnUrl", "/"));
         await PostFormAsync(client, "/", "/cart/add", ("sku", "NO-SUCH-SKU"), ("quantity", "1"), ("returnUrl", "/"));
 
@@ -352,7 +320,7 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
     [Fact]
     public async Task CheckoutPlacesNothingWhenEveryLineIsRejected()
     {
-        var client = Browser(role: "CUSTOMER");
+        var client = Browser();
         await SaveProfileAsync(client);
         await PostFormAsync(client, "/", "/cart/add", ("sku", "HP-15"), ("quantity", "1"), ("returnUrl", "/"));
 
@@ -368,7 +336,7 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
     [Fact]
     public async Task CheckoutRejectsAnIncompleteAddressWithoutPlacingAnOrder()
     {
-        var client = Browser(role: "CUSTOMER");
+        var client = Browser();
         await PostFormAsync(client, "/", "/cart/add", ("sku", "HP-15"), ("quantity", "1"), ("returnUrl", "/"));
 
         var response = await PostFormAsync(client, "/checkout", "/checkout",
@@ -385,11 +353,11 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
     [Fact]
     public async Task QuickOrderCountryComesFromTheProfileOrFallsBackToUs()
     {
-        var client = Browser(role: "CUSTOMER");
+        var client = Browser();
         await SaveProfileAsync(client, country: "GB");
 
         var withProfile = await (await client.GetAsync("/new-order")).Content.ReadAsStringAsync();
-        var withoutProfile = await (await Browser(role: "CUSTOMER").GetAsync("/new-order")).Content.ReadAsStringAsync();
+        var withoutProfile = await (await Browser().GetAsync("/new-order")).Content.ReadAsStringAsync();
 
         Assert.Contains("aria-label=\"Country\" value=\"GB\"", withProfile);
         Assert.Contains("aria-label=\"Country\" value=\"US\"", withoutProfile);
@@ -398,47 +366,20 @@ public partial class StorefrontPagesTests : IClassFixture<ShopWebApplicationFact
     [Fact]
     public async Task AccountAreaPagesHaveTheAccountSidebar()
     {
-        var html = await (await Browser(role: "CUSTOMER").GetAsync("/account")).Content.ReadAsStringAsync();
+        var html = await (await Browser().GetAsync("/account")).Content.ReadAsStringAsync();
 
-        Assert.Contains("<nav class=\"account-nav mb-4\" aria-label=\"My account\">", html);
+        Assert.Contains("<nav class=\"account-nav mb-4\" aria-label=\"Account\">", html);
         Assert.Contains("aria-label=\"Profile Country\"", html);
         Assert.Contains("list-group-item list-group-item-action active\" href=\"/account\"", html);
     }
 
     [Fact]
-    public async Task AdminOrderHistoryIsAllOrdersWithACustomerFilter()
+    public async Task OrderHistoryIsAllOrdersWithACustomerFilter()
     {
-        var admin = await (await Browser(role: "ADMIN").GetAsync("/order-history")).Content.ReadAsStringAsync();
-        var customer = await (await Browser(role: "CUSTOMER").GetAsync("/order-history")).Content.ReadAsStringAsync();
+        var html = await (await Browser().GetAsync("/order-history")).Content.ReadAsStringAsync();
 
-        Assert.Contains("<h2>All orders</h2>", admin);
-        Assert.Contains("aria-label=\"Customer Filter\"", admin);
-        Assert.Contains("<h2>My orders</h2>", customer);
-        Assert.DoesNotContain("aria-label=\"Customer Filter\"", customer);
-    }
-
-    [Theory]
-    [InlineData("/cart", "/cart")]
-    [InlineData("/?category=Laptops", "/?category=Laptops")]
-    [InlineData("//evil.example", "/")]
-    [InlineData("https://evil.example", "/")]
-    public async Task SignInReturnsToTheRequestedSameSitePage(string returnUrl, string expected)
-    {
-        var response = await Browser(role: "CUSTOMER").GetAsync("/sign-in?returnUrl=" + Uri.EscapeDataString(returnUrl));
-
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal(expected, response.Headers.Location!.ToString());
-    }
-
-    [Theory]
-    [InlineData("/cart", "/cart")]
-    [InlineData("//evil.example", "/")]
-    public async Task SignUpReturnsToTheRequestedSameSitePage(string returnUrl, string expected)
-    {
-        var response = await Browser(role: "CUSTOMER").GetAsync("/sign-up?returnUrl=" + Uri.EscapeDataString(returnUrl));
-
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal(expected, response.Headers.Location!.ToString());
+        Assert.Contains("<h2>All orders</h2>", html);
+        Assert.Contains("aria-label=\"Customer Filter\"", html);
     }
 
     /// <summary>Opens <paramref name="page"/> for its antiforgery token, then posts the form to <paramref name="action"/>.</summary>

@@ -23,7 +23,7 @@ public class ManageProfileNegativeIsolatedTest : BaseAcceptanceTest
     [Trait("tag", "UC-010.2")]
     public async Task ShouldRequireEveryNameAndAddressField(Channel channel, string field, string message)
     {
-        await WithField(Scenario(channel).Given().LoggedInAsCustomer().When().UpdateProfile(), field, "")
+        await WithField(Scenario(channel).Given().When().UpdateProfile(), field, "")
             .Then().ShouldFail()
             .ErrorMessage(ValidationErrors)
             .FieldErrorMessage(field, message);
@@ -35,7 +35,7 @@ public class ManageProfileNegativeIsolatedTest : BaseAcceptanceTest
     public async Task ShouldTreatProfileFieldOfOnlySpacesAsEmpty(Channel channel)
     {
         await Scenario(channel)
-            .Given().LoggedInAsCustomer()
+            .Given()
             .When().UpdateProfile().WithCity("   ")
             .Then().ShouldFail()
             .ErrorMessage(ValidationErrors)
@@ -48,7 +48,7 @@ public class ManageProfileNegativeIsolatedTest : BaseAcceptanceTest
     public async Task ShouldRejectUnsupportedProfileCountry(Channel channel)
     {
         await Scenario(channel)
-            .Given().LoggedInAsCustomer()
+            .Given()
             .When().UpdateProfile().WithCountry("FR")
             .Then().ShouldFail()
             .ErrorMessage(ValidationErrors)
@@ -61,8 +61,7 @@ public class ManageProfileNegativeIsolatedTest : BaseAcceptanceTest
     public async Task ShouldKeepSavedProfileWhenInvalidChangeIsRejected(Channel channel)
     {
         await Scenario(channel)
-            .Given().Profile().WithCountry("DE").SavedByCustomer()
-            .And().LoggedInAsCustomer()
+            .Given().Profile().WithCountry("DE")
             .When().UpdateProfile().WithStreet("")
             .Then().ShouldFail()
             .ErrorMessage(ValidationErrors)
@@ -72,17 +71,6 @@ public class ManageProfileNegativeIsolatedTest : BaseAcceptanceTest
             .HasPostalCode("10115")
             .HasCity("Berlin")
             .HasCountry("DE");
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    public async Task AnonymousVisitorShouldNotBeAbleToViewProfile(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().NotLoggedIn()
-            .When().ViewProfile()
-            .Then().ShouldFail()
-            .ErrorMessage(AuthenticationRequired);
     }
 
     private static IWhenUpdateProfile WithField(IWhenUpdateProfile updateProfile, string field, string value) => field switch

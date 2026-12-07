@@ -74,11 +74,6 @@ export class ManageCartVerification extends ResponseVerification<ManageCartRespo
     return this;
   }
 
-  notAskedToSignIn(): this {
-    expect(this.getResponse().askedToSignIn, 'Visitor should not be asked to sign in').toBe(false);
-    return this;
-  }
-
   private findLine(skuAlias: string): ManageCartLineDto {
     const sku = this.getContext().getParamValue(skuAlias);
     const line = this.cartLines().find((cartLine) => cartLine.sku === sku);

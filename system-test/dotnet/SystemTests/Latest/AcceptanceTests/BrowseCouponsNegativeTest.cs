@@ -7,17 +7,6 @@ namespace SystemTests.Latest.AcceptanceTests;
 
 public class BrowseCouponsNegativeTest : BaseAcceptanceTest
 {
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-005.5")]
-    public async Task CustomerShouldNotBeAbleToBrowseCoupons(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().LoggedInAsCustomer()
-            .When().BrowseCoupons()
-            .Then().ShouldFail()
-            .ErrorMessage(PermissionDenied);
-    }
 
     [Theory]
     [ChannelData(ChannelType.API)]

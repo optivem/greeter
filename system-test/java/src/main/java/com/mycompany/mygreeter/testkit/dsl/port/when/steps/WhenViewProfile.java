@@ -2,8 +2,6 @@ package com.mycompany.mygreeter.testkit.dsl.port.when.steps;
 
 import com.mycompany.mygreeter.testkit.dsl.port.when.steps.base.WhenStep;
 
-/** Views the acting user's profile. */
+/** Views the profile. */
 public interface WhenViewProfile extends WhenStep {
-    /** A visitor who is asked to sign in signs in as the customer, and is then shown the profile (UI only). */
-    WhenViewProfile withSignInWhenAsked();
 }

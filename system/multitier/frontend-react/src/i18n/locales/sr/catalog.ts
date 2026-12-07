@@ -103,7 +103,6 @@ export const catalog: Messages<typeof en> = {
     serviceErp: 'ERP систем',
     serviceTax: 'Порез',
     serviceClock: 'Сат',
-    serviceAuth: 'Сервер за пријаву',
     externalLabel: 'Спољни системи',
     diagramAria: 'Стање система',
     statusWaking: 'Буди се…',

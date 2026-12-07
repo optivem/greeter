@@ -10,7 +10,7 @@ const config = loadConfiguration();
 
 export const apiTest = base.extend<{ myGreeterApiClient: MyGreeterApiClient; erpClient: ErpRealClient; taxClient: TaxRealClient }>({
     myGreeterApiClient: async ({}, use) => {
-        await use(new MyGreeterApiClient(config.myGreeter.backendApiUrl, config.keycloakUrl));
+        await use(new MyGreeterApiClient(config.myGreeter.backendApiUrl));
     },
     erpClient: async ({}, use) => {
         await use(new ErpRealClient(config.externalSystems.erp.url));

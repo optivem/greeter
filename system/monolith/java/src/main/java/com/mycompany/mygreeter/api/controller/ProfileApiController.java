@@ -1,12 +1,11 @@
 package com.mycompany.mygreeter.api.controller;
 
-import com.mycompany.mygreeter.config.CurrentUserResolver;
+import com.mycompany.mygreeter.core.dtos.CurrentUser;
 import com.mycompany.mygreeter.core.dtos.UpdateProfileRequest;
 import com.mycompany.mygreeter.core.dtos.ViewProfileResponse;
 import com.mycompany.mygreeter.core.services.ProfileService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,13 +23,12 @@ public class ProfileApiController {
     }
 
     @GetMapping
-    public ResponseEntity<ViewProfileResponse> viewProfile(Authentication authentication) {
-        return ResponseEntity.ok(profileService.getProfile(CurrentUserResolver.resolve(authentication)));
+    public ResponseEntity<ViewProfileResponse> viewProfile() {
+        return ResponseEntity.ok(profileService.getProfile(CurrentUser.PUBLIC));
     }
 
     @PutMapping
-    public ResponseEntity<ViewProfileResponse> updateProfile(@Valid @RequestBody UpdateProfileRequest request,
-                                                             Authentication authentication) {
-        return ResponseEntity.ok(profileService.updateProfile(request, CurrentUserResolver.resolve(authentication)));
+    public ResponseEntity<ViewProfileResponse> updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
+        return ResponseEntity.ok(profileService.updateProfile(request, CurrentUser.PUBLIC));
     }
 }

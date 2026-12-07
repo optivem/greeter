@@ -66,8 +66,7 @@ public class BrowseCatalogNegativeIsolatedTest : BaseBrowseCatalogTest
     public async Task ShouldKeepTheRestOfTheSiteWorkingWhenTheErpIsUnavailable(Channel channel)
     {
         await GivenTheCatalog(channel)
-            .And().LoggedInAsCustomer()
-            .Erp().Unavailable()
+            .And().Erp().Unavailable()
             .When().BrowseCatalog()
             .Then().ShouldSucceed()
             .Catalog()

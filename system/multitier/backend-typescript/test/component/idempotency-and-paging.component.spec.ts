@@ -25,7 +25,7 @@ describe('Idempotency and paging (component)', () => {
   });
 
   const place = async (body: object, key?: string) => {
-    const api = await harness.customerApi('customer-a');
+    const api = harness.api();
     const call = api.post('/api/orders');
     if (key !== undefined) {
       void call.set('Idempotency-Key', key);
@@ -65,19 +65,6 @@ describe('Idempotency and paging (component)', () => {
     expect(await harness.orderRepo.count()).toBe(2);
   });
 
-  it('scopes a key to the caller', async () => {
-    await place(ORDER, 'shared-key');
-    const other = await (
-      await harness.customerApi('customer-b')
-    )
-      .post('/api/orders')
-      .set('Idempotency-Key', 'shared-key')
-      .send({ ...ORDER, quantity: 5 });
-
-    expect(other.status).toBe(201);
-    expect(await harness.orderRepo.count()).toBe(2);
-  });
-
   it('rejects a key longer than 255 characters on the header field', async () => {
     const response = await place(ORDER, 'k'.repeat(256));
 
@@ -97,7 +84,7 @@ describe('Idempotency and paging (component)', () => {
     harness.returnsTime('2026-03-11T12:00:00Z');
     const newer = (await place(ORDER)).body as { orderNumber: string };
 
-    const response = await harness.adminApi().get('/api/orders');
+    const response = await harness.api().get('/api/orders');
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
@@ -112,20 +99,20 @@ describe('Idempotency and paging (component)', () => {
       older.orderNumber,
     ]);
 
-    const pastEnd = await harness.adminApi().get('/api/orders?page=2&size=2');
+    const pastEnd = await harness.api().get('/api/orders?page=2&size=2');
     expect(pastEnd.body).toMatchObject({ orders: [], page: 2, size: 2 });
   });
 
   it('pages coupons newest first', async () => {
     for (const code of ['PAGE-A', 'PAGE-B', 'PAGE-C']) {
       const published = await harness
-        .adminApi()
+        .api()
         .post('/api/coupons')
         .send({ code, discountRate: '0.1' });
       expect(published.status).toBe(204);
     }
 
-    const response = await harness.adminApi().get('/api/coupons?page=1&size=2');
+    const response = await harness.api().get('/api/coupons?page=1&size=2');
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
@@ -144,7 +131,7 @@ describe('Idempotency and paging (component)', () => {
     ['/api/coupons?page=0', 'page', 'Page must be 1 or greater'],
     ['/api/coupons?size=101', 'size', 'Page size must be between 1 and 100'],
   ])('rejects %s on field %s', async (path, field, message) => {
-    const response = await harness.adminApi().get(path);
+    const response = await harness.api().get(path);
 
     expect(response.status).toBe(422);
     expect(response.body).toMatchObject({ errors: [{ field, message }] });

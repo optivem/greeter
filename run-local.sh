@@ -2,7 +2,7 @@
 # Quick local run: builds the system from your working copy and starts it in Docker, for clicking
 # through a change in the browser. For iterating on the UI, use `dev`: the stack runs in Docker and the
 # frontend runs on the Vite dev server with hot reload (save a file, the browser updates), no rebuilds.
-# Only the "real" stack (frontend, backend, Postgres, Keycloak, simulators), not the stub one, and no
+# Only the "real" stack (frontend, backend, Postgres, simulators), not the stub one, and no
 # tests: for those use `gh optivem system start` / `system-test run` (CONTRIBUTING.md).
 #
 # Usage:
@@ -39,7 +39,7 @@ ui_url="$(awk '/^ *- label: real/{r=1} r && /url:/{print $2; exit}' "${dir}/syst
 
 if [[ "$action" == dev ]]; then
   [[ "$architecture" == multitier ]] || { echo "dev is for multitier only (the monolith serves its own UI)." >&2; exit 1; }
-  # Check before the slow Docker build: Keycloak only accepts sign-ins from :5173, so an older dev
+  # Check before the slow Docker build: the dev server needs :5173, so an older dev
   # server still running there (e.g. a plain `npm run dev`, which proxies /api to nothing) blocks this one.
   if curl -s -o /dev/null --max-time 2 http://localhost:5173; then
     echo "Port 5173 is already in use (probably an earlier Vite dev server). Stop it (Ctrl+C in its terminal," >&2
@@ -69,7 +69,7 @@ if [[ "$action" == up ]]; then
   exit 0
 fi
 
-# dev: Vite dev server on :5173 (allowed in the local Keycloak realm), /api proxied to the backend in Docker.
+# dev: Vite dev server on :5173 (the stack's allowed origin), /api proxied to the backend in Docker.
 digit=$(case "$language" in java) echo 1 ;; dotnet) echo 2 ;; typescript) echo 3 ;; esac)
 frontend="${root}/system/multitier/frontend-react"
 # Install when node_modules is missing, partial (no vite, e.g. an interrupted install) or older than the lockfile.
@@ -80,6 +80,6 @@ echo
 echo "Dev server: http://localhost:5173 (hot reload; Ctrl+C stops it, the stack keeps running)"
 echo "Stop the stack with: ./run-local.sh down"
 cd "$frontend"
-BACKEND_API_URL="http://localhost:8${digit}11" VITE_KEYCLOAK_URL="http://localhost:8${digit}91" npm run dev -- --strictPort
-# --strictPort: Keycloak only accepts sign-ins from :5173, so fail if it is taken (another dev server
-# already running) instead of silently moving to :5174, where login would not work.
+BACKEND_API_URL="http://localhost:8${digit}11" npm run dev -- --strictPort
+# --strictPort: the backend only allows the :5173 origin, so fail if it is taken (another dev server
+# already running) instead of silently moving to :5174, where the API calls would be refused.

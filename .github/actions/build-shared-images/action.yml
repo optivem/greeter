@@ -1,11 +1,9 @@
 name: 'Build Shared Images'
 description: >-
-  Builds the shared images (db-migrate, Keycloak, simulators, stubs) into GHCR as public packages,
+  Builds the shared images (db-migrate, simulators, stubs) into GHCR as public packages,
   tagged by the git tree hash of their build context and only built when that tag is missing.
   Cloud Run pulls them, and the images in public-images, anonymously, so this fails early when
   any of them is not publicly pullable. Needs a GHCR login with write:packages and a checkout.
-  Keycloak always comes from the checkout at the workspace root, never from source-path: every
-  variant and stage shares one instance, so an older source must not roll its realms back.
 
 inputs:
   registry:
@@ -24,9 +22,6 @@ outputs:
   db-migrate:
     description: 'db-migrate image reference'
     value: ${{ steps.build.outputs.db-migrate }}
-  keycloak:
-    description: 'Keycloak image reference'
-    value: ${{ steps.build.outputs.keycloak }}
   simulators:
     description: 'Simulators image reference'
     value: ${{ steps.build.outputs.simulators }}
@@ -60,7 +55,6 @@ runs:
           echo "${name#shop-}=${ref}" >> "$GITHUB_OUTPUT"
         }
         build greeter-db-migrate "$SOURCE" system/db
-        build greeter-keycloak . docker/keycloak
         # Simulators and stubs build from external-systems/ (both ship external-systems/erp-images),
         # so both are tagged by that tree hash and rebuilt when either of them or the images change.
         build greeter-simulators "$SOURCE" external-systems -f "${SOURCE}/external-systems/simulators/Dockerfile"
@@ -74,7 +68,6 @@ runs:
       env:
         SHARED: |
           ${{ steps.build.outputs.db-migrate }}
-          ${{ steps.build.outputs.keycloak }}
           ${{ steps.build.outputs.simulators }}
           ${{ steps.build.outputs.stubs }}
         PUBLIC_IMAGES: ${{ inputs.public-images }}

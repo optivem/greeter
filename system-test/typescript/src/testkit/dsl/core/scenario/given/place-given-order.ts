@@ -1,5 +1,4 @@
 import { expect } from '@playwright/test';
-import { UserIdentity } from '../../../../driver/port/user-identity.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
 import type { AppContext } from '../app-context.js';
 import { DEFAULTS } from '../defaults.js';
@@ -22,28 +21,23 @@ export async function placeGivenOrder(
     await app.clockDriver.returnsTime({ time: order.placedAt });
   }
 
-  app.actAs(ctx.placingIdentity(order));
-  try {
-    const placeResult = await app.myGreeter().placeOrder({
-      sku: useCaseContext.getParamValue(order.sku),
-      quantity: order.quantity,
-      country: useCaseContext.getParamValueOrLiteral(order.country),
-      couponCode: useCaseContext.getParamValue(order.couponCode),
-      idempotencyKey: useCaseContext.getParamValue(order.idempotencyKey),
-    });
-    expect(placeResult.success, `Given order '${alias}' could not be placed: ${JSON.stringify(placeResult)}`).toBe(true);
-    if (!placeResult.success) return;
+  const placeResult = await app.myGreeter().placeOrder({
+    sku: useCaseContext.getParamValue(order.sku),
+    quantity: order.quantity,
+    country: useCaseContext.getParamValueOrLiteral(order.country),
+    couponCode: useCaseContext.getParamValue(order.couponCode),
+    idempotencyKey: useCaseContext.getParamValue(order.idempotencyKey),
+  });
+  expect(placeResult.success, `Given order '${alias}' could not be placed: ${JSON.stringify(placeResult)}`).toBe(true);
+  if (!placeResult.success) return;
 
-    const orderNumber = placeResult.value.orderNumber;
-    useCaseContext.setResultEntry(alias, orderNumber);
-    order.orderNumber = orderNumber;
+  const orderNumber = placeResult.value.orderNumber;
+  useCaseContext.setResultEntry(alias, orderNumber);
+  order.orderNumber = orderNumber;
 
-    if (order.status === 'CANCELLED') {
-      const cancelResult = await app.myGreeter().cancelOrder({ orderNumber });
-      expect(cancelResult.success, `Given order '${alias}' could not be cancelled: ${JSON.stringify(cancelResult)}`).toBe(true);
-    }
-  } finally {
-    app.actAs(UserIdentity.DEFAULT);
+  if (order.status === 'CANCELLED') {
+    const cancelResult = await app.myGreeter().cancelOrder({ orderNumber });
+    expect(cancelResult.success, `Given order '${alias}' could not be cancelled: ${JSON.stringify(cancelResult)}`).toBe(true);
   }
 
   if (order.status === 'DELIVERED' && order.orderNumber) {

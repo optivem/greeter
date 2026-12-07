@@ -26,7 +26,7 @@ import {
 } from './idempotency-key.store';
 import { PageSpec } from './page-spec';
 import type { IdempotencyKey } from '../entities/idempotency-key.entity';
-import type { CurrentUser } from '../../auth/current-user';
+import type { CurrentUser } from '../current-user';
 import { toShippingAddress } from '../dtos/shipping-address.dto';
 
 @Injectable()

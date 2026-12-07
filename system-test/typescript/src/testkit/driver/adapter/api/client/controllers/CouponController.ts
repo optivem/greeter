@@ -3,7 +3,6 @@ import type { PublishCouponRequest } from '../../../../port/dtos/PublishCouponRe
 import type { BrowseCouponsResponse } from '../../../../port/dtos/BrowseCouponsResponse.js';
 import type { SystemError } from '../../../../port/dtos/errors/SystemError.js';
 import { JsonHttpClient } from '../../../shared/client/http/json-http-client.js';
-import type { BearerTokenSource } from '../../../shared/client/http/bearer-token-source.js';
 import { SystemErrorMapper } from '../../SystemErrorMapper.js';
 import { queryString } from './query-string.js';
 
@@ -12,8 +11,8 @@ export class CouponController {
 
   private readonly httpClient: JsonHttpClient<SystemError>;
 
-  constructor(baseUrl: string, tokenSource?: BearerTokenSource) {
-    this.httpClient = new JsonHttpClient(baseUrl, SystemErrorMapper.fromResponse, tokenSource);
+  constructor(baseUrl: string) {
+    this.httpClient = new JsonHttpClient(baseUrl, SystemErrorMapper.fromResponse);
   }
 
   publishCoupon(request: PublishCouponRequest): Promise<Result<void, SystemError>> {

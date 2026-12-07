@@ -2,24 +2,19 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { RotateCcw, Search, ShoppingCart, Truck } from 'lucide-react';
-import { useRoles } from '../auth/useRoles';
-import { useSession } from '../auth/useSession';
 import { useCart } from '../contexts/useCart';
 import { useCatalog } from '../contexts/useCatalog';
 import { categoriesOf } from '../features/catalog/catalog-query';
 import { CategoryMenu } from './CategoryMenu';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { UserMenu } from './UserMenu';
 
 /**
  * The header on every page (storefront-ux §3, Retail look): utility strip, logo, the Categories menu, search
- * (with a category scope), cart, sign-in state, and the category / account nav row. The layout is responsive through CSS only: no element
+ * (with a category scope), cart, and the category / account nav row. The layout is responsive through CSS only: no element
  * is rendered twice, so the UI drivers' selectors keep matching exactly one element.
  */
 export function StoreHeader() {
   const { t } = useTranslation();
-  const session = useSession();
-  const { isAdmin, canPlaceOrder } = useRoles();
   const { totalQuantity } = useCart();
   const { products } = useCatalog();
   const location = useLocation();
@@ -48,8 +43,6 @@ export function StoreHeader() {
     const query = params.toString();
     navigate(query ? `/?${query}` : '/');
   };
-
-  const returnUrl = `${location.pathname}${location.search}`;
 
   return (
     <header className="store-header">
@@ -104,28 +97,6 @@ export function StoreHeader() {
             </button>
           </form>
           <div className="store-header-actions d-flex align-items-center gap-3">
-            {session.status === 'anonymous' && (
-              <Link
-                className="store-header-link store-sign-in"
-                to={`/sign-in?returnUrl=${encodeURIComponent(returnUrl)}`}
-                data-testid="sign-in"
-              >
-                <span className="store-header-hint">{t('header.hello')}</span>
-                <span>{t('header.signIn')}</span>
-              </Link>
-            )}
-            {session.status === 'anonymous' && (
-              // UC-013: Keycloak's registration form, then back here signed in as a new customer.
-              <Link
-                className="store-header-link store-sign-up"
-                to={`/sign-up?returnUrl=${encodeURIComponent(returnUrl)}`}
-                data-testid="sign-up"
-              >
-                <span className="store-header-hint">{t('header.newCustomer')}</span>
-                <span>{t('header.signUp')}</span>
-              </Link>
-            )}
-            <UserMenu />
             <Link className="store-header-link store-cart" to="/cart">
               <span className="store-cart-icon">
                 <ShoppingCart size={26} strokeWidth={1.8} aria-hidden="true" />
@@ -154,23 +125,17 @@ export function StoreHeader() {
               </Link>
             ))}
           </div>
-          {session.status === 'signed-in' && (
-            <div className="store-nav-group store-nav-account">
-              {canPlaceOrder && (
-                <Link className="store-nav-link" to="/new-order">
-                  {t('header.quickOrder')}
-                </Link>
-              )}
-              <Link className="store-nav-link" to="/order-history">
-                {isAdmin ? t('header.allOrders') : t('header.myOrders')}
-              </Link>
-              {isAdmin && (
-                <Link className="store-nav-link" to="/admin-coupons">
-                  {t('header.admin')}
-                </Link>
-              )}
-            </div>
-          )}
+          <div className="store-nav-group store-nav-account">
+            <Link className="store-nav-link" to="/new-order">
+              {t('header.quickOrder')}
+            </Link>
+            <Link className="store-nav-link" to="/order-history">
+              {t('header.allOrders')}
+            </Link>
+            <Link className="store-nav-link" to="/admin-coupons">
+              {t('header.admin')}
+            </Link>
+          </div>
         </div>
       </nav>
     </header>

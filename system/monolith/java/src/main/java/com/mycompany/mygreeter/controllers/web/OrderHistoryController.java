@@ -1,8 +1,7 @@
 package com.mycompany.mygreeter.controllers.web;
 
-import com.mycompany.mygreeter.config.CurrentUserResolver;
+import com.mycompany.mygreeter.core.dtos.CurrentUser;
 import com.mycompany.mygreeter.core.services.OrderService;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,11 +17,10 @@ public class OrderHistoryController {
     }
 
     @GetMapping("/order-history")
-    public String orderHistory(@RequestParam(required = false) String orderNumber, Model model,
-                               Authentication authentication) {
-        var response = orderService.browseOrderHistory(orderNumber, null, null, null, CurrentUserResolver.resolve(authentication));
+    public String orderHistory(@RequestParam(required = false) String orderNumber, Model model) {
+        var response = orderService.browseOrderHistory(orderNumber, null, null, null, CurrentUser.PUBLIC);
         model.addAttribute("orders", response.getOrders());
-        model.addAttribute("admin", CurrentUserResolver.isAdmin(authentication));
+        model.addAttribute("admin", true);
         model.addAttribute("filter", orderNumber != null ? orderNumber : "");
         return "order-history";
     }

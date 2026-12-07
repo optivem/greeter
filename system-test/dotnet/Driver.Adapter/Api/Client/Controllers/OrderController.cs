@@ -50,12 +50,11 @@ public class OrderController
 
 
 
-    public Task<Result<BrowseOrderHistoryResponse, ProblemDetailResponse>> BrowseOrderHistoryAsync(string? orderNumber, string? page, string? size, string? customer = null)
+    public Task<Result<BrowseOrderHistoryResponse, ProblemDetailResponse>> BrowseOrderHistoryAsync(string? orderNumber, string? page, string? size)
         => _httpClient.GetAsync<BrowseOrderHistoryResponse>(Endpoint + QueryString.Of(
             ("orderNumber", string.IsNullOrWhiteSpace(orderNumber) ? null : orderNumber),
             ("page", page),
-            ("size", size),
-            ("customer", customer)));
+            ("size", size)));
 
     public Task<Result<VoidValue, ProblemDetailResponse>> CancelOrderAsync(string? orderNumber)
         => _httpClient.PostAsync($"{Endpoint}/{orderNumber}/cancel");

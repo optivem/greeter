@@ -38,6 +38,4 @@ public interface WhenManageCart extends WhenStep {
 
     /** Leaves the site and comes back later in the same browser. */
     WhenManageCart withSiteLeftAndRevisited();
-
-    WhenManageCart withSignedInAsCustomer();
 }

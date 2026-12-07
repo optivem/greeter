@@ -28,7 +28,7 @@ class PlaceOrderNegativeApiTest extends BaseE2eTest {
                 """.formatted(SKU + "-" + UUID.randomUUID().toString().substring(0, 8), COUNTRY);
 
         var response = myGreeterApiHttpClient.send(
-                withCustomerAuth(HttpRequest.newBuilder())
+                HttpRequest.newBuilder()
                         .uri(URI.create(getMyGreeterApiBaseUrl() + "/api/orders"))
                         .header("Content-Type", "application/json")
                         .POST(HttpRequest.BodyPublishers.ofString(placeOrderJson))

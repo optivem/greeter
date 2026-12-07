@@ -11,7 +11,6 @@ import java.util.Arrays;
 
 public class ThenOrderHistoryImpl<R, V extends ResponseVerification<R>>
         extends BaseThenStep<R, V> implements ThenOrderHistory {
-    private static final String ALL_CUSTOMERS = "All customers";
 
     private final BrowseOrderHistoryVerification verification;
 
@@ -75,40 +74,15 @@ public class ThenOrderHistoryImpl<R, V extends ResponseVerification<R>>
     }
 
     @Override
-    public ThenOrderHistoryImpl<R, V> showsOrder(String orderNumber, String customerAlias, String skuAlias,
-                                                 int expectedQuantity, OrderStatus expectedStatus) {
-        verification.showsOrder(orderNumber, executionResult.customerUsername(customerAlias), skuAlias, expectedQuantity,
-                expectedStatus);
+    public ThenOrderHistoryImpl<R, V> showsOrder(String orderNumber, String skuAlias, int expectedQuantity,
+                                                 OrderStatus expectedStatus) {
+        verification.showsOrder(orderNumber, skuAlias, expectedQuantity, expectedStatus);
         return this;
     }
 
     @Override
     public ThenOrderHistoryImpl<R, V> linksOrderToItsDetails(String orderNumber) {
         verification.linksOrderToItsDetails(orderNumber);
-        return this;
-    }
-
-    @Override
-    public ThenOrderHistoryImpl<R, V> offersCustomers(String... customerAliases) {
-        verification.offersCustomers(Arrays.stream(customerAliases).map(executionResult::customerUsername).toList());
-        return this;
-    }
-
-    @Override
-    public ThenOrderHistoryImpl<R, V> hasCustomerFilterSetToAllCustomers() {
-        verification.customerFilterSetTo(ALL_CUSTOMERS);
-        return this;
-    }
-
-    @Override
-    public ThenOrderHistoryImpl<R, V> offersNoCustomerFilter() {
-        verification.noCustomerFilter();
-        return this;
-    }
-
-    @Override
-    public ThenOrderHistoryImpl<R, V> showsNoCustomers() {
-        verification.noCustomerColumn();
         return this;
     }
 

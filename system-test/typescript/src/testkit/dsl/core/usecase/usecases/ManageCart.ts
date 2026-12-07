@@ -8,7 +8,6 @@ import {
   INCREASE_QUANTITY,
   REMOVE_LINE,
   REVISIT,
-  SIGN_IN,
   VIEW_CART,
   type ManageCartRequest,
 } from '../../../../driver/port/dtos/ManageCartRequest.js';
@@ -81,10 +80,6 @@ export class ManageCart extends BaseMyGreeterUseCase<ManageCartResponse, ManageC
 
   revisit(): this {
     return this.action(REVISIT, null, null);
-  }
-
-  signIn(): this {
-    return this.action(SIGN_IN, null, null);
   }
 
   private action(action: string, skuAlias: string | null, quantity: string | null): this {

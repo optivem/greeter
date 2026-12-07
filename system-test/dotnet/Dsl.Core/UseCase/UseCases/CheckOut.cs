@@ -15,7 +15,6 @@ public class CheckOut : BaseMyGreeterUseCase<CheckOutResponse, CheckOutVerificat
     private readonly List<(string SkuAlias, string Quantity)> _cartLines = [];
     private bool? _continueSession;
     private string _entry = CheckOutRequest.Open;
-    private bool? _signIn;
     private ShippingAddress? _shippingAddress;
     private bool? _saveAsDefault;
     private string? _couponCodeAlias;
@@ -43,12 +42,6 @@ public class CheckOut : BaseMyGreeterUseCase<CheckOutResponse, CheckOutVerificat
     public CheckOut ProceedFromCart()
     {
         _entry = CheckOutRequest.ProceedFromCart;
-        return this;
-    }
-
-    public CheckOut SignIn()
-    {
-        _signIn = true;
         return this;
     }
 
@@ -99,7 +92,6 @@ public class CheckOut : BaseMyGreeterUseCase<CheckOutResponse, CheckOutVerificat
                 .ToList(),
             ContinueSession = _continueSession,
             Entry = _entry,
-            SignIn = _signIn,
             ShippingAddress = _shippingAddress,
             SaveAsDefault = _saveAsDefault,
             CouponCode = _couponCodeAlias == null ? null : _context.GetParamValue(_couponCodeAlias),

@@ -15,7 +15,7 @@ const config = loadConfiguration();
 // Driver fixtures for API tests
 export const apiTest = base.extend<{ myGreeterDriver: MyGreeterDriver; erpDriver: ErpDriver; taxDriver: TaxDriver }>({
     myGreeterDriver: async ({}, use) => {
-        const driver = new MyGreeterApiDriver(config.myGreeter.backendApiUrl, config.keycloakUrl);
+        const driver = new MyGreeterApiDriver(config.myGreeter.backendApiUrl);
         await use(driver);
         await driver.close();
     },
@@ -39,7 +39,7 @@ export const uiTest = base.extend<{ myGreeterDriver: MyGreeterDriver; erpDriver:
         await browser.close();
     },
     myGreeterDriver: async ({ _myGreeterBrowser }, use) => {
-        const driver = new MyGreeterUiDriver(config.myGreeter.frontendUrl, _myGreeterBrowser, config.keycloakUrl);
+        const driver = new MyGreeterUiDriver(config.myGreeter.frontendUrl, _myGreeterBrowser);
         await use(driver);
         await driver.close();
     },

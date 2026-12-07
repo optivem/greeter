@@ -21,10 +21,6 @@ import java.util.Locale;
 public class OrderHistoryPage extends BasePage {
     private static final String ORDER_NUMBER_INPUT_SELECTOR = "[aria-label='Order Number']";
     private static final String SEARCH_BUTTON_SELECTOR = "[aria-label='Refresh Order List']";
-    private static final String CUSTOMER_FILTER_SELECTOR = "select[aria-label='Customer Filter']";
-    /** A choice after "All customers": the customers have loaded. */
-    private static final String LOADED_CUSTOMER_OPTION_SELECTOR = CUSTOMER_FILTER_SELECTOR + " option:nth-child(2)";
-    private static final String CUSTOMER_OPTION_SELECTOR = CUSTOMER_FILTER_SELECTOR + " option";
     private static final String TABLE_ROW_SELECTOR = "table tbody tr:visible";
     private static final String ORDER_NUMBER_CELL_SELECTOR = "table tbody tr:visible:has(a) td:first-child";
     private static final String HEADER_SELECTOR = "table:visible thead th";
@@ -49,7 +45,6 @@ public class OrderHistoryPage extends BasePage {
     private static final char NO_BREAK_SPACE = (char) 0x00A0;
     private static final String STATUS_HEADER = "Status";
     private static final String NO_CUSTOMER = "-";
-    private static final String ALL_CUSTOMERS = "All customers";
 
     public OrderHistoryPage(PageClient pageClient) {
         super(pageClient);
@@ -61,37 +56,6 @@ public class OrderHistoryPage extends BasePage {
 
     public void clickSearch() {
         pageClient.click(SEARCH_BUTTON_SELECTOR);
-    }
-
-    /**
-     * Whether the page offers a customer filter (an admin's). Waits for the page's filter bar first: in the Next.js and
-     * React frontends the order history link navigates client-side, so right after the click the previous page may
-     * still be showing.
-     */
-    public boolean hasCustomerFilter() {
-        pageClient.waitForVisible(ORDER_NUMBER_INPUT_SELECTOR);
-        return !pageClient.isHidden(CUSTOMER_FILTER_SELECTOR);
-    }
-
-    /** Chooses this customer (a username), waiting until the filter offers it; the list reloads at once. */
-    public void selectCustomer(String username) {
-        pageClient.selectOptionByLabel(CUSTOMER_FILTER_SELECTOR, username);
-    }
-
-    /** Sets the customer filter back to All customers; the list reloads at once. */
-    public void selectAllCustomers() {
-        pageClient.selectOptionByLabel(CUSTOMER_FILTER_SELECTOR, ALL_CUSTOMERS);
-    }
-
-    /** Waits until the filter offers the customers, then reads its choices as shown. */
-    public List<String> readCustomerFilterOptions() {
-        pageClient.waitForAttached(LOADED_CUSTOMER_OPTION_SELECTOR);
-        return pageClient.readAllTextContentsNoWait(CUSTOMER_OPTION_SELECTOR).stream().map(String::trim).toList();
-    }
-
-    public String readCustomerFilterSelection() {
-        var label = pageClient.readSelectedOptionLabel(CUSTOMER_FILTER_SELECTOR);
-        return label == null ? null : label.trim();
     }
 
     /** Reads the listed order numbers; the table holds a single linkless row when there are no orders. */
@@ -129,11 +93,6 @@ public class OrderHistoryPage extends BasePage {
                     .build());
         }
         return orders;
-    }
-
-    public boolean hasCustomerColumn() {
-        waitForList();
-        return readHeaders().contains(CUSTOMER_HEADER);
     }
 
     /** The message shown instead of orders, such as "No orders found"; null when orders are listed. */

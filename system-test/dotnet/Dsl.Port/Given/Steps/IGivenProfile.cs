@@ -16,10 +16,4 @@ public interface IGivenProfile : IGivenStep
     IGivenProfile WithCity(string? city);
 
     IGivenProfile WithCountry(string? country);
-
-    /// <summary>The profile is saved by the default customer (customer1).</summary>
-    IGivenProfile SavedByCustomer();
-
-    /// <summary>The profile is saved by the customer known in this scenario by the given alias.</summary>
-    IGivenProfile SavedByCustomer(string alias);
 }

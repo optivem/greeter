@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Cloud, Database, Info, KeyRound, Laptop, Server, type LucideIcon } from 'lucide-react';
-import { authServerWarmUp } from '../../auth/user-manager';
+import { Cloud, Database, Info, Laptop, Server, type LucideIcon } from 'lucide-react';
 import { probeSystem, type ProbedSystem, type ProbeResult } from '../../services/status-service';
 
 type ServiceState = 'waking' | 'ready' | 'down';
@@ -17,28 +16,6 @@ const STATUS_KEY = {
 /** How often a part that has not answered yet is asked again, and how long until it counts as not responding. */
 const POLL_INTERVAL_MS = 2000;
 const DOWN_AFTER_MS = 60_000;
-
-/**
- * Reports when the auth server answers the warm-up ping the app sends on load (authServerWarmUp).
- * Undefined when authentication is disabled.
- */
-function useAuthServerState(): ServiceState | undefined {
-  const [state, setState] = useState<ServiceState | undefined>(authServerWarmUp ? 'waking' : undefined);
-
-  useEffect(() => {
-    if (!authServerWarmUp) return;
-    let ignore = false;
-    authServerWarmUp.then(
-      () => !ignore && setState('ready'),
-      () => !ignore && setState('down'),
-    );
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  return state;
-}
 
 /** Asks the backend about one part until it reports UP; the first ask is also what wakes that part. */
 function useProbe(system: ProbedSystem): ProbeResult {
@@ -117,13 +94,11 @@ function DiagramLink({ state, area, vertical = false }: Readonly<{ state: LinkSt
 /**
  * The catalog's loading state, shown from the first moment as a dialog over the shop: the demo deployment
  * scales to zero, so a first visit waits on a cold start. The diagram shows only what it observes: the backend
- * reports on itself and the database, and on each external system (asking wakes them early); the auth server is
- * probed on its own. The catalog's arrival closes the dialog.
+ * reports on itself and the database, and on each external system (asking wakes them early). The catalog's arrival closes the dialog.
  */
 export function DemoWakeUp() {
   const { t } = useTranslation('catalog');
   const [elapsedMs, setElapsedMs] = useState(0);
-  const authState = useAuthServerState();
   const backend = useProbe('backend');
   const erp = useProbe('erp');
   const tax = useProbe('tax');
@@ -157,7 +132,7 @@ export function DemoWakeUp() {
         </p>
 
         <div
-          className={`wake-up-arch${authState ? '' : ' wake-up-arch-no-auth'}`}
+          className="wake-up-arch"
           role="group"
           aria-label={t('wakeUp.diagramAria')}
         >
@@ -173,8 +148,6 @@ export function DemoWakeUp() {
             <DiagramNode icon={Cloud} name={t('wakeUp.serviceTax')} state={stateOf(tax.up, elapsedMs)} compact />
             <DiagramNode icon={Cloud} name={t('wakeUp.serviceClock')} state={stateOf(clock.up, elapsedMs)} compact />
           </div>
-          {authState && <DiagramLink state={linkOf(true, authState === 'ready')} area="to-auth" vertical />}
-          {authState && <DiagramNode icon={KeyRound} name={t('wakeUp.serviceAuth')} state={authState} area="auth" />}
           <DiagramLink state={linkOf(backendReached, backend.up)} area="to-db" vertical />
           <DiagramNode icon={Database} name={t('wakeUp.serviceDatabase')} state={stateOf(backend.up, elapsedMs)} area="db" />
         </div>

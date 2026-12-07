@@ -81,9 +81,6 @@ builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<StatusService>();
 
-// Configure JWT bearer authentication and authorization
-builder.Services.AddShopAuthentication();
-
 // Register exception handler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
@@ -108,9 +105,6 @@ app.UseExceptionHandler();
 app.UseRouting();
 
 app.UseCors();
-
-app.UseAuthentication();
-app.UseAuthorization();
 
 app.MapControllers();
 app.MapShopOpenApi();

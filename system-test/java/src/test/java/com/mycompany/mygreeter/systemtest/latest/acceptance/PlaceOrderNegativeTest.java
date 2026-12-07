@@ -11,8 +11,6 @@ import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.params.provider.ArgumentsSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static com.mycompany.mygreeter.systemtest.commons.constants.ErrorMessages.AUTHENTICATION_REQUIRED;
-import static com.mycompany.mygreeter.systemtest.commons.constants.ErrorMessages.PERMISSION_DENIED;
 
 class PlaceOrderNegativeTest extends BaseAcceptanceTest {
     @Tag("UC-001.8")
@@ -198,28 +196,6 @@ class PlaceOrderNegativeTest extends BaseAcceptanceTest {
                     .fieldErrorMessage("couponCode", "Coupon code LIMITED2024 has exceeded its usage limit");
     }
 
-    @Tag("UC-001.12")
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void adminShouldNotBeAbleToPlaceOrder() {
-        scenario
-                .given().loggedInAsAdmin()
-                .when().placeOrder()
-                .then().shouldFail()
-                    .errorMessage(PERMISSION_DENIED);
-    }
-
-    @Tag("UC-001.18")
-    @TestTemplate
-    @Channel(ChannelType.API)
-    void anonymousShouldNotBeAbleToPlaceOrder() {
-        scenario
-                .given().notLoggedIn()
-                .when().placeOrder()
-                .then().shouldFail()
-                    .errorMessage(AUTHENTICATION_REQUIRED);
-    }
-
     @TestTemplate
     @Channel(ChannelType.API)
     void shouldRejectReusingAnIdempotencyKeyForADifferentOrder() {
@@ -227,7 +203,6 @@ class PlaceOrderNegativeTest extends BaseAcceptanceTest {
                 .given().order()
                     .withIdempotencyKey("ORDER-KEY")
                     .withQuantity("1")
-                .and().loggedInAsCustomer()
                 .when().placeOrder()
                     .withOrderNumber("SECOND-ORDER")
                     .withIdempotencyKey("ORDER-KEY")

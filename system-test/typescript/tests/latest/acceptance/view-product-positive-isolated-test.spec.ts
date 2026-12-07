@@ -1,6 +1,6 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
 import { criteria } from '../../commons/criteria.js';
-import { DELL_XPS, HP_15, LENOVO_T14, LOGI_MX3S, givenTheCatalog } from './base/browse-catalog-background.js';
+import { DELL_XPS, HP_15, LOGI_MX3S, givenTheCatalog } from './base/browse-catalog-background.js';
 
 // Isolated: stages the shared ERP stub's product list, which every product page reads.
 // UC-007's Background is UC-006's product list and an empty cart (every test starts a fresh session).
@@ -17,21 +17,6 @@ const stepperCases = [
 
 test.describe('@isolated', () => {
     test.describe.configure({ mode: 'serial' });
-
-    forChannels(ChannelType.UI, ChannelType.API)(() => {
-        test('shouldLetAnAnonymousVisitorViewAProductWithoutSigningIn', criteria('UC-007.4'), async ({ scenario }) => {
-            await givenTheCatalog(scenario)
-                .and()
-                .notLoggedIn()
-                .when()
-                .viewProduct()
-                .withSku(LENOVO_T14)
-                .then()
-                .shouldSucceed()
-                .productPage()
-                .hasTitle('Lenovo ThinkPad T14');
-        });
-    });
 
     forChannels(ChannelType.UI)(() => {
         // Accessibility (FT Step 4): axe finds no serious or critical violation on the product page.
@@ -149,21 +134,5 @@ test.describe('@isolated', () => {
                 .cartContains(HP_15, 3);
         });
 
-        test('shouldShowASignedInCustomerTheSameProductPage', criteria('UC-007.4'), async ({ scenario }) => {
-            await givenTheCatalog(scenario)
-                .and()
-                .loggedInAsCustomer()
-                .when()
-                .viewProduct()
-                .withSku(LENOVO_T14)
-                .then()
-                .shouldSucceed()
-                .productPage()
-                .hasTitle('Lenovo ThinkPad T14')
-                .hasBrand('Lenovo')
-                .hasCategory('Laptops')
-                .hasSku(LENOVO_T14)
-                .hasPrice('$999.99');
-        });
     });
 });

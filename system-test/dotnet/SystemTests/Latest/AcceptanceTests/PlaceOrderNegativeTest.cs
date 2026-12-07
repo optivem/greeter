@@ -187,36 +187,11 @@ public class PlaceOrderNegativeTest : BaseAcceptanceTest
     }
 
     [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-001.12")]
-    public async Task AdminShouldNotBeAbleToPlaceOrder(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().LoggedInAsAdmin()
-            .When().PlaceOrder()
-            .Then().ShouldFail()
-            .ErrorMessage(PermissionDenied);
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.API)]
-    [Trait("tag", "UC-001.18")]
-    public async Task AnonymousShouldNotBeAbleToPlaceOrder(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().NotLoggedIn()
-            .When().PlaceOrder()
-            .Then().ShouldFail()
-            .ErrorMessage(AuthenticationRequired);
-    }
-
-    [Theory]
     [ChannelData(ChannelType.API)]
     public async Task ShouldRejectReusingAnIdempotencyKeyForADifferentOrder(Channel channel)
     {
         await Scenario(channel)
             .Given().Order().WithIdempotencyKey("ORDER-KEY").WithQuantity("1")
-            .And().LoggedInAsCustomer()
             .When().PlaceOrder().WithOrderNumber("SECOND-ORDER").WithIdempotencyKey("ORDER-KEY").WithQuantity("2")
             .Then().ShouldFail()
             .ErrorMessage("Idempotency-Key has already been used with a different request");

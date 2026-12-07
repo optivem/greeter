@@ -232,21 +232,6 @@ public class ManageCartPositiveIsolatedTest : BaseManageCartTest
             .HasCartBadge(1);
     }
 
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-008.8")]
-    public async Task ShouldKeepTheCartWithoutSigningIn(Channel channel)
-    {
-        await GivenTheCatalog(channel)
-            .And().NotLoggedIn()
-            .When().ManageCart()
-            .WithAddedFromCatalog(Hp15)
-            .Then().ShouldSucceed()
-            .Cart()
-            .DidNotAskToSignIn()
-            .HasLines(Hp15);
-    }
-
     // The monoliths keep the cart in the server session or a cookie, React in local storage: a visit later in the
     // same browser keeps all of them.
     [Theory]
@@ -264,22 +249,4 @@ public class ManageCartPositiveIsolatedTest : BaseManageCartTest
             .HasLineQuantity(Hp15, 2);
     }
 
-    [Theory]
-    [ChannelData(ChannelType.UI)]
-    [Trait("tag", "UC-008.8")]
-    public async Task ShouldKeepTheCartWhenTheVisitorSignsIn(Channel channel)
-    {
-        await GivenTheCatalog(channel)
-            .And().NotLoggedIn()
-            .When().ManageCart()
-            .WithCartContaining(Hp15, 2)
-            .WithCartContaining(DellXps, 1)
-            .WithSignedInAsCustomer()
-            .Then().ShouldSucceed()
-            .Cart()
-            .HasLines(Hp15, DellXps)
-            .HasLineQuantity(Hp15, 2)
-            .HasLineQuantity(DellXps, 1)
-            .HasCartBadge(3);
-    }
 }

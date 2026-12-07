@@ -53,8 +53,6 @@ public class ManageCart : BaseMyGreeterUseCase<ManageCartResponse, ManageCartVer
 
     public ManageCart Revisit() => Action(ManageCartRequest.Revisit, null, null);
 
-    public ManageCart SignIn() => Action(ManageCartRequest.SignIn, null, null);
-
     private ManageCart Action(string action, string? skuAlias, string? quantity)
     {
         _action = action;

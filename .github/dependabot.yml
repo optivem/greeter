@@ -74,7 +74,6 @@ updates:
       - /system/multitier/frontend-react
       - /external-systems/simulators
       - /external-systems/stubs
-      - /docker/keycloak
     schedule:
       interval: weekly
       day: monday

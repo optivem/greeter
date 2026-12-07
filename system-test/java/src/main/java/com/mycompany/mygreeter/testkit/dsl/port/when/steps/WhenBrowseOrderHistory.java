@@ -14,16 +14,10 @@ public interface WhenBrowseOrderHistory extends WhenStep {
     /** No order-number filter: every order the user may see (the default filters by the default order). */
     WhenBrowseOrderHistory withNoOrderNumberFilter();
 
-    /** After browsing, sets the customer filter to All customers and clears the order number (UI only). */
+    /** After browsing, clears the order number so all orders are listed again (UI only). */
     WhenBrowseOrderHistory withFiltersResetAfterwards();
 
     WhenBrowseOrderHistory withPage(String page);
 
     WhenBrowseOrderHistory withSize(String size);
-
-    /** Filters by the default customer (customer1); only an admin's history is filtered. */
-    WhenBrowseOrderHistory withCustomer();
-
-    /** Filters by the customer known in this scenario by the given alias; only an admin's history is filtered. */
-    WhenBrowseOrderHistory withCustomer(String customerAlias);
 }

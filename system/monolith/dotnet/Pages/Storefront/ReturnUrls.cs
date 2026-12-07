@@ -1,6 +1,6 @@
 namespace MyCompany.MyGreeter.Monolith.Pages.Storefront;
 
-/// <summary>Where "Sign in" and "Add to cart" send the visitor back to.</summary>
+/// <summary>Where "Add to cart" send the visitor back to.</summary>
 public static class ReturnUrls
 {
     /// <summary>Only same-site relative paths are accepted as destinations (no open redirect); anything else is "/".</summary>

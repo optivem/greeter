@@ -4,7 +4,7 @@ import { AdminCoupons } from "./AdminCouponsView";
 // Read the Clock on every request, never at build time.
 export const dynamic = "force-dynamic";
 
-/** `/admin-coupons` (admins only, see lib/auth/policy): the coupon Status column goes by the Clock, read as the page renders. */
+/** `/admin-coupons` (public): the coupon Status column goes by the Clock, read as the page renders. */
 export default async function AdminCouponsPage() {
   return <AdminCoupons clockNow={await readClockNow()} />;
 }

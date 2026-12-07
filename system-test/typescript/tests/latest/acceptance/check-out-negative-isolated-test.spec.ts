@@ -1,6 +1,5 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
 import { criteria } from '../../commons/criteria.js';
-import { ErrorMessages } from '../../commons/constants/error-messages.js';
 import { DELL_XPS, HP_15, LOGI_MX3S } from './base/browse-catalog-background.js';
 import {
     ANA_NOVAK_BERLIN,
@@ -13,8 +12,7 @@ import {
 // Isolated: stages the shared ERP stub's product list and saves the shared test customer's profile.
 // The cart lives in the browser and only the UI checks it out; there is no checkout API.
 //
-// The @UC-009.10 scenarios (first order) sign in as a new customer, who has no saved profile. The @UC-009.11 scenarios
-// start from a saved address and choose "Ship to a different address": the same form and the same rules as on a
+// The @UC-009.11 scenarios start from a saved address and choose "Ship to a different address": the same form and the same rules as on a
 // first order.
 
 const PLEASE_CORRECT_THE_ADDRESS = 'Please correct the shipping address.';
@@ -33,52 +31,9 @@ test.describe('@isolated', () => {
     test.describe.configure({ mode: 'serial' });
 
     forChannels(ChannelType.UI)(() => {
-        test('shouldAskAnAnonymousVisitorToSignInBeforeCheckout', criteria('UC-009.7'), async ({ scenario }) => {
-            await givenTheCatalogAndTaxRates(scenario)
-                .and()
-                .notLoggedIn()
-                .when()
-                .checkOut()
-                .withCartContaining(HP_15, 1)
-                .withProceededFromCart()
-                .then()
-                .shouldFail()
-                .errorMessage(ErrorMessages.AUTHENTICATION_REQUIRED);
-        });
-
-        test('shouldReturnToTheCheckoutWithTheCartUnchangedAfterSignIn', criteria('UC-009.7'), async ({ scenario }) => {
-            await givenTheCatalogAndTaxRates(scenario)
-                .and()
-                .notLoggedIn()
-                .when()
-                .checkOut()
-                .withCartContaining(HP_15, 2)
-                .withCartContaining(LOGI_MX3S, 1)
-                .withProceededFromCartAndSignedIn()
-                .then()
-                .shouldSucceed()
-                .checkout()
-                .isShown()
-                .hasReviewLines(HP_15, LOGI_MX3S)
-                .hasReviewQuantity(HP_15, 2)
-                .hasReviewQuantity(LOGI_MX3S, 1);
-        });
-
-        test('adminShouldNotBeAbleToCheckOut', criteria('UC-009.8'), async ({ scenario }) => {
-            await givenTheCatalogAndTaxRates(scenario)
-                .and()
-                .loggedInAsAdmin()
-                .when()
-                .checkOut()
-                .then()
-                .shouldFail()
-                .errorMessage(ErrorMessages.PERMISSION_DENIED);
-        });
 
         test('shouldSendTheCustomerToTheCartWhenTheCartIsEmpty', criteria('UC-009.9'), async ({ scenario }) => {
             await givenTheCatalogAndTaxRates(scenario)
-                .and()
-                .loggedInAsCustomer()
                 .when()
                 .checkOut()
                 .then()
@@ -86,73 +41,6 @@ test.describe('@isolated', () => {
                 .checkout()
                 .showsTheCart()
                 .showsMessage('Your cart is empty.');
-        });
-
-        test('shouldOpenTheAddressFormOnAFirstOrder', criteria('UC-009.10'), async ({ scenario }) => {
-            await givenTheCatalogAndTaxRates(scenario)
-                .and()
-                .newCustomer()
-                .withFirstName('Ana')
-                .withLastName('Novak')
-                .and()
-                .loggedInAsCustomer()
-                .when()
-                .checkOut()
-                .withCartContaining(HP_15, 1)
-                .then()
-                .shouldSucceed()
-                .checkout()
-                .hasAddressFormOpen()
-                .hasShippingName('Ana', 'Novak')
-                .hasSaveAsDefaultTicked();
-        });
-
-        test('shouldSaveTheAddressToTheProfileWhenSaveAsDefaultIsTicked', criteria('UC-009.10'), async ({ scenario }) => {
-            const address = ANA_NOVAK_BERLIN;
-            await givenTheCatalogAndTaxRates(scenario)
-                .and()
-                .newCustomer()
-                .and()
-                .loggedInAsCustomer()
-                .when()
-                .checkOut()
-                .withCartContaining(HP_15, 1)
-                .withShippingAddress(address.firstName, address.lastName, address.street, address.postalCode, address.city, address.country)
-                .withOrderPlaced()
-                .then()
-                .shouldSucceed()
-                .checkout()
-                .confirmsOrdersFor(HP_15)
-                .and()
-                .profile()
-                .hasFirstName(address.firstName)
-                .hasLastName(address.lastName)
-                .hasStreet(address.street)
-                .hasPostalCode(address.postalCode)
-                .hasCity(address.city)
-                .hasCountry(address.country);
-        });
-
-        test('shouldNotSaveTheAddressWhenSaveAsDefaultIsUnticked', criteria('UC-009.10'), async ({ scenario }) => {
-            const address = ANA_NOVAK_BERLIN;
-            await givenTheCatalogAndTaxRates(scenario)
-                .and()
-                .newCustomer()
-                .and()
-                .loggedInAsCustomer()
-                .when()
-                .checkOut()
-                .withCartContaining(HP_15, 1)
-                .withShippingAddress(address.firstName, address.lastName, address.street, address.postalCode, address.city, address.country)
-                .withSaveAsDefaultUnticked()
-                .withOrderPlaced()
-                .then()
-                .shouldSucceed()
-                .checkout()
-                .confirmsOrdersFor(HP_15)
-                .and()
-                .profile()
-                .hasNoSavedAddress();
         });
 
         test.each(missingFieldCases)(

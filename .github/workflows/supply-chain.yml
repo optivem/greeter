@@ -55,8 +55,6 @@ jobs:
             context: system/multitier/frontend-react
           - image: greeter-db-migrate
             context: system/db
-          - image: greeter-keycloak
-            context: docker/keycloak
           - image: greeter-simulators
             context: external-systems
             file: external-systems/simulators/Dockerfile

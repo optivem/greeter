@@ -15,8 +15,6 @@ export interface WhenCheckOut {
   withErpNoLongerOffering(skuAlias: string): this;
   /** Proceeds to checkout from the cart instead of opening the checkout by its address. */
   withProceededFromCart(): this;
-  /** Proceeds to checkout from the cart, and signs in as a customer when asked to. */
-  withProceededFromCartAndSignedIn(): this;
   /** Chooses to ship to this address instead of the saved one (the form is open anyway on a first order). */
   withShippingAddress(firstName: string, lastName: string, street: string, postalCode: string, city: string, country: string): this;
   /** Unticks "Save as my default shipping address", which a first order offers ticked. */

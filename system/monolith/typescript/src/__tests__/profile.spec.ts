@@ -1,5 +1,5 @@
 import { toProfileResponse } from '../lib/profile';
-import type { Caller } from '../lib/auth/caller';
+import type { Caller } from '../lib/caller';
 
 const caller: Caller = {
   subject: 'sub-customer',

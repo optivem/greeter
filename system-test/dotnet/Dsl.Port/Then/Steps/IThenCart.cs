@@ -34,7 +34,5 @@ public interface IThenCart
 
     IThenCart OffersStartShopping();
 
-    IThenCart DidNotAskToSignIn();
-
     TaskAwaiter GetAwaiter();
 }

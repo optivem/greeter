@@ -179,8 +179,8 @@ jobs:
   # Every Cloud Run service this stack deploys, with the revisions that take traffic before the
   # deploy. A service that does not exist yet (first production deploy) is left out; a gcloud
   # failure fails the job instead of passing an empty list (nothing to roll back is not the same as
-  # could not tell). Keycloak is shared by all variants and the DB migrations are expand-contract
-  # (CONTRIBUTING.md), so neither is rolled back. See docs/operations/rollback.md.
+  # could not tell). The DB migrations are expand-contract
+  # (CONTRIBUTING.md), so they are not rolled back. See docs/operations/rollback.md.
   snapshot:
     needs: check
     runs-on: ubuntu-latest

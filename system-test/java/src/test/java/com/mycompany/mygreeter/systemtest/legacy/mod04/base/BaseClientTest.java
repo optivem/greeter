@@ -25,11 +25,11 @@ public abstract class BaseClientTest extends BaseConfigurableTest {
     }
 
     protected void setUpMyGreeterUiClient() {
-        myGreeterUiClient = new MyGreeterUiClient(configuration.getMyGreeterUiBaseUrl(), BrowserLifecycleExtension.getBrowser(), configuration.getKeycloakBaseUrl());
+        myGreeterUiClient = new MyGreeterUiClient(configuration.getMyGreeterUiBaseUrl(), BrowserLifecycleExtension.getBrowser());
     }
 
     protected void setUpMyGreeterApiClient() {
-        myGreeterApiClient = new MyGreeterApiClient(configuration.getMyGreeterApiBaseUrl(), configuration.getKeycloakBaseUrl());
+        myGreeterApiClient = new MyGreeterApiClient(configuration.getMyGreeterApiBaseUrl());
     }
 
     protected void setUpExternalClients() {

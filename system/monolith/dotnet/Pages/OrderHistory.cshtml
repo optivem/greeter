@@ -2,7 +2,7 @@
 @model MyCompany.MyGreeter.Monolith.Pages.OrderHistoryModel
 @using MyCompany.MyGreeter.Monolith.Pages.Storefront
 @{
-    var isAdmin = User.IsInRole("ADMIN");
+    var isAdmin = true;
     var listTitle = isAdmin ? "All orders" : "My orders";
     ViewData["Title"] = listTitle;
     Layout = "_AccountLayout";

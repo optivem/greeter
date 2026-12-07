@@ -11,7 +11,6 @@ using MyCompany.MyGreeter.Backend.Core.Dtos.External;
 using MyCompany.MyGreeter.Backend.Core.Exceptions;
 using MyCompany.MyGreeter.Backend.Core.Services.External;
 using MyCompany.MyGreeter.Backend.Data;
-using MyCompany.MyGreeter.Backend.Tests.Support;
 using Xunit;
 
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
@@ -29,7 +28,6 @@ public class ProductComponentTests : IClassFixture<WebApplicationFactory<Program
     {
         _factory = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseTestAuth();
             builder.ConfigureServices(services =>
             {
                 var descriptor = services.SingleOrDefault(

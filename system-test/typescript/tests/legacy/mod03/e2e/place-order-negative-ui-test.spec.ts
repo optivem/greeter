@@ -1,5 +1,4 @@
 import { uiTest as test, expect } from './base/BaseE2eTest.js';
-import { loginToMyGreeterUiIfRequired } from '../../../../src/testkit/driver/adapter/shared/client/playwright/keycloak-ui-login.js';
 
 const TIMEOUT = 30_000;
 
@@ -8,7 +7,6 @@ test('shouldRejectOrderWithNonIntegerQuantity', async ({ config, myGreeterPage }
 
     // When: place order with invalid quantity via UI
     await myGreeterPage.goto(myGreeterUiUrl);
-    await loginToMyGreeterUiIfRequired(myGreeterPage, config.keycloakUrl);
     await myGreeterPage.locator("a[href='/new-order']").click({ timeout: TIMEOUT });
     await myGreeterPage.locator('[aria-label="SKU"]').fill('SOME-SKU', { timeout: TIMEOUT });
     await myGreeterPage.locator('[aria-label="Quantity"]').fill('invalid-quantity', { timeout: TIMEOUT });

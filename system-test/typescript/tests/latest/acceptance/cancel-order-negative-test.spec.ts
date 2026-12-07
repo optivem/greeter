@@ -1,6 +1,5 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
 import { OrderStatus } from '../../../src/testkit/common/domain/OrderStatus.js';
-import { DEFAULTS } from '../../../src/testkit/dsl/core/scenario/defaults.js';
 import { criteria } from '../../commons/criteria.js';
 
 const nonExistentOrderCases = [
@@ -46,19 +45,6 @@ forChannels(ChannelType.API)(() => {
             .errorMessage('Order non-existent-order-12345 does not exist.');
     });
 
-    test('customerShouldNotBeAbleToCancelAnotherCustomersOrder', criteria('UC-003.6'), async ({ scenario }) => {
-        await scenario
-            .given()
-            .order()
-            .placedByCustomer('B')
-            .and()
-            .loggedInAsCustomer('A')
-            .when()
-            .cancelOrder()
-            .then()
-            .shouldFail()
-            .errorMessage(`Order ${DEFAULTS.ORDER_NUMBER} does not exist.`);
-    });
 });
 
 forChannels(ChannelType.UI)(() => {

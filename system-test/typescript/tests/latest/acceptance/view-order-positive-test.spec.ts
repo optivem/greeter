@@ -44,22 +44,6 @@ forChannels(ChannelType.UI, ChannelType.API)(() => {
         await scenario
             .given()
             .order()
-            .placedByCustomer()
-            .and()
-            .loggedInAsCustomer()
-            .when()
-            .viewOrder()
-            .then()
-            .shouldSucceed();
-    });
-
-    test('sameCustomerAliasShouldResolveToSameCustomer', async ({ scenario }) => {
-        await scenario
-            .given()
-            .order()
-            .placedByCustomer('B')
-            .and()
-            .loggedInAsCustomer('B')
             .when()
             .viewOrder()
             .then()
@@ -70,27 +54,12 @@ forChannels(ChannelType.UI, ChannelType.API)(() => {
         await scenario
             .given()
             .order()
-            .placedByCustomer()
-            .and()
-            .loggedInAsAdmin()
             .when()
             .viewOrder()
             .then()
             .shouldSucceed();
     });
 
-    test('adminShouldBeAbleToViewAnotherCustomersOrder', criteria('UC-011.1'), async ({ scenario }) => {
-        await scenario
-            .given()
-            .order()
-            .placedByCustomer('B')
-            .and()
-            .loggedInAsAdmin()
-            .when()
-            .viewOrder()
-            .then()
-            .shouldSucceed();
-    });
 });
 
 test.eachAlsoFirstRow([{ status: OrderStatus.DELIVERED }, { status: OrderStatus.CANCELLED }])(
@@ -117,21 +86,3 @@ forChannels(ChannelType.UI, ChannelType.API)(() => {
     });
 });
 
-forChannels(ChannelType.UI)(() => {
-    test('shouldAskAnAnonymousVisitorToSignInAndReturnToTheOrderDetails', criteria('UC-002.11'), async ({ scenario }) => {
-        await scenario
-            .given()
-            .order()
-            .and()
-            .notLoggedIn()
-            .when()
-            .viewOrder()
-            .withSignInWhenAsked()
-            .then()
-            .shouldSucceed()
-            .and()
-            .order()
-            .hasOrderNumberPrefix('ORD-')
-            .hasStatus(OrderStatus.PLACED);
-    });
-});

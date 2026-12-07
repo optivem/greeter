@@ -7,14 +7,12 @@ import { OrderDetailView } from '../features/orders';
 import { useOrderDetails } from '../hooks';
 import { useNotificationContext } from '../contexts/useNotificationContext';
 import { orderService } from '../services/order-service';
-import { useRoles } from '../auth/useRoles';
 import { OrderStatus } from '../types/api.types';
 
 export function OrderDetails() {
   const { t } = useTranslation('account');
   const { orderNumber } = useParams<{ orderNumber: string }>();
   const navigate = useNavigate();
-  const { isAdmin } = useRoles();
   const { order, isLoading, error, refresh } = useOrderDetails(orderNumber);
   const { handleResult, setSuccess } = useNotificationContext();
   const [isCancelling, setIsCancelling] = useState(false);
@@ -79,17 +77,15 @@ export function OrderDetails() {
                     >
                       {isCancelling ? t('orderDetails.cancelling') : t('orderDetails.cancelOrder')}
                     </button>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        aria-label={t('orderDetails.deliverOrder')}
-                        onClick={() => { void handleDeliver(); }}
-                        disabled={isDelivering}
-                      >
-                        {isDelivering ? t('orderDetails.delivering') : t('orderDetails.deliverOrder')}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      aria-label={t('orderDetails.deliverOrder')}
+                      onClick={() => { void handleDeliver(); }}
+                      disabled={isDelivering}
+                    >
+                      {isDelivering ? t('orderDetails.delivering') : t('orderDetails.deliverOrder')}
+                    </button>
                   </>
                 )
               }

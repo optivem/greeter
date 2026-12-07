@@ -7,24 +7,9 @@ import { saveCartCookie } from "@/lib/storefront/cart-cookie";
 import { clampQuantity } from "@/lib/storefront/quantity";
 import type { CartLine, Product } from "@/lib/storefront/types";
 
-// The storefront state every page shares: who is signed in, the catalog, the cart and the notification banner.
-// The server renders the first view from the session cookie, the catalog and the cart cookie; the browser keeps
+// The storefront state every page shares: the catalog, the cart and the notification banner.
+// The server renders the first view from the catalog and the cart cookie; the browser keeps
 // them from there.
-
-/** The signed-in user as the server read it from the session cookie; null for an anonymous visitor. */
-export interface SessionUser {
-  username: string;
-  /** The account's `given_name` and `family_name` claims; null when the ID token has none. */
-  givenName: string | null;
-  familyName: string | null;
-  isAdmin: boolean;
-  /** Placing orders (checkout, Quick order) needs the CUSTOMER role. */
-  canPlaceOrder: boolean;
-}
-
-const SessionContext = createContext<SessionUser | null>(null);
-
-export const useSession = () => useContext(SessionContext);
 
 export interface CatalogState {
   products: Product[];
@@ -215,27 +200,24 @@ function ClearNotificationOnRouteChange({ clear }: Readonly<{ clear: () => void 
 
 export interface StorefrontProvidersProps {
   children: ReactNode;
-  session: SessionUser | null;
   products: Product[];
   catalogUnavailable: boolean;
   cart: CartLine[];
 }
 
-export function StorefrontProviders({ children, session, products, catalogUnavailable, cart }: Readonly<StorefrontProvidersProps>) {
+export function StorefrontProviders({ children, products, catalogUnavailable, cart }: Readonly<StorefrontProvidersProps>) {
   const catalog = useCatalogState(products, catalogUnavailable);
   const cartState = useCartState(cart);
   const notification = useNotificationState();
 
   return (
-    <SessionContext.Provider value={session}>
-      <CatalogContext.Provider value={catalog}>
-        <CartContext.Provider value={cartState}>
-          <NotificationContext.Provider value={notification}>
-            <ClearNotificationOnRouteChange clear={notification.clearNotification} />
-            {children}
-          </NotificationContext.Provider>
-        </CartContext.Provider>
-      </CatalogContext.Provider>
-    </SessionContext.Provider>
+    <CatalogContext.Provider value={catalog}>
+      <CartContext.Provider value={cartState}>
+        <NotificationContext.Provider value={notification}>
+          <ClearNotificationOnRouteChange clear={notification.clearNotification} />
+          {children}
+        </NotificationContext.Provider>
+      </CartContext.Provider>
+    </CatalogContext.Provider>
   );
 }

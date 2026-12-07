@@ -59,7 +59,6 @@ test.describe('@isolated', () => {
             async ({ scenario }) => {
                 await givenTheCatalog(scenario)
                     .and()
-                    .loggedInAsCustomer()
                     .erp()
                     .unavailable()
                     .when()

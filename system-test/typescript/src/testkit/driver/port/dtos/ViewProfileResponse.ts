@@ -1,4 +1,4 @@
-/** The signed-in user's profile; the email comes from the sign-in account. Unsaved fields are null. */
+/** The profile; the email is shown but not editable. Unsaved fields are null. */
 export interface ViewProfileResponse {
   firstName: string | null;
   lastName: string | null;

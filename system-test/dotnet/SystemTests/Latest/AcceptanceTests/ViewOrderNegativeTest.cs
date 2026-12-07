@@ -27,28 +27,4 @@ public class ViewOrderNegativeTest : BaseAcceptanceTest
             .ErrorMessage(expectedErrorMessage);
     }
 
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-002.6")]
-    public async Task CustomerShouldNotBeAbleToViewAnotherCustomersOrder(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().Order().PlacedByCustomer("B")
-            .And().LoggedInAsCustomer("A")
-            .When().ViewOrder()
-            .Then().ShouldFail()
-            .ErrorMessage($"Order {DefaultOrderNumber} does not exist.");
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-002.7")]
-    public async Task AnonymousShouldNotBeAbleToViewOrder(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().NotLoggedIn()
-            .When().ViewOrder()
-            .Then().ShouldFail()
-            .ErrorMessage(AuthenticationRequired);
-    }
 }

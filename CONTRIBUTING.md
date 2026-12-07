@@ -178,7 +178,7 @@ makes a local run differ from CI, where every runner starts empty.
 To start from an empty database:
 
 ```bash
-gh optivem system stop                     # compose down; Keycloak's dev DB lives in its container, so this resets users too
+gh optivem system stop                     # compose down
 docker ps --filter name=my-greeter            # must print no containers
 docker volume rm my-greeter-stub_postgres-data my-greeter-real_postgres-data
 gh optivem system start --restart          # db-migrate re-creates the schema

@@ -16,7 +16,6 @@ public class PlaceOrderNegativeUiTest : BaseE2eTest
     public async Task ShouldRejectOrderWithNonIntegerQuantity()
     {
         await shopUiPage!.GotoAsync(_configuration.MyGreeterUiBaseUrl);
-        await LoginToMyGreeterUiIfRequiredAsync();
         await shopUiPage.Locator("a[href='/new-order']").ClickAsync();
 
         await shopUiPage.Locator("[aria-label=\"SKU\"]").FillAsync(CreateUniqueSku(Defaults.SKU));

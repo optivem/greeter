@@ -23,9 +23,7 @@ function givenThreeCouponsPublishedInOrder(scenario: ScenarioDsl) {
         .withCouponCode('LIMITED2026')
         .withDiscountRate('0.20')
         .withValidFrom('2026-01-01T00:00:00Z')
-        .withUsageLimit(2)
-        .and()
-        .loggedInAsAdmin();
+        .withUsageLimit(2);
 }
 
 // Page 2 also holds the coupons published before the scenario, after SUMMER2025.

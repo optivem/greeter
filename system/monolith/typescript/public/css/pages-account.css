@@ -58,36 +58,6 @@
     }
 }
 
-/* ---- Sign in: the short "Redirecting to sign in..." state before Keycloak ---- */
-
-.signin-redirect {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--market-space-12) var(--market-space-4);
-    background: var(--market-bg);
-}
-
-.signin-redirect-panel {
-    width: 100%;
-    max-width: 440px;
-    padding: var(--market-space-12) var(--market-space-6);
-    box-shadow: var(--market-shadow-md);
-}
-
-.signin-redirect-message {
-    font-size: var(--market-font-size-lg);
-    font-weight: var(--market-font-weight-heavy);
-    color: var(--market-ink);
-}
-
-.signin-redirect-hint {
-    margin-top: var(--market-space-2);
-    font-size: var(--market-font-size-sm);
-    color: var(--market-text-muted);
-}
-
 /* ---- Admin: Coupons ---- */
 
 .admin-coupons-title {

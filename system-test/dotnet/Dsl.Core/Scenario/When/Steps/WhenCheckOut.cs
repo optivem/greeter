@@ -52,9 +52,6 @@ public class WhenCheckOut : BaseWhen<CheckOutResponse, CheckOutVerification>, IW
 
     IWhenCheckOut IWhenCheckOut.WithProceededFromCart() => WithProceededFromCart();
 
-    public WhenCheckOut WithProceededFromCartAndSignedIn() => Step(checkOut => checkOut.ProceedFromCart().SignIn());
-
-    IWhenCheckOut IWhenCheckOut.WithProceededFromCartAndSignedIn() => WithProceededFromCartAndSignedIn();
 
     public WhenCheckOut WithShippingAddress(string firstName, string lastName, string street, string postalCode,
         string city, string country)

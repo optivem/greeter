@@ -1,5 +1,4 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
-import { ErrorMessages } from '../../commons/constants/error-messages.js';
 import { emptyArguments } from '../../commons/providers/empty-arguments-provider.js';
 import { criteria } from '../../commons/criteria.js';
 
@@ -71,15 +70,3 @@ forChannels(ChannelType.API)(() => {
 
 });
 
-forChannels(ChannelType.UI, ChannelType.API)(() => {
-    test('customerShouldNotBeAbleToPublishCoupon', criteria('UC-004.5'), async ({ scenario }) => {
-        await scenario
-            .given()
-            .loggedInAsCustomer()
-            .when()
-            .publishCoupon()
-            .then()
-            .shouldFail()
-            .errorMessage(ErrorMessages.PERMISSION_DENIED);
-    });
-});

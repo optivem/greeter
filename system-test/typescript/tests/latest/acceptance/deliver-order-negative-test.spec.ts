@@ -1,32 +1,11 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
-import { ErrorMessages } from '../../commons/constants/error-messages.js';
 import { OrderStatus } from '../../../src/testkit/common/domain/OrderStatus.js';
 import { criteria } from '../../commons/criteria.js';
-
-forChannels(ChannelType.UI, ChannelType.API)(() => {
-    test('customerShouldNotBeAbleToDeliverOrder', criteria('UC-012.4'), async ({ scenario }) => {
-        await scenario
-            .given()
-            .order()
-            .placedByCustomer()
-            .and()
-            .loggedInAsCustomer()
-            .when()
-            .deliverOrder()
-            .then()
-            .shouldFail()
-            .errorMessage(ErrorMessages.PERMISSION_DENIED)
-            .and()
-            .order()
-            .hasStatus(OrderStatus.PLACED);
-    });
-});
 
 forChannels(ChannelType.API)(() => {
     test('shouldNotDeliverNonExistentOrder', criteria('UC-012.5'), async ({ scenario }) => {
         await scenario
             .given()
-            .loggedInAsAdmin()
             .when()
             .deliverOrder()
             .withOrderNumber('NON-EXISTENT-ORDER-99999')
@@ -42,10 +21,7 @@ forChannels(ChannelType.API)(() => {
             await scenario
                 .given()
                 .order()
-                .placedByCustomer()
                 .withStatus(status)
-                .and()
-                .loggedInAsAdmin()
                 .when()
                 .deliverOrder()
                 .then()
@@ -63,10 +39,7 @@ forChannels(ChannelType.UI)(() => {
         await scenario
             .given()
             .order()
-            .placedByCustomer()
             .withStatus(OrderStatus.DELIVERED)
-            .and()
-            .loggedInAsAdmin()
             .when()
             .viewOrder()
             .then()
@@ -81,9 +54,6 @@ forChannels(ChannelType.UI)(() => {
         await scenario
             .given()
             .order()
-            .placedByCustomer()
-            .and()
-            .loggedInAsCustomer()
             .when()
             .viewOrder()
             .then()

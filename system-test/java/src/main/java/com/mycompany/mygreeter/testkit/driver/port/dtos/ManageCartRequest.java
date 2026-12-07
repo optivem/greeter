@@ -35,8 +35,6 @@ public class ManageCartRequest {
     public static final String REMOVE_LINE = "remove-line";
     /** Leaves the site and comes back in the same browser. */
     public static final String REVISIT = "revisit";
-    /** Signs in as the customer from the header. */
-    public static final String SIGN_IN = "sign-in";
 
     private List<CartLineDto> cartLines;
     private Boolean continueSession;

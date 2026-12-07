@@ -18,7 +18,7 @@ import { TaxGateway } from './external/tax.gateway';
 import { ClockGateway } from './external/clock.gateway';
 import { PlaceOrderRequest } from '../dtos/place-order-request.dto';
 import { applyMigrations } from '../../../test/support/migrations';
-import type { CurrentUser } from '../../auth/current-user';
+import type { CurrentUser } from '../current-user';
 
 const CUSTOMER: CurrentUser = {
   subject: 'sub-customer',

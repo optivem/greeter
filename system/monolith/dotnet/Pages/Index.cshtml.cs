@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MyCompany.MyGreeter.Monolith.Core.Dtos;
@@ -7,7 +6,6 @@ using MyCompany.MyGreeter.Monolith.Pages.Storefront;
 namespace MyCompany.MyGreeter.Monolith.Pages
 {
     /// <summary>`/` (storefront-ux §4.1, UC-006): the catalog, public. The query string holds the filters.</summary>
-    [AllowAnonymous]
     public class IndexModel : PageModel
     {
         public const string ProductsUnavailable = "Products are temporarily unavailable.";

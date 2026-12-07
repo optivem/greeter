@@ -9,15 +9,6 @@ function isBlank(value: string | undefined): value is undefined {
   return value === undefined || value.trim() === '';
 }
 
-function isLocalhost(uri: string): boolean {
-  try {
-    const host = new URL(uri).hostname;
-    return host === 'localhost' || host === '127.0.0.1';
-  } catch {
-    return true;
-  }
-}
-
 /** True under APP_PROFILE=prod, which only the production deploy sets. */
 export function isProdProfile(env: Env = process.env): boolean {
   return env[PROFILE_VARIABLE] === PROD_PROFILE;
@@ -29,10 +20,6 @@ export function productionConfigProblems(env: Env): string[] {
   const dbPassword = env.POSTGRES_DB_PASSWORD;
   if (isBlank(dbPassword) || dbPassword === TEST_DB_PASSWORD) {
     problems.push('POSTGRES_DB_PASSWORD is missing or the test default');
-  }
-  const issuer = env.AUTH_ISSUER_URI;
-  if (isBlank(issuer) || isLocalhost(issuer)) {
-    problems.push('AUTH_ISSUER_URI is missing or points at localhost');
   }
   // B-PRG 2.3: production reads the local system clock; the external (stub) clock exists so tests control "now".
   const externalSystemMode = env.EXTERNAL_SYSTEM_MODE;

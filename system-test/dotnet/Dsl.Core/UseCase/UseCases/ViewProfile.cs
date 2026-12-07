@@ -7,23 +7,14 @@ namespace Dsl.Core.UseCase.UseCases;
 
 public class ViewProfile : BaseMyGreeterUseCase<ViewProfileResponse, ViewProfileVerification>
 {
-    private string? _whenAskedToSignIn;
-
     public ViewProfile(IMyGreeterDriver driver, UseCaseContext context)
         : base(driver, context)
     {
     }
 
-    /// <summary>A visitor asked to sign in signs in as the customer (UI only).</summary>
-    public ViewProfile SignInWhenAsked()
-    {
-        _whenAskedToSignIn = ViewProfileRequest.SignIn;
-        return this;
-    }
-
     public override async Task<MyGreeterUseCaseResult<ViewProfileResponse, ViewProfileVerification>> Execute()
     {
-        var result = await _driver.ViewProfileAsync(new ViewProfileRequest { WhenAskedToSignIn = _whenAskedToSignIn });
+        var result = await _driver.ViewProfileAsync(new ViewProfileRequest());
 
         return new MyGreeterUseCaseResult<ViewProfileResponse, ViewProfileVerification>(
             result,

@@ -10,7 +10,6 @@ import {
   flexRender,
   type SortingState,
 } from '@tanstack/react-table';
-import { useRoles } from '../../auth/useRoles';
 import { LoadingSpinner, ErrorMessage, SortableHeaderCell } from '../../components';
 import { formatDateTime } from '../../i18n/format';
 import type { BrowseOrderHistoryItemResponse } from '../../types/api.types';
@@ -50,9 +49,8 @@ export function OrderHistoryTable({
 }: Readonly<OrderHistoryTableProps>) {
   const { t } = useTranslation('account');
   const [sorting, setSorting] = useState<SortingState>([]);
-  const { isAdmin } = useRoles();
-  // Only admins see everyone's orders, and only backends that report the owner can fill the column.
-  const showCustomer = isAdmin && orders.some((order) => order.customer);
+  // Only backends that report the owner can fill the column.
+  const showCustomer = orders.some((order) => order.customer);
 
   const columns = useMemo(
     () => [

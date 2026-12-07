@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { AccountLayout, ErrorAlert, LoadingSpinner } from "@/components/StoreLayout";
-import { useSession } from "@/components/StorefrontProviders";
 import { customersResponseSchema, ordersResponseSchema, parseJson, readErrorData, type Order } from "@/lib/api-types";
 
 function ordersUrl(params: { orderNumber?: string; customer?: string }): string {
@@ -24,11 +23,10 @@ async function fetchCustomers(): Promise<string[] | null> {
 }
 
 /**
- * Order History page: My orders for a customer, Admin › All orders for an admin (UC-002, UC-011).
- * Filters by order number; an admin can also filter by the customer who placed the order.
+ * Order History page: Admin › All orders (UC-002, UC-011).
+ * Filters by order number and by the customer who placed the order.
  */
 export default function OrderHistoryPage() {
-  const isAdmin = useSession()?.isAdmin ?? false;
   const [filter, setFilter] = useState("");
   const [customer, setCustomer] = useState("");
   const [customers, setCustomers] = useState<string[]>([]);
@@ -70,9 +68,6 @@ export default function OrderHistoryPage() {
     }
   }, []);
 
-  // Admins see who placed each order (UC-011); the API reports the customer only to admins.
-  const showCustomer = isAdmin || orders.some((order) => order.customer !== undefined);
-
   useEffect(() => {
     void loadOrders();
   }, [loadOrders]);
@@ -80,7 +75,6 @@ export default function OrderHistoryPage() {
   // The customers for the filter come from their own admin endpoint, fetched once and on their own, so a newer
   // filter never drops them.
   useEffect(() => {
-    if (!isAdmin) return;
     let ignore = false;
     void fetchCustomers()
       .then((found) => {
@@ -90,7 +84,7 @@ export default function OrderHistoryPage() {
     return () => {
       ignore = true;
     };
-  }, [isAdmin]);
+  }, []);
 
   function handleRefresh() {
     void loadOrders(filter || undefined, customer || undefined);
@@ -104,12 +98,12 @@ export default function OrderHistoryPage() {
   // The chosen customer stays offered even before the list of customers has arrived.
   const customerOptions = customer && !customers.includes(customer) ? withCustomer(customers, customer) : customers;
 
-  const columnCount = showCustomer ? 10 : 9;
+  const columnCount = 10;
 
   return (
     <AccountLayout
-      title={isAdmin ? "All orders" : "My orders"}
-      breadcrumbs={[{ label: "Home", path: "/" }, ...(isAdmin ? [{ label: "Admin" }, { label: "All orders" }] : [{ label: "My orders" }])]}
+      title="All orders"
+      breadcrumbs={[{ label: "Home", path: "/" }, { label: "Admin" }, { label: "All orders" }]}
     >
       <div className="orders-toolbar">
         <div>
@@ -121,27 +115,25 @@ export default function OrderHistoryPage() {
           )}
         </div>
         <div className="orders-filters">
-          {isAdmin && (
-            <div className="orders-filter">
-              <label htmlFor="customerFilter" className="form-label market-label">
-                Customer:
-              </label>
-              <select
-                id="customerFilter"
-                className="form-select"
-                aria-label="Customer Filter"
-                value={customer}
-                onChange={(e) => handleCustomerChange(e.target.value)}
-              >
-                <option value="">All customers</option>
-                {customerOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div className="orders-filter">
+            <label htmlFor="customerFilter" className="form-label market-label">
+              Customer:
+            </label>
+            <select
+              id="customerFilter"
+              className="form-select"
+              aria-label="Customer Filter"
+              value={customer}
+              onChange={(e) => handleCustomerChange(e.target.value)}
+            >
+              <option value="">All customers</option>
+              {customerOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="orders-filter orders-filter-wide">
             <label htmlFor="orderNumberFilter" className="form-label market-label">
               Filter by Order Number:
@@ -186,7 +178,7 @@ export default function OrderHistoryPage() {
               <thead>
                 <tr>
                   <th>Order Number</th>
-                  {showCustomer && <th>Customer</th>}
+                  <th>Customer</th>
                   <th>Order Date</th>
                   <th>SKU</th>
                   <th>Quantity</th>
@@ -210,7 +202,7 @@ export default function OrderHistoryPage() {
                       <td className="orders-cell-orderNumber">
                         <span className="order-number">{order.orderNumber}</span>
                       </td>
-                      {showCustomer && <td className="orders-cell-customer">{order.customer ?? "-"}</td>}
+                      <td className="orders-cell-customer">{order.customer ?? "-"}</td>
                       <td className="orders-cell-orderTimestamp">
                         {new Date(order.orderTimestamp).toLocaleString("en-US", {
                           timeZone: "UTC",

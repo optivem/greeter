@@ -20,20 +20,6 @@ class CancelOrderPositiveTest extends BaseAcceptanceTest {
                     .hasStatus(OrderStatus.CANCELLED);
     }
 
-    @Tag("UC-003.4")
-    @TestTemplate
-    @Channel({ChannelType.UI, ChannelType.API})
-    void adminShouldBeAbleToCancelCustomerOrder() {
-        scenario
-                .given().order()
-                    .placedByCustomer()
-                .and().loggedInAsAdmin()
-                .when().cancelOrder()
-                .then().shouldSucceed()
-                .and().order()
-                    .hasStatus(OrderStatus.CANCELLED);
-    }
-
     @Tag("UC-003.2")
     @TestTemplate
     @Channel(ChannelType.UI)

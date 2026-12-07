@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -29,20 +28,9 @@ public class OpenApiDocumentTests : IClassFixture<ShopWebApplicationFactory>
     }
 
     [Fact]
-    public async Task OpenApiDocumentNeedsAnAuthenticatedCaller()
-    {
-        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-
-        var response = await client.GetAsync("/v3/api-docs");
-
-        Assert.NotEqual(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    [Fact]
     public async Task OpenApiDocumentDescribesTheApi()
     {
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _factory.CreateToken("CUSTOMER"));
 
         var response = await client.GetAsync("/v3/api-docs");
 

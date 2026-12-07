@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -13,7 +12,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.mycompany.mygreeter.backend.api.controller.OrderController;
-import com.mycompany.mygreeter.backend.config.ProblemDetailSecurityHandlers;
 import com.mycompany.mygreeter.backend.config.SecurityConfig;
 import com.mycompany.mygreeter.backend.core.dtos.BrowseOrderHistoryResponse;
 import com.mycompany.mygreeter.backend.core.dtos.PlaceOrderResponse;
@@ -29,13 +27,8 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.MockMvcBuilderCustomizer;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -45,22 +38,8 @@ import org.springframework.test.web.servlet.MockMvc;
 // an internal seam, not an external system.
 @WebMvcTest(OrderController.class)
 @ActiveProfiles("test")
-@Import({SecurityConfig.class, ProblemDetailSecurityHandlers.class, IdempotentOrderService.class,
-    OrderControllerIntegrationTest.AdminRequests.class})
+@Import({SecurityConfig.class, IdempotentOrderService.class})
 class OrderControllerIntegrationTest {
-
-    /** Every request runs as a user holding both roles (to place and to administer); authorization has its own tests. */
-    @TestConfiguration
-    static class AdminRequests {
-        @Bean
-        MockMvcBuilderCustomizer adminByDefault() {
-            return builder -> builder.defaultRequest(get("/").with(jwt().authorities(
-                new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("ROLE_CUSTOMER"))));
-        }
-    }
-
-    @MockitoBean
-    private JwtDecoder jwtDecoder;
 
     @Autowired
     private MockMvc mockMvc;

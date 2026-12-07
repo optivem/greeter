@@ -14,10 +14,9 @@ public class ThenCouponImpl<R, V extends ResponseVerification<R>>
     public ThenCouponImpl(UseCaseDsl app, ExecutionResultContext executionResult, String couponCode, V successVerification) {
         super(app, executionResult, successVerification);
         this.couponCode = couponCode;
-        // Only an admin can browse the coupons, whoever the scenario acts as (e.g. the customer who checked out).
-        this.verification = app.actingAs(app.admin(), () -> app.myGreeter().browseCoupons()
+        this.verification = app.myGreeter().browseCoupons()
                 .execute()
-                .shouldSucceed());
+                .shouldSucceed();
 
         verification.hasCouponWithCode(couponCode);
     }

@@ -4,8 +4,6 @@ import com.mycompany.mygreeter.testkit.driver.port.dtos.error.SystemError;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCatalogRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCatalogResponse;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCouponsRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCustomersRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCustomersResponse;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseOrderHistoryRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseOrderHistoryResponse;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.BrowseCouponsResponse;
@@ -27,8 +25,6 @@ import com.mycompany.mygreeter.testkit.driver.port.dtos.PublishCouponRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.PublishCouponResponse;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewOrderRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewOrderResponse;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.SignUpRequest;
-import com.mycompany.mygreeter.testkit.driver.port.dtos.SignUpResponse;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.UpdateProfileRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewProfileRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewProfileResponse;
@@ -36,7 +32,7 @@ import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewProductRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.ViewProductResponse;
 import com.mycompany.mygreeter.testkit.common.Result;
 
-public interface MyGreeterDriver extends AutoCloseable, ActingUserSelector {
+public interface MyGreeterDriver extends AutoCloseable {
     Result<GoToMyGreeterResponse, SystemError> goToMyGreeter(GoToMyGreeterRequest request);
 
     Result<PlaceOrderResponse, SystemError> placeOrder(PlaceOrderRequest request);
@@ -49,9 +45,6 @@ public interface MyGreeterDriver extends AutoCloseable, ActingUserSelector {
 
     Result<BrowseOrderHistoryResponse, SystemError> browseOrderHistory(BrowseOrderHistoryRequest request);
 
-    /** The customers who have placed orders (admin only); the UI offers them only inside the order history. */
-    Result<BrowseCustomersResponse, SystemError> browseCustomers(BrowseCustomersRequest request);
-
     Result<PublishCouponResponse, SystemError> publishCoupon(PublishCouponRequest request);
 
     Result<BrowseCouponsResponse, SystemError> browseCoupons(BrowseCouponsRequest request);
@@ -59,12 +52,6 @@ public interface MyGreeterDriver extends AutoCloseable, ActingUserSelector {
     Result<ViewProfileResponse, SystemError> viewProfile(ViewProfileRequest request);
 
     Result<ViewProfileResponse, SystemError> updateProfile(UpdateProfileRequest request);
-
-    /**
-     * A visitor signs up (UC-013) through the shop's "Sign up" link and the identity provider's registration form,
-     * creating the request's account (UI only).
-     */
-    Result<SignUpResponse, SystemError> signUp(SignUpRequest request);
 
     Result<BrowseCatalogResponse, SystemError> browseCatalog(BrowseCatalogRequest request);
 

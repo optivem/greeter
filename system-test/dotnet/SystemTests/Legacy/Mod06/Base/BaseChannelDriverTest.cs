@@ -64,11 +64,11 @@ public abstract class BaseChannelDriverTest : BaseConfigurableTest, IAsyncLifeti
 
         if (channelType == ChannelType.UI)
         {
-            return await MyGreeterUiDriver.CreateAsync(configuration.MyGreeterUiBaseUrl, configuration.KeycloakBaseUrl);
+            return await MyGreeterUiDriver.CreateAsync(configuration.MyGreeterUiBaseUrl);
         }
         else if (channelType == ChannelType.API)
         {
-            return new MyGreeterApiDriver(configuration.MyGreeterApiBaseUrl, configuration.KeycloakBaseUrl);
+            return new MyGreeterApiDriver(configuration.MyGreeterApiBaseUrl);
         }
         else
         {

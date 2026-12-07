@@ -34,8 +34,6 @@ public class ManageCartRequest
     /// <summary>Leaves the site and comes back in the same browser.</summary>
     public const string Revisit = "revisit";
 
-    /// <summary>Signs in as the customer from the header.</summary>
-    public const string SignIn = "sign-in";
 
     public List<CartLineDto>? CartLines { get; set; }
 

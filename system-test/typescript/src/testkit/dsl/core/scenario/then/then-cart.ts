@@ -198,10 +198,6 @@ export class ThenCart implements PromiseLike<void> {
     return this.add(() => this.stage._checkAccessibility());
   }
 
-  didNotAskToSignIn(): this {
-    return this.add((v) => void v.notAskedToSignIn());
-  }
-
   then<TResult1 = void, TResult2 = never>(
     onfulfilled?: ((value: void) => TResult1 | PromiseLike<TResult1>) | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,

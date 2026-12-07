@@ -112,10 +112,9 @@ export class ThenCheckoutResultStage implements PromiseLike<void> {
     return result.value;
   }
 
-  /** Only an admin can browse the coupons, whoever the scenario acts as (here the customer who checked out). */
   async _coupon(couponCode: string): Promise<BrowseCouponItem> {
     const resolvedCouponCode = this.useCaseContext.getParamValue(couponCode);
-    const result = await this.app.actingAs(await this.app.scenarioAdmin(), () => this.app.myGreeter().browseCoupons({}));
+    const result = await this.app.myGreeter().browseCoupons({});
     expect(result.success, JSON.stringify(result)).toBe(true);
     if (!result.success) throw new Error('The coupons could not be browsed');
     const coupon = result.value.coupons.find((c) => c.code === resolvedCouponCode);

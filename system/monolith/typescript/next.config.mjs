@@ -1,7 +1,6 @@
 // Same-origin only (B-PRG 4.3, the twin of the Java and .NET monoliths' policy). The layout carries inline scripts
 // and style attributes, hence 'unsafe-inline'; everything the pages load (Bootstrap, the self-hosted font, images) is
-// served from this app. form-action is left out on purpose: browsers apply it to the redirect to Keycloak that
-// follows the logout form. `next dev` also needs 'unsafe-eval' (React Refresh); production builds do not.
+// served from this app. `next dev` also needs 'unsafe-eval' (React Refresh); production builds do not.
 const scriptSrc =
   process.env.NODE_ENV === "production" ? "'self' 'unsafe-inline'" : "'self' 'unsafe-inline' 'unsafe-eval'";
 

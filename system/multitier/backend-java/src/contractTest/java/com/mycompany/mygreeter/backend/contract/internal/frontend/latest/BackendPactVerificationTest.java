@@ -7,7 +7,6 @@ import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
 import au.com.dius.pact.provider.junitsupport.loader.PactFolder;
 import com.mycompany.mygreeter.backend.BaseComponentTest;
-import com.mycompany.mygreeter.backend.backendtest.configuration.TestAuthConfiguration;
 import com.mycompany.mygreeter.backend.core.entities.Coupon;
 import com.mycompany.mygreeter.backend.core.entities.Order;
 import com.mycompany.mygreeter.backend.core.entities.OrderStatus;
@@ -34,15 +33,7 @@ class BackendPactVerificationTest extends BaseComponentTest {
     void setTarget(PactVerificationContext context) {
         context.setTarget(new HttpTestTarget("localhost", port, "", () -> provider -> HttpClients.custom()
             .disableRedirectHandling()
-            .addRequestInterceptorFirst((request, entity, httpContext) ->
-                request.setHeader("Authorization", "Bearer " + tokenFor(request.getMethod(), request.getPath())))
             .build()));
-    }
-
-    /** Placing an order is customer-only; every other interaction runs as an admin. */
-    private static String tokenFor(String method, String path) {
-        var placesOrder = "POST".equals(method) && "/api/orders".equals(path);
-        return placesOrder ? TestAuthConfiguration.CUSTOMER_TOKEN : TestAuthConfiguration.ADMIN_TOKEN;
     }
 
     @TestTemplate

@@ -15,7 +15,7 @@ import type { CouponService } from './coupon.service';
 import { IdempotencyKeyStore } from './idempotency-key.store';
 import { IdempotencyKey } from '../entities/idempotency-key.entity';
 import { QueryFailedError } from 'typeorm';
-import type { CurrentUser } from '../../auth/current-user';
+import type { CurrentUser } from '../current-user';
 
 const CUSTOMER: CurrentUser = {
   subject: 'sub-customer',

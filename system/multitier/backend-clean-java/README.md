@@ -38,16 +38,13 @@ The whole commit-stage gate, which is what CI runs and what to run before commit
 
 ## No authentication, by design
 
-This variant deliberately models **no authentication or authorization**: there is no Spring
-Security, no Keycloak, and no role checks. Endpoints that are admin-only or owner-only in
-[`../backend-java`](../backend-java) (for example `POST /api/orders/{n}/deliver` and
-`POST /api/admin/orders/sweep-deliveries`) are open to any caller here. The variant exists to teach
-the clean-architecture refactor of the order/coupon logic, and security would add a cross-cutting
-adapter that says nothing about that refactor. It has no system-test stack, so no system test
-reaches it. `GET /api/admin/customers` is served (the frontend's pact requires it) but is open too,
-and **always empty** for this variant's own data: with no authentication there is no customer, so
-the orders it places never fill `orders.owner_name`. It lists a customer only if a backend with
-authentication wrote one to that shared column.
+Like every backend of this repo, this variant has **no authentication or authorization**: there is no
+Spring Security and no role checks, so every endpoint is open to any caller. The variant exists to
+teach the clean-architecture refactor of the order/coupon logic, and security would add a
+cross-cutting adapter that says nothing about that refactor. It has no system-test stack, so no
+system test reaches it. `GET /api/admin/customers` is served (the frontend's pact requires it) and is
+**always empty** for this variant's own data: there is no customer, so the orders it places never fill
+`orders.owner_name`.
 
 Do not deploy it anywhere reachable: it is a teaching variant, not a production backend.
 

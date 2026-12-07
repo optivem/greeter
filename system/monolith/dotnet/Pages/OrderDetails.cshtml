@@ -3,7 +3,7 @@
 @using MyCompany.MyGreeter.Monolith.Pages.Storefront
 @{
     // Only an admin is offered Deliver Order (UC-012 BR-3).
-    var isAdmin = User.IsInRole("ADMIN");
+    var isAdmin = true;
     ViewData["Title"] = "Order Details";
     Layout = "_AccountLayout";
 }

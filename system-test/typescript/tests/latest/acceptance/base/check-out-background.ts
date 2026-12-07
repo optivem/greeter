@@ -66,7 +66,7 @@ export function givenTheCatalogAndTaxRates(scenario: ScenarioDsl): GivenCountry 
         .withTaxRate('0.20');
 }
 
-/** Given the background, the user is logged in as a customer whose saved shipping address is this one. */
+/** Given the background, the customer's saved shipping address is this one. */
 export function givenTheCatalogAndSavedAddress(scenario: ScenarioDsl, address: Address): GivenStage {
     return givenTheCatalogAndTaxRates(scenario)
         .and()
@@ -77,7 +77,5 @@ export function givenTheCatalogAndSavedAddress(scenario: ScenarioDsl, address: A
         .withPostalCode(address.postalCode)
         .withCity(address.city)
         .withCountry(address.country)
-        .savedByCustomer()
-        .and()
-        .loggedInAsCustomer();
+        .and();
 }

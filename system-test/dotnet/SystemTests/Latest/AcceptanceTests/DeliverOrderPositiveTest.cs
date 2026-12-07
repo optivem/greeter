@@ -13,22 +13,7 @@ public class DeliverOrderPositiveTest : BaseAcceptanceTest
     public async Task ShouldHaveDeliveredStatusWhenDelivered(Channel channel)
     {
         await Scenario(channel)
-            .Given().Order().PlacedByCustomer()
-            .And().LoggedInAsAdmin()
-            .When().DeliverOrder()
-            .Then().ShouldSucceed()
-            .And().Order()
-            .HasStatus(OrderStatus.Delivered);
-    }
-
-    [Theory]
-    [ChannelData(ChannelType.UI, ChannelType.API)]
-    [Trait("tag", "UC-012.3")]
-    public async Task AdminShouldBeAbleToDeliverAnotherCustomersOrder(Channel channel)
-    {
-        await Scenario(channel)
-            .Given().Order().PlacedByCustomer("B")
-            .And().LoggedInAsAdmin()
+            .Given().Order()
             .When().DeliverOrder()
             .Then().ShouldSucceed()
             .And().Order()
@@ -41,8 +26,7 @@ public class DeliverOrderPositiveTest : BaseAcceptanceTest
     public async Task ShouldOfferToDeliverAPlacedOrder(Channel channel)
     {
         await Scenario(channel)
-            .Given().Order().PlacedByCustomer()
-            .And().LoggedInAsAdmin()
+            .Given().Order()
             .When().ViewOrder()
             .Then().ShouldSucceed()
             .And().Order()

@@ -21,7 +21,6 @@ export class CheckOut extends BaseMyGreeterUseCase<CheckOutResponse, CheckOutVer
   private readonly _cartLines: CartLineEntry[] = [];
   private _continueSession: boolean | null = null;
   private _entry = OPEN;
-  private _signIn: boolean | null = null;
   private _shippingAddress: ShippingAddress | null = null;
   private _saveAsDefault: boolean | null = null;
   private _couponCodeAlias: string | null = null;
@@ -45,11 +44,6 @@ export class CheckOut extends BaseMyGreeterUseCase<CheckOutResponse, CheckOutVer
 
   proceedFromCart(): this {
     this._entry = PROCEED_FROM_CART;
-    return this;
-  }
-
-  signIn(): this {
-    this._signIn = true;
     return this;
   }
 
@@ -83,7 +77,6 @@ export class CheckOut extends BaseMyGreeterUseCase<CheckOutResponse, CheckOutVer
       })),
       continueSession: this._continueSession,
       entry: this._entry,
-      signIn: this._signIn,
       shippingAddress: this._shippingAddress,
       saveAsDefault: this._saveAsDefault,
       couponCode: this._couponCodeAlias === null ? null : this.context.getParamValue(this._couponCodeAlias),

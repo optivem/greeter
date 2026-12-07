@@ -1,6 +1,5 @@
 package com.mycompany.mygreeter.backend.config;
 
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
@@ -35,25 +34,12 @@ public class ProductionConfigGuard {
         if (isBlank(dbPassword) || TEST_DB_PASSWORD.equals(dbPassword)) {
             problems.add("POSTGRES_DB_PASSWORD is missing or the test default");
         }
-        var issuer = property.apply("auth.issuer-uri");
-        if (isBlank(issuer) || isLocalhost(issuer)) {
-            problems.add("AUTH_ISSUER_URI is missing or points at localhost");
-        }
         // B-PRG 2.3: production reads the local system clock; the external (stub) clock exists so tests control "now".
         var externalSystemMode = property.apply("external.system-mode");
         if (externalSystemMode != null && !REAL_MODE.equals(externalSystemMode)) {
             problems.add("EXTERNAL_SYSTEM_MODE is not real (prod reads the local clock; the stub clock is for test and pipeline stacks)");
         }
         return problems;
-    }
-
-    static boolean isLocalhost(String uri) {
-        try {
-            var host = URI.create(uri).getHost();
-            return host == null || host.equals("localhost") || host.equals("127.0.0.1");
-        } catch (IllegalArgumentException e) {
-            return true;
-        }
     }
 
     private static boolean isBlank(String value) {

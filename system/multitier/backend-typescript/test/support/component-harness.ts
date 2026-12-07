@@ -15,7 +15,6 @@ import { Coupon } from '../../src/core/entities/coupon.entity';
 import { IdempotencyKey } from '../../src/core/entities/idempotency-key.entity';
 import { CustomerProfile } from '../../src/core/entities/customer-profile.entity';
 import { applyMigrations } from './migrations';
-import { TEST_AUDIENCE, TEST_ISSUER, TestIdp } from './test-idp';
 import request from 'supertest';
 
 /**
@@ -83,8 +82,6 @@ export class ComponentHarness {
   private readonly erp = new StubServer();
   private readonly tax = new StubServer();
   private readonly clock = new StubServer();
-  readonly idp = new TestIdp();
-  adminToken = '';
 
   async start(): Promise<void> {
     this.postgres = await new PostgreSqlContainer('postgres:16-alpine')
@@ -93,13 +90,7 @@ export class ComponentHarness {
       .withPassword('app')
       .start();
 
-    await Promise.all([
-      this.erp.start(),
-      this.tax.start(),
-      this.clock.start(),
-      this.idp.start(),
-    ]);
-    this.adminToken = await this.idp.adminToken();
+    await Promise.all([this.erp.start(), this.tax.start(), this.clock.start()]);
 
     await applyMigrations(this.postgres);
 
@@ -115,9 +106,6 @@ export class ComponentHarness {
       TAX_API_URL: this.tax.url,
       CLOCK_API_URL: this.clock.url,
       EXTERNAL_SYSTEM_MODE: 'stub',
-      AUTH_ISSUER_URI: TEST_ISSUER,
-      AUTH_JWK_SET_URI: this.idp.jwkSetUri,
-      AUTH_AUDIENCE: TEST_AUDIENCE,
     };
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(ConfigService)
@@ -143,12 +131,7 @@ export class ComponentHarness {
 
   async stop(): Promise<void> {
     await this.app.close();
-    await Promise.all([
-      this.erp.stop(),
-      this.tax.stop(),
-      this.clock.stop(),
-      this.idp.stop(),
-    ]);
+    await Promise.all([this.erp.stop(), this.tax.stop(), this.clock.stop()]);
     await this.postgres.stop();
   }
 
@@ -167,18 +150,9 @@ export class ComponentHarness {
     return `http://127.0.0.1:${this.port}`;
   }
 
-  /** A client that calls the API as an admin, for tests that are not about authorization. */
-  adminApi() {
-    return request
-      .agent(this.httpServer())
-      .set('Authorization', `Bearer ${this.adminToken}`);
-  }
-
-  /** A client that calls the API as the given customer (a distinct subject per name). */
-  async customerApi(subject = 'customer-a') {
-    return request
-      .agent(this.httpServer())
-      .set('Authorization', `Bearer ${await this.idp.customerToken(subject)}`);
+  /** A client that calls the API; there is no sign-in, so every call is made by the public caller. */
+  api() {
+    return request.agent(this.httpServer());
   }
 
   httpServer(): http.Server {
