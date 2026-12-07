@@ -11,10 +11,8 @@ import {
 import type { Response } from 'express';
 import { trace } from '@opentelemetry/api';
 import { ValidationException } from '../../core/exceptions/validation.exception';
-import { NotExistValidationException } from '../../core/exceptions/not-exist-validation.exception';
-import { ConcurrentModificationException } from '../../core/exceptions/concurrent-modification.exception';
-import { ErpUnavailableException } from '../../core/exceptions/erp-unavailable.exception';
-import { RequestValidationException } from './request-validation.exception';
+import { UnknownUserException } from '../../core/exceptions/unknown-user.exception';
+import { JsonPlaceholderUnavailableException } from '../../core/exceptions/jsonplaceholder-unavailable.exception';
 
 // Types are built from one short base so line widths (and thus Prettier's
 // wrapping) do not depend on the company name substituted at scaffold time.
@@ -22,7 +20,6 @@ const PROBLEM_TYPE_BASE_URI = 'https://api.my-company.example/errors';
 const VALIDATION_ERROR_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/validation-error`;
 const RESOURCE_NOT_FOUND_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/resource-not-found`;
 const BAD_REQUEST_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/bad-request`;
-const CONFLICT_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/conflict`;
 const UNAUTHORIZED_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/unauthorized`;
 const FORBIDDEN_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/forbidden`;
 const INTERNAL_SERVER_ERROR_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/internal-server-error`;
@@ -31,11 +28,11 @@ const SERVICE_UNAVAILABLE_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/service-unavailab
 // strings, stack fragments), so the client gets a generic detail instead.
 const GENERAL_ERROR_DETAIL =
   'An unexpected error occurred. Please try again later.';
-// The ERP failure details (URL, status, body) are logged server-side only.
-const ERP_UNAVAILABLE_DETAIL =
-  "Product information can't be retrieved right now";
-// Matches the ERP circuit breaker's default half-open delay (EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS).
-const ERP_RETRY_AFTER_SECONDS = '10';
+// The JSONPlaceholder failure details (URL, status, body) are logged server-side only.
+const USER_DIRECTORY_UNAVAILABLE_DETAIL =
+  "User information can't be retrieved right now";
+// Matches the JSONPlaceholder circuit breaker's default half-open delay (EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS).
+const RETRY_AFTER_SECONDS = '10';
 
 /**
  * The active span's trace id as `traceId`, so an error a user reports can be found in the logs (logged
@@ -54,16 +51,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
 
-    if (exception instanceof RequestValidationException) {
-      this.handleRequestValidationException(exception, response);
-    } else if (exception instanceof NotExistValidationException) {
-      this.handleNotExistValidationException(exception, response);
+    if (exception instanceof UnknownUserException) {
+      this.handleUnknownUserException(exception, response);
     } else if (exception instanceof ValidationException) {
       this.handleValidationException(exception, response);
-    } else if (exception instanceof ErpUnavailableException) {
-      this.handleErpUnavailableException(exception, response);
-    } else if (exception instanceof ConcurrentModificationException) {
-      this.handleConflictException(exception, response);
+    } else if (exception instanceof JsonPlaceholderUnavailableException) {
+      this.handleJsonPlaceholderUnavailableException(exception, response);
     } else if (exception instanceof UnauthorizedException) {
       this.handleUnauthorizedException(response);
     } else if (exception instanceof ForbiddenException) {
@@ -105,24 +98,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
   }
 
-  private handleRequestValidationException(
-    ex: RequestValidationException,
-    response: Response,
-  ) {
-    const body = {
-      type: VALIDATION_ERROR_TYPE_URI,
-      title: 'Validation Error',
-      status: 422,
-      detail: ex.message,
-      timestamp: new Date().toISOString(),
-      ...traceIdField(),
-      errors: ex.fieldErrors,
-    };
-    response.status(422).type('application/problem+json').json(body);
-  }
-
-  private handleNotExistValidationException(
-    ex: NotExistValidationException,
+  private handleUnknownUserException(
+    ex: UnknownUserException,
     response: Response,
   ) {
     const body = {
@@ -136,40 +113,25 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     response.status(404).type('application/problem+json').json(body);
   }
 
-  private handleErpUnavailableException(
-    ex: ErpUnavailableException,
+  private handleJsonPlaceholderUnavailableException(
+    ex: JsonPlaceholderUnavailableException,
     response: Response,
   ) {
-    this.logger.error('ERP unavailable', ex.stack);
+    this.logger.error('JSONPlaceholder unavailable', ex.stack);
 
     const body = {
       type: SERVICE_UNAVAILABLE_TYPE_URI,
       title: 'Service Unavailable',
       status: 503,
-      detail: ERP_UNAVAILABLE_DETAIL,
+      detail: USER_DIRECTORY_UNAVAILABLE_DETAIL,
       timestamp: new Date().toISOString(),
       ...traceIdField(),
     };
     response
       .status(503)
-      .set('Retry-After', ERP_RETRY_AFTER_SECONDS)
+      .set('Retry-After', RETRY_AFTER_SECONDS)
       .type('application/problem+json')
       .json(body);
-  }
-
-  private handleConflictException(
-    ex: ConcurrentModificationException,
-    response: Response,
-  ) {
-    const body = {
-      type: CONFLICT_TYPE_URI,
-      title: 'Conflict',
-      status: 409,
-      detail: 'The resource was modified concurrently, please retry',
-      timestamp: new Date().toISOString(),
-      ...traceIdField(),
-    };
-    response.status(409).type('application/problem+json').json(body);
   }
 
   private handleUnauthorizedException(response: Response) {

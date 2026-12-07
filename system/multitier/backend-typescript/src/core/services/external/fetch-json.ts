@@ -46,58 +46,6 @@ export async function fetchJson<T extends object>(
   return instance;
 }
 
-// GETs a JSON array and validates every element against the element class's decorators.
-export async function fetchJsonArray<T extends object>(
-  url: string,
-  elementType: ClassConstructor<T>,
-  signal: AbortSignal,
-): Promise<T[]> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) {
-    throw new HttpStatusError(url, response.status, await response.text());
-  }
-
-  const body: unknown = await response.json();
-  if (!Array.isArray(body)) {
-    throw new MalformedResponseError(url, 'expected a JSON array');
-  }
-  const instances: T[] = [];
-  for (const element of body) {
-    if (typeof element !== 'object' || element === null) {
-      throw new MalformedResponseError(
-        url,
-        'expected an array of JSON objects',
-      );
-    }
-    const instance = plainToInstance(elementType, element as object);
-    const errors = await validate(instance);
-    if (errors.length > 0) {
-      const detail = errors
-        .flatMap((error) => Object.values(error.constraints ?? {}))
-        .join('; ');
-      throw new MalformedResponseError(url, detail);
-    }
-    instances.push(instance);
-  }
-  return instances;
-}
-
-// GETs a binary body (e.g. an image) with its content type.
-export async function fetchBinary(
-  url: string,
-  signal: AbortSignal,
-): Promise<{ content: Buffer; contentType: string }> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) {
-    throw new HttpStatusError(url, response.status, await response.text());
-  }
-  return {
-    content: Buffer.from(await response.arrayBuffer()),
-    contentType:
-      response.headers.get('content-type') ?? 'application/octet-stream',
-  };
-}
-
 export function isNotFound(error: unknown): boolean {
   return error instanceof HttpStatusError && error.status === 404;
 }

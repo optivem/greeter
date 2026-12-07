@@ -1,34 +1,16 @@
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyGreeter.Backend.Api.Security;
-using MyCompany.MyGreeter.Backend.Data;
+using System.Net;
+using System.Text.Json;
 using Xunit;
 
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
-public class BackendApplicationTests : IClassFixture<WebApplicationFactory<Program>>
+public class BackendApplicationTests : IClassFixture<ShopWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly ShopWebApplicationFactory _factory;
 
-    public BackendApplicationTests(WebApplicationFactory<Program> factory)
+    public BackendApplicationTests(ShopWebApplicationFactory factory)
     {
-        _factory = factory.WithWebHostBuilder(builder =>
-        {
-            builder.ConfigureServices(services =>
-            {
-                var descriptor = services.SingleOrDefault(
-                    d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
-                if (descriptor != null)
-                    services.Remove(descriptor);
-                services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-
-                services.AddDbContext<AppDbContext>(options =>
-                    options.UseInMemoryDatabase("TestDb"));
-            });
-        });
+        _factory = factory;
     }
 
     [Fact]
@@ -40,15 +22,58 @@ public class BackendApplicationTests : IClassFixture<WebApplicationFactory<Progr
     }
 
     [Fact]
-    public async Task Responses_CarryTheSecurityHeaders()
+    public async Task LivenessAndReadinessProbesArePublicAndShowNoDetails()
     {
         var client = _factory.CreateClient();
-        var response = await client.GetAsync("/health");
-        Assert.Equal(SecurityHeaders.ContentSecurityPolicy,
-            response.Headers.GetValues("Content-Security-Policy").Single());
-        Assert.Equal("strict-origin-when-cross-origin", response.Headers.GetValues("Referrer-Policy").Single());
-        Assert.Equal("max-age=31536000", response.Headers.GetValues("Strict-Transport-Security").Single());
-        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
-        Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+
+        foreach (var path in new[] { "/livez", "/readyz" })
+        {
+            var response = await client.GetAsync(path);
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.Equal("UP", body.RootElement.GetProperty("status").GetString());
+            Assert.False(body.RootElement.TryGetProperty("components", out _));
+        }
+    }
+
+    [Fact]
+    public async Task GreetsTheUserByName()
+    {
+        _factory.JsonPlaceholder.WithUser("1", "Leanne Graham");
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/greetings/1");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("Hello, Leanne Graham!", body.RootElement.GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task AnswersNotFoundForAnUnknownUser()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/greetings/9999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("User with id 9999 does not exist", body.RootElement.GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task RejectsAUserIdThatIsNotANumber()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/greetings/abc");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("The request contains one or more validation errors", body.RootElement.GetProperty("detail").GetString());
+        var error = body.RootElement.GetProperty("errors")[0];
+        Assert.Equal("userId", error.GetProperty("field").GetString());
+        Assert.Equal("User id must be a positive integer", error.GetProperty("message").GetString());
     }
 }

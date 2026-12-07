@@ -33,7 +33,7 @@ if (nonEmpty(process.env.OTEL_EXPORTER_OTLP_ENDPOINT) !== undefined) {
       new BatchLogRecordProcessor({ exporter: new OTLPLogExporter() }),
     ],
     // Server spans (http/express/nest), DB spans (pg), and client spans + W3C traceparent on the
-    // outbound fetch calls to ERP/Clock/Tax (Node's fetch is undici).
+    // outbound fetch calls to JSONPlaceholder (Node's fetch is undici).
     instrumentations: [
       new HttpInstrumentation(),
       new ExpressInstrumentation(),

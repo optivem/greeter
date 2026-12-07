@@ -12,8 +12,8 @@ import {
 } from '../../core/services/status.service';
 
 /**
- * Public, component-detail-free status of one part of the system, polled by the storefront's
- * wake-up dialog: 200 {"status":"UP"} or 503 {"status":"DOWN"} (see route-policy.ts).
+ * Public, component-detail-free status of one part of the system, polled by the frontend's
+ * wake-up screen: 200 {"status":"UP"} or 503 {"status":"DOWN"}.
  */
 @Controller('api/status')
 export class StatusController {

@@ -1,30 +1,14 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { HealthController } from './api/controller/health.controller';
-import { OrderController } from './api/controller/order.controller';
-import { CouponController } from './api/controller/coupon.controller';
-import { ProductController } from './api/controller/product.controller';
-import { AdminController } from './api/controller/admin.controller';
-import { ProfileController } from './api/controller/profile.controller';
+import { GreetingController } from './api/controller/greeting.controller';
 import { StatusController } from './api/controller/status.controller';
 import { OpenApiController } from './api/controller/openapi.controller';
-import { OrderService } from './core/services/order.service';
-import { ProductService } from './core/services/product.service';
-import { CouponService } from './core/services/coupon.service';
+import { GreetingService } from './core/services/greeting.service';
 import { StatusService } from './core/services/status.service';
-import { ProfileService } from './core/services/profile.service';
-import { ErpGateway } from './core/services/external/erp.gateway';
-import { ClockGateway } from './core/services/external/clock.gateway';
-import { TaxGateway } from './core/services/external/tax.gateway';
-import { Order } from './core/entities/order.entity';
-import { Coupon } from './core/entities/coupon.entity';
-import { IdempotencyKey } from './core/entities/idempotency-key.entity';
-import { CustomerProfile } from './core/entities/customer-profile.entity';
-import { IdempotencyKeyStore } from './core/services/idempotency-key.store';
-import { IdempotencyKeyPurge } from './core/services/idempotency-key.purge';
+import { JsonPlaceholderGateway } from './core/services/external/jsonplaceholder.gateway';
+import { Greeting } from './core/entities/greeting.entity';
 
 // Environment values are strings; a port that is not a number fails at startup, not on first connect.
 function parsePort(value: string): number {
@@ -63,37 +47,20 @@ function parsePort(value: string): number {
           database,
           username,
           password,
-          entities: [Order, Coupon, IdempotencyKey, CustomerProfile],
+          entities: [Greeting],
           synchronize: false,
           logging: configService.get<string>('NODE_ENV') !== 'production',
         };
       },
     }),
-    TypeOrmModule.forFeature([Order, Coupon, IdempotencyKey, CustomerProfile]),
+    TypeOrmModule.forFeature([Greeting]),
   ],
   controllers: [
-    AppController,
     HealthController,
     StatusController,
-    OrderController,
-    CouponController,
-    AdminController,
-    ProductController,
-    ProfileController,
+    GreetingController,
     OpenApiController,
   ],
-  providers: [
-    AppService,
-    OrderService,
-    CouponService,
-    ProductService,
-    ProfileService,
-    StatusService,
-    IdempotencyKeyStore,
-    IdempotencyKeyPurge,
-    ErpGateway,
-    ClockGateway,
-    TaxGateway,
-  ],
+  providers: [GreetingService, StatusService, JsonPlaceholderGateway],
 })
 export class AppModule {}

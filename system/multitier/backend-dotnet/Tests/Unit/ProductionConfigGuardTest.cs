@@ -12,46 +12,21 @@ public class ProductionConfigGuardTest
             .Build();
 
     [Fact]
-    public void OnlyAppProfileProdIsTheProdProfile()
-    {
-        Assert.True(ProductionConfigGuard.IsProdProfile(Config(("APP_PROFILE", "prod"))));
-        Assert.False(ProductionConfigGuard.IsProdProfile(Config(("APP_PROFILE", "dev"))));
-        Assert.False(ProductionConfigGuard.IsProdProfile(Config()));
-    }
-
-    [Fact]
-    public void RejectsTheStubClockButAcceptsRealMode()
-    {
-        Assert.Contains("EXTERNAL_SYSTEM_MODE is not real (prod reads the local clock; the stub clock is for test and pipeline stacks)",
-            ProductionConfigGuard.Problems(Config(("EXTERNAL_SYSTEM_MODE", "stub"))));
-        Assert.DoesNotContain(ProductionConfigGuard.Problems(Config(("EXTERNAL_SYSTEM_MODE", "real"))),
-            problem => problem.StartsWith("EXTERNAL_SYSTEM_MODE"));
-    }
-
-    [Fact]
     public void AcceptsRealValues()
     {
-        var config = Config(("POSTGRES_DB_PASSWORD", "s3cret"));
-
-        Assert.Empty(ProductionConfigGuard.Problems(config));
+        Assert.Empty(ProductionConfigGuard.Problems(Config(("POSTGRES_DB_PASSWORD", "s3cret"))));
     }
 
     [Fact]
-    public void RejectsTestDefaultsAndMissingValues()
+    public void RejectsTestDefaults()
     {
-        var config = Config(("POSTGRES_DB_PASSWORD", "app"));
-
-        Assert.Equal(
-            ["POSTGRES_DB_PASSWORD is missing or the test default"],
-            ProductionConfigGuard.Problems(config));
+        Assert.Equal(["POSTGRES_DB_PASSWORD is missing or the test default"],
+            ProductionConfigGuard.Problems(Config(("POSTGRES_DB_PASSWORD", "app"))));
     }
 
     [Fact]
-    public void OnlyChecksUnderTheProdProfile()
+    public void RejectsMissingValues()
     {
-        ProductionConfigGuard.EnsureSafeForProduction(Config(("POSTGRES_DB_PASSWORD", "app")));
-
-        Assert.Throws<InvalidOperationException>(() =>
-            ProductionConfigGuard.EnsureSafeForProduction(Config(("APP_PROFILE", "prod"), ("POSTGRES_DB_PASSWORD", "app"))));
+        Assert.Single(ProductionConfigGuard.Problems(Config()));
     }
 }

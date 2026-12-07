@@ -1,6 +1,5 @@
 export const PROFILE_VARIABLE = 'APP_PROFILE';
 export const PROD_PROFILE = 'prod';
-export const REAL_MODE = 'real';
 export const TEST_DB_PASSWORD = 'app';
 
 type Env = Record<string, string | undefined>;
@@ -20,13 +19,6 @@ export function productionConfigProblems(env: Env): string[] {
   const dbPassword = env.POSTGRES_DB_PASSWORD;
   if (isBlank(dbPassword) || dbPassword === TEST_DB_PASSWORD) {
     problems.push('POSTGRES_DB_PASSWORD is missing or the test default');
-  }
-  // B-PRG 2.3: production reads the local system clock; the external (stub) clock exists so tests control "now".
-  const externalSystemMode = env.EXTERNAL_SYSTEM_MODE;
-  if (externalSystemMode !== undefined && externalSystemMode !== REAL_MODE) {
-    problems.push(
-      'EXTERNAL_SYSTEM_MODE is not real (prod reads the local clock; the stub clock is for test and pipeline stacks)',
-    );
   }
   return problems;
 }

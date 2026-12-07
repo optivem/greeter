@@ -6,18 +6,16 @@ using Polly;
 namespace MyCompany.MyGreeter.Backend.Api.Resilience;
 
 /// <summary>
-/// Outbound calls to the ERP, Clock and Tax systems go through typed HttpClients wrapped in a
+/// Outbound calls to JSONPlaceholder go through a typed HttpClient wrapped in a
 /// resilience pipeline: retry (idempotent GETs only) → circuit breaker (one per external system)
-/// → per-attempt timeout. Values come from <c>Resilience:{Erp|Clock|Tax}:*</c> in appsettings.
-/// There is deliberately no fallback: a guessed price would be a money-correctness bug.
+/// → per-attempt timeout. Values come from <c>Resilience:JsonPlaceholder:*</c> in appsettings.
+/// There is deliberately no fallback: a guessed name would be a wrong greeting.
 /// </summary>
 public static class ResilienceExtensions
 {
     public static IServiceCollection AddShopExternalSystemClients(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddHttpClient<ErpGateway>().AddShopResilience("Erp", configuration);
-        services.AddHttpClient<ClockGateway>().AddShopResilience("Clock", configuration);
-        services.AddHttpClient<TaxGateway>().AddShopResilience("Tax", configuration);
+        services.AddHttpClient<IJsonPlaceholderClient, JsonPlaceholderClient>().AddShopResilience("JsonPlaceholder", configuration);
         return services;
     }
 
@@ -66,7 +64,7 @@ public static class ResilienceExtensions
     private static bool IsIdempotent(HttpRequestMessage? request) =>
         request?.Method == HttpMethod.Get || request?.Method == HttpMethod.Head;
 
-    // Timeouts, connection errors and 5xx count as failures; 4xx (e.g. 404 product-not-found) are answers.
+    // Timeouts, connection errors and 5xx count as failures; 4xx (e.g. 404 unknown user) are answers.
     // SocketsHttpHandler reports ConnectTimeout as a TaskCanceledException wrapping a TimeoutException (not an
     // HttpRequestException), so it is matched explicitly; a caller's own cancellation has no TimeoutException inside.
     private static bool IsFailure(Outcome<HttpResponseMessage> outcome) =>

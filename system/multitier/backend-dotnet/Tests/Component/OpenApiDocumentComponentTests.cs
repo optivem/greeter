@@ -1,31 +1,31 @@
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using MyCompany.MyGreeter.Backend.Data;
+using Microsoft.Extensions.Configuration;
 using Xunit;
 
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
 /// <summary>The generated OpenAPI document is served at springdoc's URL and describes the API's endpoints.</summary>
-public class OpenApiDocumentComponentTests : IClassFixture<WebApplicationFactory<Program>>
+public class OpenApiDocumentComponentTests : IClassFixture<ShopWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly ShopWebApplicationFactory _factory;
 
-    public OpenApiDocumentComponentTests(WebApplicationFactory<Program> factory) => _factory = factory.WithWebHostBuilder(builder =>
+    public OpenApiDocumentComponentTests(ShopWebApplicationFactory factory) => _factory = factory;
+
+    /// <summary>MapShopOpenApi maps nothing under the prod profile (B-PRG 4.4).</summary>
+    [Fact]
+    public void OnlyAppProfileProdTurnsTheDocsOff()
     {
-        builder.ConfigureServices(services =>
-        {
-            var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
-            if (descriptor != null)
-                services.Remove(descriptor);
-            services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("OpenApiTestDb"));
-        });
-    });
+        static IConfiguration Config(string? profile) =>
+            new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?> { ["APP_PROFILE"] = profile })
+                .Build();
+
+        Assert.True(Api.ProductionConfigGuard.IsProdProfile(Config("prod")));
+        Assert.False(Api.ProductionConfigGuard.IsProdProfile(Config("dev")));
+        Assert.False(Api.ProductionConfigGuard.IsProdProfile(Config(null)));
+    }
 
     [Fact]
     public async Task OpenApiDocumentDescribesTheApi()
@@ -38,9 +38,6 @@ public class OpenApiDocumentComponentTests : IClassFixture<WebApplicationFactory
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("MyGreeter API", document.RootElement.GetProperty("info").GetProperty("title").GetString());
         var paths = document.RootElement.GetProperty("paths");
-        foreach (var path in new[] { "/api/products", "/api/products/{sku}", "/api/orders", "/api/orders/{orderNumber}", "/api/coupons" })
-        {
-            Assert.True(paths.TryGetProperty(path, out _), $"Expected the OpenAPI document to describe {path}");
-        }
+        Assert.True(paths.TryGetProperty("/api/greetings/{userId}", out _), "Expected the OpenAPI document to describe /api/greetings/{userId}");
     }
 }

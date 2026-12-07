@@ -9,21 +9,20 @@ suites:
   - id: unit
     name: Unit
     command: npm test
-    sampleTest: 'should return "Hello World!"'
+    sampleTest: "rejects a user id that is not a positive integer"
   - id: integration
     name: Narrow Integration
     command: npm run test:integration
-    sampleTest: "saves an order and reads it back"
+    sampleTest: "saves a greeting and reads it back"
     requiresDocker: true
   - id: component
     name: Component
     command: npm run test:component
-    sampleTest: "computes totals from price, promotion and tax"
+    sampleTest: "greets the user by name and records the greeting"
     requiresDocker: true
   - id: provider-verification
     name: Provider Verification (Pact)
-    command: npm run test:pact
-    sampleTest: "verifies the frontend consumer contract"
-    requiresDocker: true
+    pending: true
+    # Deferred: the frontend + Pact contract work (optivem/greeter#72) brings the consumer contract back.
 suiteGroups:
   all: [unit, integration, component, provider-verification]

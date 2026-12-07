@@ -74,11 +74,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Register services
 // Typed HttpClients for the external systems, each behind timeout + retry + circuit breaker.
 builder.Services.AddShopExternalSystemClients(builder.Configuration);
-builder.Services.AddScoped<CouponService>();
-builder.Services.AddScoped<OrderService>();
-builder.Services.AddHostedService<IdempotencyKeyPurgeService>();
-builder.Services.AddScoped<ProfileService>();
-builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<GreetingService>();
 builder.Services.AddScoped<StatusService>();
 
 // Register exception handler

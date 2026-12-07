@@ -1,6 +1,16 @@
 # Backend (TypeScript)
 
-This is a sample backend API service written in TypeScript using NestJS.
+This is the backend API service for the MyGreeter, written in TypeScript using NestJS.
+
+## Features
+
+- RESTful API endpoint that greets a user by id (looks the name up in JSONPlaceholder, records the greeting in Postgres)
+- CORS enabled for frontend communication
+
+## Endpoints
+
+- `GET /api/greetings/{userId}` - Returns `{"message": "Hello, <name>!"}`
+- `GET /health`, `GET /api/status/backend` - Health and status
 
 ## Instructions
 
