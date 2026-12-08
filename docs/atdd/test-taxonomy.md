@@ -29,7 +29,7 @@ JSONPlaceholder is someone else's system and will never run our verification, so
 | `JsonPlaceholderStubIsolatedContractTest` (Java; `JsonPlaceholderStubContractIsolatedTest` in .NET) | `contract-stub-isolated` | the stub, made unavailable or slow |
 | `JsonPlaceholderRealContractTest` | `contract-real` | the public JSONPlaceholder test instance |
 
-(.NET and TypeScript name the same tests `JsonPlaceholder*ContractTest` / `json-placeholder-*-contract-test.spec.ts` under `latest/contract/`.) The stub and real tests share one base (`JsonPlaceholderBaseContractTest`), so a stub that drifts from the real system turns the real run red.
+(.NET has the same tests as `SystemTests/Latest/ExternalSystemContractTests/JsonPlaceholder/JsonPlaceholder*Test.cs`, TypeScript as `latest/contract/json-placeholder/json-placeholder-*-test.spec.ts`.) The stub and real tests share one base per language (Java `JsonPlaceholderBaseContractTest`, .NET and TypeScript `BaseJsonPlaceholderContractTest`), so a stub that drifts from the real system turns the real run red.
 
 The `Stub` / `Real` split is load-bearing: the real run calls a service on the internet, so it is a suite of its own (`contract-real`) and the stub run needs no internet.
 
