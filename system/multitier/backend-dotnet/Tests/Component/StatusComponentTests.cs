@@ -8,11 +8,11 @@ namespace MyCompany.MyGreeter.Backend.Tests.Component;
 /// The public /api/status/{system} probes over HTTP: no token needed, exactly {"status":"UP"} (200) for the
 /// backend, 404 for an unknown system.
 /// </summary>
-public class StatusComponentTests : IClassFixture<ShopWebApplicationFactory>
+public class StatusComponentTests : IClassFixture<MyGreeterWebApplicationFactory>
 {
-    private readonly ShopWebApplicationFactory _factory;
+    private readonly MyGreeterWebApplicationFactory _factory;
 
-    public StatusComponentTests(ShopWebApplicationFactory factory) => _factory = factory;
+    public StatusComponentTests(MyGreeterWebApplicationFactory factory) => _factory = factory;
 
     [Fact]
     public async Task BackendIsUpWhenTheDatabaseAnswers()

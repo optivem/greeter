@@ -13,13 +13,13 @@ namespace MyCompany.MyGreeter.Monolith.Api.Resilience;
 /// </summary>
 public static class ResilienceExtensions
 {
-    public static IServiceCollection AddShopExternalSystemClients(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddMyGreeterExternalSystemClients(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddHttpClient<IJsonPlaceholderClient, JsonPlaceholderClient>().AddShopResilience("JsonPlaceholder", configuration);
+        services.AddHttpClient<IJsonPlaceholderClient, JsonPlaceholderClient>().AddMyGreeterResilience("JsonPlaceholder", configuration);
         return services;
     }
 
-    public static IHttpClientBuilder AddShopResilience(this IHttpClientBuilder builder, string externalSystem, IConfiguration configuration)
+    public static IHttpClientBuilder AddMyGreeterResilience(this IHttpClientBuilder builder, string externalSystem, IConfiguration configuration)
     {
         var settings = new ResilienceSettings();
         configuration.GetSection($"Resilience:{externalSystem}").Bind(settings);

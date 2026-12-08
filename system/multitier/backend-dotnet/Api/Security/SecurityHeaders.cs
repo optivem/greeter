@@ -15,7 +15,7 @@ public static class SecurityHeaders
     /// Registered first: the headers are written when the response starts, so they survive the exception
     /// handler clearing the response and cover static files too.
     /// </summary>
-    public static IApplicationBuilder UseShopSecurityHeaders(this IApplicationBuilder app)
+    public static IApplicationBuilder UseMyGreeterSecurityHeaders(this IApplicationBuilder app)
     {
         return app.Use(async (context, next) =>
         {

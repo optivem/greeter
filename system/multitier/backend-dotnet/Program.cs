@@ -17,7 +17,7 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 ProductionConfigGuard.EnsureSafeForProduction(builder.Configuration);
 
 // Structured JSON logs with trace IDs (always on); OpenTelemetry export only when OTEL_EXPORTER_OTLP_ENDPOINT is set.
-builder.AddShopObservability();
+builder.AddMyGreeterObservability();
 
 // Add services to the container.
 builder.Services.AddControllers(options =>
@@ -73,7 +73,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Register services
 // Typed HttpClients for the external systems, each behind timeout + retry + circuit breaker.
-builder.Services.AddShopExternalSystemClients(builder.Configuration);
+builder.Services.AddMyGreeterExternalSystemClients(builder.Configuration);
 builder.Services.AddScoped<GreetingService>();
 builder.Services.AddScoped<StatusService>();
 
@@ -81,14 +81,14 @@ builder.Services.AddScoped<StatusService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 // Code-first OpenAPI at /v3/api-docs, Swagger UI at /swagger-ui (parity with the Java backends' springdoc).
-builder.Services.AddShopOpenApi();
+builder.Services.AddMyGreeterOpenApi();
 // Public /livez and /readyz probes (the Docker HEALTHCHECK uses /livez).
-builder.Services.AddShopHealthProbes();
+builder.Services.AddMyGreeterHealthProbes();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-app.UseShopSecurityHeaders();
+app.UseMyGreeterSecurityHeaders();
 
 app.Use(async (context, next) =>
 {
@@ -103,8 +103,8 @@ app.UseRouting();
 app.UseCors();
 
 app.MapControllers();
-app.MapShopOpenApi();
-app.MapShopHealthProbes();
+app.MapMyGreeterOpenApi();
+app.MapMyGreeterHealthProbes();
 
 await app.RunAsync();
 

@@ -57,8 +57,8 @@ public class DefaultGivensTest
         var context = (UseCaseContext)Field("_context").GetValue(app)!;
         Field("_jsonPlaceholder").SetValue(app, new JsonPlaceholderDsl(jsonPlaceholder, context));
 
-        var shops = (Dictionary<string, MyGreeterDsl>)Field("_shops").GetValue(app)!;
-        shops["API"] = MyGreeterDsl.CreateAsync(myGreeter, context).Result;
+        var myGreeters = (Dictionary<string, MyGreeterDsl>)Field("_myGreeters").GetValue(app)!;
+        myGreeters["API"] = MyGreeterDsl.CreateAsync(myGreeter, context).Result;
         return app;
     }
 

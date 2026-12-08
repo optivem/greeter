@@ -156,7 +156,7 @@ public class BackendPactVerificationTest : IDisposable
         {
             builder.ConfigureServices(services =>
             {
-                ShopWebApplicationFactory.UseInMemoryDatabase(services, _databaseName);
+                MyGreeterWebApplicationFactory.UseInMemoryDatabase(services, _databaseName);
                 services.RemoveAll<IJsonPlaceholderClient>();
                 services.AddSingleton<IJsonPlaceholderClient>(JsonPlaceholder);
             });

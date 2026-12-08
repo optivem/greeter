@@ -144,7 +144,7 @@ tasks.register('contractTest', Test) {
 
 // Lints every source set, including the opt-in ones kept off `build`. CI calls this instead of
 // naming individual checkstyle tasks, so a new source set is linted the moment it is added —
-// scaffolded projects run the full `check`, and anything shop skips here fails downstream instead.
+// scaffolded projects run the full `check`, and anything skipped here fails downstream instead.
 tasks.register('checkstyleAll') {
 	description = 'Runs checkstyle on all source sets (main, test, and the opt-in test layers).'
 	group = 'verification'

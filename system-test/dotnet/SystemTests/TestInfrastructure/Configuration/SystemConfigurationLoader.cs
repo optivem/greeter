@@ -18,11 +18,11 @@ public static class SystemConfigurationLoader
         // Suffix matches externalSystemMode so stub/real suites in one tests.yaml
         // run can each get their own URL set.
         var suffix = "_" + externalSystemMode.ToString().ToUpper();
-        var shopUiBaseUrl = GetEnvVarOrDefault("MYGREETER_UI_BASE_URL" + suffix, GetValue(configuration, "MyGreeter:UiBaseUrl"));
-        var shopApiBaseUrl = GetEnvVarOrDefault("MYGREETER_API_BASE_URL" + suffix, GetValue(configuration, "MyGreeter:ApiBaseUrl"));
+        var greeterUiBaseUrl = GetEnvVarOrDefault("MYGREETER_UI_BASE_URL" + suffix, GetValue(configuration, "MyGreeter:UiBaseUrl"));
+        var greeterApiBaseUrl = GetEnvVarOrDefault("MYGREETER_API_BASE_URL" + suffix, GetValue(configuration, "MyGreeter:ApiBaseUrl"));
         var jsonPlaceholderBaseUrl = GetEnvVarOrDefault("JSONPLACEHOLDER_API_BASE_URL" + suffix, GetValue(configuration, "JsonPlaceholder:ApiBaseUrl"));
 
-        return new Dsl.Core.Configuration(shopUiBaseUrl, shopApiBaseUrl, jsonPlaceholderBaseUrl,
+        return new Dsl.Core.Configuration(greeterUiBaseUrl, greeterApiBaseUrl, jsonPlaceholderBaseUrl,
             externalSystemMode, channelMode);
     }
 

@@ -14,7 +14,7 @@ public static class OpenApiSetup
     private const string DocumentName = "v3";
     private const string DocumentRoute = "/{documentName}/api-docs";
 
-    public static IServiceCollection AddShopOpenApi(this IServiceCollection services)
+    public static IServiceCollection AddMyGreeterOpenApi(this IServiceCollection services)
     {
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options =>
@@ -31,7 +31,7 @@ public static class OpenApiSetup
         return services;
     }
 
-    public static WebApplication MapShopOpenApi(this WebApplication app)
+    public static WebApplication MapMyGreeterOpenApi(this WebApplication app)
     {
         // No OpenAPI document or Swagger UI in production (B-PRG 4.4). Local and pipeline stacks keep them, signed-in
         // callers only (B-KC decision 1), since that is where the docs are read.

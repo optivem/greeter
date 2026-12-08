@@ -7,13 +7,13 @@ using Xunit;
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
 /// <summary>The generated OpenAPI document is served at springdoc's URL and describes the API's endpoints.</summary>
-public class OpenApiDocumentComponentTests : IClassFixture<ShopWebApplicationFactory>
+public class OpenApiDocumentComponentTests : IClassFixture<MyGreeterWebApplicationFactory>
 {
-    private readonly ShopWebApplicationFactory _factory;
+    private readonly MyGreeterWebApplicationFactory _factory;
 
-    public OpenApiDocumentComponentTests(ShopWebApplicationFactory factory) => _factory = factory;
+    public OpenApiDocumentComponentTests(MyGreeterWebApplicationFactory factory) => _factory = factory;
 
-    /// <summary>MapShopOpenApi maps nothing under the prod profile (B-PRG 4.4).</summary>
+    /// <summary>MapMyGreeterOpenApi maps nothing under the prod profile (B-PRG 4.4).</summary>
     [Fact]
     public void OnlyAppProfileProdTurnsTheDocsOff()
     {

@@ -18,7 +18,7 @@ public class UseCaseDsl : IAsyncDisposable
 
     private readonly UseCaseContext _context;
     private readonly Configuration _configuration;
-    private readonly Dictionary<string, MyGreeterDsl> _shops = new();
+    private readonly Dictionary<string, MyGreeterDsl> _myGreeters = new();
     private JsonPlaceholderDsl? _jsonPlaceholder;
 
     public UseCaseDsl(Configuration configuration)
@@ -40,13 +40,13 @@ public class UseCaseDsl : IAsyncDisposable
 
     private async Task<MyGreeterDsl> GetOrCreateMyGreeter(string channelType)
     {
-        if (!_shops.TryGetValue(channelType, out var shop))
+        if (!_myGreeters.TryGetValue(channelType, out var myGreeter))
         {
             var driver = await CreateMyGreeterDriverForChannelAsync(channelType);
-            shop = await MyGreeterDsl.CreateAsync(driver, _context);
-            _shops[channelType] = shop;
+            myGreeter = await MyGreeterDsl.CreateAsync(driver, _context);
+            _myGreeters[channelType] = myGreeter;
         }
-        return shop;
+        return myGreeter;
     }
 
     private static string ResolveMyGreeterChannel(ChannelMode mode, Channel channel)
@@ -89,8 +89,8 @@ public class UseCaseDsl : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        foreach (var shop in _shops.Values)
-            await shop.DisposeAsync();
+        foreach (var myGreeter in _myGreeters.Values)
+            await myGreeter.DisposeAsync();
 
         if (_jsonPlaceholder != null)
             await _jsonPlaceholder.DisposeAsync();

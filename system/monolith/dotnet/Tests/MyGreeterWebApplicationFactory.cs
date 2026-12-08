@@ -10,7 +10,7 @@ using MyCompany.MyGreeter.Monolith.Data;
 namespace MyCompany.MyGreeter.Monolith.Tests;
 
 /// <summary>Hosts the monolith with an in-memory database and a fake JSONPlaceholder, so tests need no running Postgres.</summary>
-public sealed class ShopWebApplicationFactory : WebApplicationFactory<Program>
+public sealed class MyGreeterWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = "TestDb-" + Guid.NewGuid();
 

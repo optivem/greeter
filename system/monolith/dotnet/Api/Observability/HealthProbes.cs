@@ -16,13 +16,13 @@ public static class HealthProbes
     public const string ReadinessPath = "/readyz";
     private const string ReadyTag = "ready";
 
-    public static IServiceCollection AddShopHealthProbes(this IServiceCollection services)
+    public static IServiceCollection AddMyGreeterHealthProbes(this IServiceCollection services)
     {
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("db", tags: [ReadyTag]);
         return services;
     }
 
-    public static WebApplication MapShopHealthProbes(this WebApplication app)
+    public static WebApplication MapMyGreeterHealthProbes(this WebApplication app)
     {
         app.MapHealthChecks(LivenessPath, Options(_ => false));
         app.MapHealthChecks(ReadinessPath, Options(check => check.Tags.Contains(ReadyTag)));

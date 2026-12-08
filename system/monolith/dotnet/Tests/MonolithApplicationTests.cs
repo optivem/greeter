@@ -4,11 +4,11 @@ using Xunit;
 
 namespace MyCompany.MyGreeter.Monolith.Tests;
 
-public class MonolithApplicationTests : IClassFixture<ShopWebApplicationFactory>
+public class MonolithApplicationTests : IClassFixture<MyGreeterWebApplicationFactory>
 {
-    private readonly ShopWebApplicationFactory _factory;
+    private readonly MyGreeterWebApplicationFactory _factory;
 
-    public MonolithApplicationTests(ShopWebApplicationFactory factory)
+    public MonolithApplicationTests(MyGreeterWebApplicationFactory factory)
     {
         _factory = factory;
     }

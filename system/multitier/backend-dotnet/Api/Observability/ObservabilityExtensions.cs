@@ -19,7 +19,7 @@ public static class ObservabilityExtensions
     /// OpenTelemetry traces, metrics and logs are exported over OTLP/HTTP only when OTEL_EXPORTER_OTLP_ENDPOINT
     /// is set; otherwise nothing is registered and the app behaves as before (no exporter, no connection attempts).
     /// </summary>
-    public static WebApplicationBuilder AddShopObservability(this WebApplicationBuilder builder)
+    public static WebApplicationBuilder AddMyGreeterObservability(this WebApplicationBuilder builder)
     {
         builder.Logging.AddConsole(options => options.FormatterName = TraceJsonConsoleFormatter.FormatterName);
         builder.Logging.AddConsoleFormatter<TraceJsonConsoleFormatter, ConsoleFormatterOptions>();

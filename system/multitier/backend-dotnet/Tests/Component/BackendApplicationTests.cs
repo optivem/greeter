@@ -4,11 +4,11 @@ using Xunit;
 
 namespace MyCompany.MyGreeter.Backend.Tests.Component;
 
-public class BackendApplicationTests : IClassFixture<ShopWebApplicationFactory>
+public class BackendApplicationTests : IClassFixture<MyGreeterWebApplicationFactory>
 {
-    private readonly ShopWebApplicationFactory _factory;
+    private readonly MyGreeterWebApplicationFactory _factory;
 
-    public BackendApplicationTests(ShopWebApplicationFactory factory)
+    public BackendApplicationTests(MyGreeterWebApplicationFactory factory)
     {
         _factory = factory;
     }
