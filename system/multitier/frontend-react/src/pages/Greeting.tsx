@@ -12,6 +12,17 @@ export function Greeting() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    // An empty id would call /api/greetings/ (no id), so it gets the backend's userId validation error here.
+    if (userId.trim() === '') {
+      handleResult({
+        success: false,
+        error: {
+          message: t('errors.validation'),
+          fieldErrors: [`userId: ${t('greeting.userIdInvalid')}`],
+        },
+      }, () => undefined);
+      return;
+    }
     const result = await greet(userId);
     handleResult(result, (data) => setSuccess(data.message));
   };

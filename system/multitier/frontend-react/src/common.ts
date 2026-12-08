@@ -16,14 +16,19 @@ import { i18n } from './i18n';
  */
 export async function fetchJson<T>(url: string, isExpected: Guard<T>, options?: RequestInit): Promise<Result<T>> {
   return fetchResult(url, options, async (response) => {
-    const data: unknown = await response.json();
-    if (!isExpected(data)) {
-      return {
-        success: false,
-        error: { message: i18n.t('errors.unexpectedResponse', { status: response.status }), status: response.status }
-      };
+    const unexpected: Result<T> = {
+      success: false,
+      error: { message: i18n.t('errors.unexpectedResponse', { status: response.status }), status: response.status }
+    };
+    let data: unknown;
+    try {
+      data = await response.json();
+    } catch (e) {
+      // A 2xx whose body isn't valid JSON is an unexpected response, not a network error.
+      console.error('Error parsing JSON response:', e);
+      return unexpected;
     }
-    return { success: true, data };
+    return isExpected(data) ? { success: true, data } : unexpected;
   });
 }
 

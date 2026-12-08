@@ -12,10 +12,12 @@ export const en = {
       network: 'Network error: {{message}}',
       unexpectedResponse: 'Unexpected response from server. (Status: {{status}})',
       unexpected: 'An unexpected error occurred. (Status: {{status}})',
+      validation: 'The request contains one or more validation errors',
     },
     greeting: {
       title: 'MyGreeter',
       userId: 'User Id',
+      userIdInvalid: 'User id must be a positive integer',
       greet: 'Greet',
     },
   },
