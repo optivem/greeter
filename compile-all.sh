@@ -5,7 +5,7 @@
 # whole SUT (architecture, tiers, system tests, channels, external systems),
 # e.g. monolith-java, multitier-dotnet. A `kind: component` YAML declares a
 # standalone component with no system tier, no compose stack and no acceptance
-# suite (e.g. multitier-clean-java). For each YAML we invoke
+# suite. For each YAML we invoke
 # `gh optivem compile -c <yaml>`, which dispatches per-language compile
 # commands (dotnet build / gradlew compileJava compileTestJava / npm ci +
 # tsc --noEmit) against the tiers listed in that YAML. The per-language
@@ -39,8 +39,7 @@ cd "$REPO_ROOT"
 #
 # The fan-out below is only as complete as the set of configs, so a project
 # directory referenced by no config is compiled by nobody while the summary
-# still prints "All variants compiled cleanly". That happened to
-# system/multitier/backend-clean-java. The check closes it by construction:
+# still prints "All variants compiled cleanly". The check closes that gap by construction:
 # enumerate the project directories, resolve every path every config declares,
 # and compare in both directions.
 # ---------------------------------------------------------------------------
@@ -124,7 +123,7 @@ check_coverage() {
     echo >&2
     echo "  Fix: add the path to an existing gh-optivem-*.yaml, or — if the" >&2
     echo "  project has no system under test — give it its own config with" >&2
-    echo "  'kind: component' (see gh-optivem-multitier-clean-java.yaml)." >&2
+    echo "  'kind: component'." >&2
   fi
 
   if [ ${#missing[@]} -gt 0 ]; then

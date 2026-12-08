@@ -21,7 +21,6 @@ updates:
     directories:
       - /system/monolith/java
       - /system/multitier/backend-java
-      - /system/multitier/backend-clean-java
       - /system-test/java
     schedule:
       interval: weekly

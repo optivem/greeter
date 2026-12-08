@@ -165,8 +165,8 @@ jobs:
       # hide exactly the failure it is here to catch. When a config depends on
       # an unreleased gh-optivem feature, the fix is to publish gh-optivem, not
       # to move this pin. (Precedent: run 32369796566, where
-      # gh-optivem-multitier-clean-java.yaml's `kind: component` parsed on a dev
-      # build and was rejected by every release.)
+      # a config's `kind: component` parsed on a dev build and was rejected by
+      # every release.)
       - name: Install gh-optivem CLI extension
         if: ${{ steps.decide.outputs.should_run == 'true' }}
         uses: optivem/actions/install-gh-optivem@v1

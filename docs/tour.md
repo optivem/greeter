@@ -56,7 +56,6 @@ The production code the tests drive: a controller, a service that calls JSONPlac
 
 - Monolith Java: [GreetingApiController.java](../system/monolith/java/src/main/java/com/mycompany/mygreeter/api/controller/GreetingApiController.java), [GreetingService.java](../system/monolith/java/src/main/java/com/mycompany/mygreeter/core/services/GreetingService.java)
 - Multitier backends: [Java](../system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/api/controller/GreetingApiController.java), [.NET](../system/multitier/backend-dotnet/Controllers/GreetingController.cs), [TypeScript](../system/multitier/backend-typescript/src/api/controller/greeting.controller.ts), frontend [React](../system/multitier/frontend-react/)
-- Clean-architecture variant: [GreetUser.java](../system/multitier/backend-clean-java/src/main/java/com/mycompany/mygreeter/backend/usecases/commands/greeting/GreetUser.java) use case behind a [presentation controller](../system/multitier/backend-clean-java/src/main/java/com/mycompany/mygreeter/backend/presentation/controllers/GreetingController.java)
 
 ### 8. The pipeline
 
@@ -72,11 +71,10 @@ A change moves through commit stage (compile, lint, Sonar, images) → acceptanc
 | Skill | Where to look | Notes |
 |---|---|---|
 | CI/CD meta-stages | [meta-prerelease-stage.yml](../.github/workflows/meta-prerelease-stage.yml), [meta-release-stage.yml](../.github/workflows/meta-release-stage.yml), [workflows/](../.github/workflows/), [pipeline docs](pipeline/) | Commit → acceptance → RC → release, across 6 flavors; reusable `_*.yml` workflows and composite [actions](../.github/actions/) |
-| ATDD layers (test → DSL → driver → client) | [acceptance tests](../system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/acceptance/), [dsl/](../system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/), [driver/](../system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/), [language equivalents](atdd/code/language-equivalents.md) | One test runs on both UI and API channels |
+| ATDD layers (test → DSL → driver → client) | [acceptance tests](../system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/acceptance/), [dsl/](../system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/), [driver/](../system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/) | One test runs on both UI and API channels |
 | Contract tests | [JSONPlaceholder contract tests](../system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/contract/) | Stub-vs-real for JSONPlaceholder |
 | Three languages | [system-test/java](../system-test/java/), [system-test/dotnet](../system-test/dotnet/), [system-test/typescript](../system-test/typescript/) | Same design and test names in Java, .NET and TypeScript |
 | Monolith + multitier | [system/monolith/](../system/monolith/), [system/multitier/](../system/multitier/) | Multitier = React frontend + Java/.NET/TS backends |
-| Clean architecture | [backend-clean-java/](../system/multitier/backend-clean-java/) | Use cases, ports and adapters; domain entities free of persistence ids |
 | Postgres + Flyway | [system/db/](../system/db/), [migrations/](../system/db/migrations/), [schema-change doctrine](../CONTRIBUTING.md#schema-changes) | Forward-only, expand-contract migrations |
 | Terraform + GCP Cloud Run | [terraform/](../terraform/README.md), [_deploy-stage.yml](../.github/workflows/_deploy-stage.yml) | Infra as code, includes a billing kill switch |
 | SonarCloud | [sonar-scan action](../.github/actions/sonar-scan/action.yml) | Runs in every commit stage |

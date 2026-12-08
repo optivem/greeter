@@ -14,11 +14,11 @@ If you find yourself proposing a `pages.yml` workflow, a `build_type=workflow` P
 
 Before committing any code changes, always verify compilation locally. The default is to run `./compile-all.sh` from the repo root — it fans out over the `gh-optivem-*.yaml` configs in the repo root and compiles every project those configs declare, across all three languages, then prints a pass/fail summary. Never commit code that does not compile.
 
-Coverage is enforced, not assumed: before compiling anything, the script enumerates the project directories under `system/`, `system-test/`, and `external-systems/` and fails if any of them is claimed by no config — and fails equally if a config declares a path that no longer exists. So a green run really does mean every project in the repo compiled. A project with no system under test is not exempt: it registers with its own `kind: component` config (see `gh-optivem-multitier-clean-java.yaml` for `system/multitier/backend-clean-java`), which the script's glob picks up like any other.
+Coverage is enforced, not assumed: before compiling anything, the script enumerates the project directories under `system/`, `system-test/`, and `external-systems/` and fails if any of them is claimed by no config — and fails equally if a config declares a path that no longer exists. So a green run really does mean every project in the repo compiled. A project with no system under test is not exempt: it registers with its own `kind: component` config, which the script's glob picks up like any other.
 
 If you only touched a single project, you can run that project's compile command directly instead of the full sweep:
 
-Greeter keeps **system tests only**: the unit, component, integration and Pact contract tests under `system/**` were deleted (optivem/greeter#85), so the system projects carry no test sources or test projects, and the gate for them is compile + lint. Only `system/multitier/backend-clean-java` still has its own test suites (see below).
+Greeter keeps **system tests only**: the unit, component, integration and Pact contract tests under `system/**` were deleted (optivem/greeter#85), so the system projects carry no test sources or test projects, and the gate for them is compile + lint.
 
 - **Java** (monolith/multitier backend): `./gradlew build` in the project directory (compiles, runs checkstyle; there are no tests to run). For `system-test/java` the gate is `./gradlew testClasses` (its `./gradlew build` runs the whole system suite against a booted stack); add the optional `--sample` run below.
 - **TypeScript** (monolith / multitier backend / frontend-react): `npm run typecheck` in the project directory � this is what CI runs. Never substitute `npx tsc --noEmit`: in frontend-react the script is `tsc -b` (project references, stricter config), and `tsc --noEmit` passes code that CI rejects.
@@ -46,8 +46,6 @@ gh optivem system-test run --sample
 The full system-test suites run in CI's acceptance stage either way.
 
 For full-suite runs across all three languages (latest + legacy), use `./test-all.sh` from the repo root — see [CONTRIBUTING.md](CONTRIBUTING.md#running-system-tests).
-
-Note that `test-all.sh` deliberately does **not** cover `system/multitier/backend-clean-java`. System tests need a booted docker stack and the clean variant has no `docker/**/systems.yaml` to boot; it is exercised by its own commit-stage workflow (`test`, `componentTest`, `integrationTest`, `contractTest`, `checkstyleAll`) and locally via `gh optivem component-test run -c gh-optivem-multitier-clean-java.yaml`. Revisit if the clean variant ever gets a system stack.
 
 ## Fixing Failing Workflows
 

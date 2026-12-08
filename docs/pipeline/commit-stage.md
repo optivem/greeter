@@ -32,7 +32,7 @@ flowchart TD
 
 - **Gate** and **Summary** are orchestration jobs, not pipeline stages.
 - **Publish Docker Image** runs only on `main`; pull requests build the image but do not push it.
-- **No unit, component, integration or Pact contract tests run here.** Greeter keeps system tests only (optivem/greeter#85): every flavor is tested by the `system-test/**` suites in the acceptance stage, so the commit stage gates the image on compile, lint and static analysis. The clean-architecture variant (`backend-clean-java`) is the exception: its own commit stage still runs its in-process suites.
+- **No unit, component, integration or Pact contract tests run here.** Greeter keeps system tests only (optivem/greeter#85): every flavor is tested by the `system-test/**` suites in the acceptance stage, so the commit stage gates the image on compile, lint and static analysis.
 
 ## Diagram ↔ YAML mapping
 
