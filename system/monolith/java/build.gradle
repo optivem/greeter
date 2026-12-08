@@ -1,7 +1,6 @@
 plugins {
 	id 'java'
 	id 'checkstyle'
-	id 'jacoco'
 	id 'org.sonarqube' version '7.5.0.8588'
 	id 'org.springframework.boot' version '4.2.0'
 	id 'io.spring.dependency-management' version '1.1.7'
@@ -20,21 +19,6 @@ java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(21)
 	}
-}
-
-// Narrow-integration test layer kept off `test`/`build` — run with `./gradlew integrationTest`.
-// compileClasspath includes sourceSets.test.output so AbstractIntegrationTest (in src/test/) is
-// reusable without moving it.
-sourceSets {
-	integrationTest {
-		compileClasspath += sourceSets.main.output + sourceSets.test.output
-		runtimeClasspath += sourceSets.main.output + sourceSets.test.output
-	}
-}
-
-configurations {
-	integrationTestImplementation.extendsFrom testImplementation
-	integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
 }
 
 repositories {
@@ -76,66 +60,15 @@ dependencies {
 
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
-
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
-	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
-	testImplementation 'org.testcontainers:testcontainers-postgresql'
-	testImplementation 'org.springframework.boot:spring-boot-starter-flyway'
-	testImplementation 'org.flywaydb:flyway-database-postgresql'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-tasks.named('test') {
-	useJUnitPlatform()
-	finalizedBy jacocoTestReport
-}
-
-tasks.withType(Test).configureEach {
-	// Default Gradle mechanisms so test names + counts show in the console
-	// (Gradle is otherwise silent on success).
-	testLogging {
-		events 'passed', 'skipped', 'failed'
-		exceptionFormat = 'full'
-	}
-	addTestListener(new TestListener() {
-		void beforeSuite(TestDescriptor suite) { }
-		void beforeTest(TestDescriptor testDescriptor) { }
-		void afterTest(TestDescriptor testDescriptor, TestResult result) { }
-		void afterSuite(TestDescriptor desc, TestResult result) {
-			if (desc.parent == null) {  // root suite only
-				println "Test results: ${result.testCount} tests, " +
-					"${result.successfulTestCount} passed, " +
-					"${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
-			}
-		}
-	})
-}
-
-tasks.register('integrationTest', Test) {
-	description = 'Runs narrow-integration tests against real Postgres via Testcontainers (requires Docker). Opt-in; not part of `build`.'
-	group = 'verification'
-	testClassesDirs = sourceSets.integrationTest.output.classesDirs
-	classpath = sourceSets.integrationTest.runtimeClasspath
-	useJUnitPlatform()
-	shouldRunAfter tasks.named('test')
-}
-
-// Lints every source set, including the opt-in ones kept off `build`. CI calls this instead of
+// Lints every source set. CI calls this instead of
 // naming individual checkstyle tasks, so a new source set is linted the moment it is added —
 // scaffolded projects run the full `check`, and anything skipped here fails downstream instead.
 tasks.register('checkstyleAll') {
-	description = 'Runs checkstyle on all source sets (main, test, and the opt-in test layers).'
+	description = 'Runs checkstyle on all source sets (main).'
 	group = 'verification'
 	dependsOn tasks.withType(Checkstyle)
-}
-
-jacocoTestReport {
-	dependsOn test
-	reports {
-		xml.required = true
-	}
 }
 
 sonar {
@@ -143,10 +76,7 @@ sonar {
 		property 'sonar.projectKey', 'optivem_greeter-monolith-java'
 		property 'sonar.projectName', 'greeter-monolith-java'
 		property 'sonar.organization', 'optivem'
-		property 'sonar.coverage.jacoco.xmlReportPaths', "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
-		property 'sonar.issue.ignore.multicriteria', 'e1,e2'
-		property 'sonar.issue.ignore.multicriteria.e1.ruleKey', 'java:S2699'
-		property 'sonar.issue.ignore.multicriteria.e1.resourceKey', 'src/test/**'
+		property 'sonar.issue.ignore.multicriteria', 'e2'
 		property 'sonar.issue.ignore.multicriteria.e2.ruleKey', 'java:S2638'
 		property 'sonar.issue.ignore.multicriteria.e2.resourceKey', '**/*ExceptionHandler*'
 	}

@@ -1,7 +1,7 @@
 # Commit Stage
 
-The commit stage runs on every push and pull request. It compiles the code, runs
-the fast test layers, checks quality, and builds a Docker image — publishing it
+The commit stage runs on every push and pull request. It compiles the code, checks
+quality, and builds a Docker image — publishing it
 only when the commit is on `main`.
 
 This diagram shows the **conceptual** stages. The real workflow YAML has more steps
@@ -16,11 +16,7 @@ flowchart TD
 
     gate --> checkout[Checkout Code]
     checkout --> compile[Compile Code]
-    compile --> unit[Run Unit Tests]:::component
-    unit --> integration[Run Narrow Integration Tests]:::component
-    integration --> component[Run Component Tests]:::component
-    component --> provider[Run Provider Verification]:::component
-    provider --> linter[Run Linter]
+    compile --> linter[Run Linter]
     linter --> analysis[Run Static Code Analysis]
     analysis --> build[Build Docker Image]
     build --> shouldpublish{Should Publish Docker Image?}:::conditional
@@ -32,16 +28,11 @@ flowchart TD
 
     classDef gate fill:#eee,stroke:#999,stroke-dasharray:3 3,color:#333;
     classDef conditional fill:#e8f0ff,stroke:#4070c0,color:#1a3a6a;
-    classDef component fill:#e8f4e8,stroke:#408040,color:#1a4a1a;
 ```
 
 - **Gate** and **Summary** are orchestration jobs, not pipeline stages.
 - **Publish Docker Image** runs only on `main`; pull requests build the image but do not push it.
-- **The test pyramid gates the image.** The suites (unit · narrow integration · component · provider-verification, green above) run **inside the `run` job**, in pyramid order, **ahead of Build/Publish** — each invoked as `gh optivem component-test run [--component <c>] --suite <id>` against the declarative `component-tests.yaml`. A red suite blocks the Docker image; there is no longer a separate, non-gating `component-tests` job. Pending suites print a notice and pass; Docker-backed suites require the Docker daemon (provided on `ubuntu-latest`). The **frontend** runs unit · integration · component only — it is consumer-only, talks to no external system directly, and so has **no** provider-verification suite.
-- **Narrow integration** exercises one adapter against a real dependency in isolation — no component boot, no full app start. Backends: `GreetingRepository` ↔ Testcontainers-Postgres, the JSONPlaceholder client ↔ WireMock-in-Testcontainers. Frontend: `greetingService` adapter ↔ in-process Pact mock server (no React render, no Docker). See [test taxonomy](../atdd/test-taxonomy.md) for the scope and counterparty discriminators.
-- **Consumer → `contracts/` → provider verification flow:** the frontend `integration` + `component` suites both emit into the committed `contracts/frontend-backend.json` (union of both suites' interactions); the backend `provider-verification` suite reads that committed file and runs provider verification. No inter-job artifact passing — the committed `.pact` is always current. `requiresDocker: false` on the backend provider-verification suite (provider verification uses WireMock + WebApplicationFactory, not Testcontainers).
-- **Provider verification is the commit-stage contract suite.** `Provider Verification (Pact)` (`id: provider-verification`) runs the backend's `BackendPactVerificationTest`, verifying the frontend consumer's committed `contracts/frontend-backend.json` against the real provider: an **internal** counterparty, one we control both ends of. It exists **only on backends**; the frontend is consumer-only, and its consumer-contract emission lives in the `integration` + `component` suites. The external system, JSONPlaceholder, is a public test instance, so its contract is checked by the external-system contract *system* tests (`contract-real` and its stub twin), which run against a booted system rather than in-process. The clean-architecture variant (`backend-clean-java`) is the exception: its own commit stage runs its in-process `contractTest` against a WireMock stand-in.
-- **Local vs CI:** `gh optivem component-test run` is the command that matches the CI gate. Bare `npm test` / `./gradlew test` / `dotnet test` run a fast, Docker-light subset and intentionally run *less* than CI. Use `--suite unit` for the fast inner loop, bare `run` to match CI.
+- **No unit, component, integration or Pact contract tests run here.** Greeter keeps system tests only (optivem/greeter#85): every flavor is tested by the `system-test/**` suites in the acceptance stage, so the commit stage gates the image on compile, lint and static analysis. The clean-architecture variant (`backend-clean-java`) is the exception: its own commit stage still runs its in-process suites.
 
 ## Diagram ↔ YAML mapping
 
@@ -55,10 +46,6 @@ are not part of the alignment.
 |---|---|
 | Checkout Code | Checkout Repository (`run` job) |
 | Compile Code | Setup toolchain, pre-warm, Compile Code (`run` job) |
-| Run Unit Tests | Install gh-optivem CLI Extension, Set Up Component Test Harness, Run Unit Tests (`gh optivem component-test run --suite unit`, `run` job) |
-| Run Narrow Integration Tests | Run Narrow Integration Tests (`gh optivem component-test run --suite integration`, `run` job) |
-| Run Component Tests | Run Component Tests (`gh optivem component-test run --suite component`, `run` job) |
-| Run Provider Verification | Run Provider Verification (`gh optivem component-test run --suite provider-verification`, `run` job; backends + monolith only — frontend is consumer-only) |
 | Run Linter | Run Linter (`run` job) |
 | Run Static Code Analysis | Run Code Analysis (`run` job; reuses Compile Code's build output) |
 | Build Docker Image | Setup Buildx, pre-pull base images, read/compose version, extract metadata (`run` job) |

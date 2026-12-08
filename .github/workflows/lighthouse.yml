@@ -14,7 +14,7 @@ name: lighthouse
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 3 * * *'  # Daily 03:00 UTC, after the mutation nightlies
+    - cron: '0 3 * * *'  # Daily 03:00 UTC, after the nightlies
 
 permissions: {}
 

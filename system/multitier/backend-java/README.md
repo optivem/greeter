@@ -76,50 +76,9 @@ Run the container on the network:
 docker run -d --name backend --network hero-network -p 8081:8081 backend
 ```
 
-## Component tests
+## Tests
 
-This project ships with an in-process component + Pact contract test layer that is
-**deliberately kept off the default build**. `./gradlew build` and `./gradlew test`
-run exactly the unit tests — they do **not** compile or run this layer.
-
-The layer lives in its own Gradle source set, `src/componentTest/java`, wired via
-a `componentTest` task and `componentTestImplementation`/`componentTestRuntimeOnly`
-configurations in `build.gradle`.
-
-### Running via gh optivem (recommended — matches CI)
-
-```shell
-# All suites across all components (matches the CI gate exactly)
-gh optivem component-test run
-
-# Single suite (fast inner loop)
-gh optivem component-test run --suite unit
-gh optivem component-test run --suite component --component backend
-gh optivem component-test run --suite contract  --component backend
-
-# One-time setup (pre-warm Gradle)
-gh optivem component-test setup --component backend
-```
-
-> **Requires Docker** for the `component` and `contract` suites (Testcontainers-Postgres + WireMock). `--suite unit` is Docker-free.
-
-### Running natively
-
-```shell
-# Unit tests only (fast, Docker-free)
-./gradlew test
-
-# Component + contract (Docker required)
-./gradlew componentTest
-```
-
-### Contract distribution
-
-The consumer pact is read from the repo-owned `contracts/` folder via
-`@PactFolder("../../../contracts")` — a **$0, zero-infra** default (committed pact,
-no service). A Pact Broker is a separate, **cost-labelled** opt-in for multi-repo
-setups only. See [`contracts/README.md`](../../../contracts/README.md) for the
-distribution rule and broker cost details.
+This project carries no unit, component, integration or contract tests of its own: greeter keeps system tests only, run from `system-test/**`.
 
 ## Configuration
 

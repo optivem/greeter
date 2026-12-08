@@ -18,11 +18,11 @@ Coverage is enforced, not assumed: before compiling anything, the script enumera
 
 If you only touched a single project, you can run that project's compile command directly instead of the full sweep:
 
-- **Java** (monolith/multitier): `./gradlew build` in the project directory. For `system-test/java` the gate is `./gradlew testClasses` (its `./gradlew build` runs the whole system suite against a booted stack); add the optional `--sample` run below.
-- **TypeScript** (monolith / multitier backend / frontend-react): `npm run typecheck` in the project directory — this is what CI runs. Never substitute `npx tsc --noEmit`: in frontend-react the script is `tsc -b` (project references, stricter test config), and `tsc --noEmit` passes code that CI rejects.
-- **.NET** (monolith/multitier): `dotnet build && dotnet test` in the project directory, or in its `Tests` project (`system/monolith/dotnet/Tests`, `system/multitier/backend-dotnet/Tests`). `dotnet build` only compiles; it does not run the unit tests. `./compile-all.sh` compiles only (through `gh optivem compile`) and does not run `dotnet test`, so run it yourself for .NET changes.
+Greeter keeps **system tests only**: the unit, component, integration and Pact contract tests under `system/**` were deleted (optivem/greeter#85), so the system projects carry no test sources or test projects, and the gate for them is compile + lint. Only `system/multitier/backend-clean-java` still has its own test suites (see below).
 
-Note that `./gradlew build` runs the unit tests, not just the compile — that test run is the gate, so never substitute a compile-only task for it (a rename can compile cleanly and still leave a stale test assertion behind).
+- **Java** (monolith/multitier backend): `./gradlew build` in the project directory (compiles, runs checkstyle; there are no tests to run). For `system-test/java` the gate is `./gradlew testClasses` (its `./gradlew build` runs the whole system suite against a booted stack); add the optional `--sample` run below.
+- **TypeScript** (monolith / multitier backend / frontend-react): `npm run typecheck` in the project directory � this is what CI runs. Never substitute `npx tsc --noEmit`: in frontend-react the script is `tsc -b` (project references, stricter config), and `tsc --noEmit` passes code that CI rejects.
+- **.NET** (monolith/multitier): `dotnet build` in the project directory. `./compile-all.sh` runs the same compile (through `gh optivem compile`); there is no `dotnet test` step for the system projects.
 
 ### System Test Verification
 
@@ -34,7 +34,7 @@ gh optivem system start
 gh optivem system stop
 ```
 
-This catches docker wiring, env var and health-probe mistakes that compile and component tests miss.
+This catches docker wiring, env var and health-probe mistakes that compile misses.
 
 **`--sample` is optional.** It runs one test per system-test suite (smoke, acceptance, contract, e2e) against the booted stack. Run it when you changed `system-test/**`, since those tests only execute against a stack; otherwise skip it. Between `start` and `stop`:
 

@@ -46,7 +46,9 @@ Only the `real` stack is started; for tests use `gh optivem system start` below.
 ## Running system tests
 
 The `gh optivem` CLI extension orchestrates the docker-compose stacks and runs
-the test suites. Install it once with:
+the test suites. Greeter keeps system tests only: the `system/**` projects have no unit,
+component, integration or Pact contract tests (optivem/greeter#85), so there is no
+`dotnet test` / `./gradlew test` / `npm test` step for them. Install it once with:
 
 ```bash
 gh extension install optivem/gh-optivem

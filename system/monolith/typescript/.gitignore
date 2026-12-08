@@ -25,6 +25,3 @@ npm-debug.log*
 .vscode/
 .idea/
 
-# Stryker mutation testing (nightly job)
-.stryker-tmp/
-reports/mutation/

@@ -9,8 +9,6 @@ on:
         - '.github/workflows/multitier-backend-dotnet-commit-stage.yml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
-        - '.github/actions/unit/**'
-        - '.github/actions/component/**'
         - '.github/actions/sonar-scan/**'
   pull_request:
     branches: [ "main" ]
@@ -20,8 +18,6 @@ on:
         - '.github/workflows/multitier-backend-dotnet-commit-stage.yml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
-        - '.github/actions/unit/**'
-        - '.github/actions/component/**'
         - '.github/actions/sonar-scan/**'
   workflow_dispatch:
     inputs:
@@ -62,14 +58,13 @@ jobs:
   run:
     needs: check
     runs-on: ubuntu-latest
-    # A hung suite (e.g. intermittent Pact native hang) must fail fast instead of burning GitHub's 6h job limit.
+    # A hung step must fail fast instead of burning GitHub's 6h job limit.
     timeout-minutes: 40
     permissions:
       contents: read
       packages: write
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      GH_OPTIVEM_CONFIG: gh-optivem-multitier-dotnet.yaml
     outputs:
       image-digest-url: ${{ steps.digest-url.outputs.digest-url }}
     steps:
@@ -95,34 +90,9 @@ jobs:
           cache: true
           cache-dependency-path: 'system/multitier/backend-dotnet/**/*.csproj'
 
-      - name: Install gh-optivem CLI Extension
-        uses: optivem/actions/install-gh-optivem@v1
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      # Compile production + component-test projects up front (the component's
-      # compileCommands in component-tests.yaml) so a compile error fails fast before the
-      # gating suites.
+      # Compile the production sources up front so a compile error fails fast.
       - name: Compile Code
         uses: ./.github/actions/compile
-        with:
-          project: system/multitier/backend-dotnet
-
-      # === Run Test Pyramid (gates the image) ===
-      # Suites are selected from system/multitier/backend-dotnet/component-tests.yaml via the
-      # gh-optivem CLI, so the suite→command mapping has a single source of truth. They run
-      # in pyramid order ahead of Build/Push, so a red suite blocks the Docker image.
-      # The compile, unit, component and lint commands live in .github/actions/<concern>, shared
-      # with the `local` job in _prerelease-pipeline.yml, so the two stages cannot drift. The
-      # compile action runs the component's setupCommands first; one setup covers every suite.
-
-      - name: Run Unit Tests
-        uses: ./.github/actions/unit
-        with:
-          project: system/multitier/backend-dotnet
-
-      - name: Run Component-Level Suites
-        uses: ./.github/actions/component
         with:
           project: system/multitier/backend-dotnet
 

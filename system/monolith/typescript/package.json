@@ -8,11 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "lint:fix": "eslint . --fix",
-    "test": "jest",
-    "test:integration": "jest --config jest.integration.config.ts",
-    "test:watch": "jest --watch",
-    "test:cov": "jest --coverage"
+    "lint:fix": "eslint . --fix"
   },
   "engines": {
     "node": ">=22"
@@ -38,8 +34,6 @@
   "devDependencies": {
     "@eslint/eslintrc": "3.3.7",
     "@eslint/js": "9.39.5",
-    "@testcontainers/postgresql": "12.2.2",
-    "@types/jest": "30.0.0",
     "@types/node": "26.6.6",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.0",
@@ -47,8 +41,6 @@
     "eslint": "9.39.4",
     "eslint-config-next": "15.5.14",
     "globals": "16.5.0",
-    "jest": "30.5.2",
-    "ts-jest": "29.4.15",
     "typescript": "5.9.3",
     "typescript-eslint": "8.73.0"
   }

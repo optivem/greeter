@@ -144,20 +144,19 @@ jobs:
           cache-dependency-path: '**/*.csproj'
 
       # Install the gh-optivem CLI extension. The extension provides the
-      # `gh optivem component-test`, `gh optivem system start` and
-      # `gh optivem system-test run` subcommands used by the stage-check actions
-      # below and to bring up the docker-compose stacks and run the test suites.
+      # `gh optivem system start` and
+      # `gh optivem system-test run` subcommands used
+      # to bring up the docker-compose stacks and run the system tests.
       - name: Install gh-optivem CLI extension
         uses: optivem/actions/install-gh-optivem@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # === Commit-stage checks: compile, lint, unit, component ===
+      # === Commit-stage checks: compile, lint ===
       # The same .github/actions/<concern> actions every *-commit-stage.yml calls,
       # with the same project selector, so a green local runs exactly the commit
       # stage's gates and cannot drift from them. Run before `system start` so they
-      # fail fast and the component suites never collide on ports with the
-      # real+stub stack. Uses the job-level GH_OPTIVEM_CONFIG.
+      # fail fast.
       - name: Compile (monolith)
         if: inputs.architecture == 'monolith'
         uses: ./.github/actions/compile
@@ -216,44 +215,6 @@ jobs:
       - name: Run Linter (multitier frontend)
         if: inputs.architecture == 'multitier'
         uses: ./.github/actions/lint
-        with:
-          project: system/multitier/frontend-react
-
-      - name: Run Unit Tests (monolith)
-        if: inputs.architecture == 'monolith'
-        uses: ./.github/actions/unit
-        with:
-          project: system/monolith/${{ inputs.language }}
-
-      - name: Run Unit Tests (multitier backend)
-        if: inputs.architecture == 'multitier'
-        uses: ./.github/actions/unit
-        with:
-          project: system/multitier/backend-${{ inputs.language }}
-
-      # The frontend runs in every multitier config (OQ-2b: true superset).
-      - name: Run Unit Tests (multitier frontend)
-        if: inputs.architecture == 'multitier'
-        uses: ./.github/actions/unit
-        with:
-          project: system/multitier/frontend-react
-
-      - name: Run Component-Level Suites (monolith)
-        if: inputs.architecture == 'monolith'
-        uses: ./.github/actions/component
-        with:
-          project: system/monolith/${{ inputs.language }}
-
-      - name: Run Component-Level Suites (multitier backend)
-        if: inputs.architecture == 'multitier'
-        uses: ./.github/actions/component
-        with:
-          project: system/multitier/backend-${{ inputs.language }}
-
-      # The frontend runs in every multitier config (OQ-2b: true superset).
-      - name: Run Component-Level Suites (multitier frontend)
-        if: inputs.architecture == 'multitier'
-        uses: ./.github/actions/component
         with:
           project: system/multitier/frontend-react
 

@@ -29,16 +29,6 @@ export default defineConfig(
     },
   },
   {
-    // Test drivers implement Promise-returning ports (FrontendDriver) and framework
-    // callbacks (Pact executeTest) where some implementations happen to be synchronous.
-    // Keeping them `async` guarantees a failed expect() surfaces as a rejection rather
-    // than a synchronous throw, which beats de-async'ing them with `return Promise.resolve()`.
-    files: ['src/test/**'],
-    rules: {
-      '@typescript-eslint/require-await': 'off',
-    },
-  },
-  {
     files: ['**/*.{js,mjs,cjs}'],
     extends: [tseslint.configs.disableTypeChecked],
   },
