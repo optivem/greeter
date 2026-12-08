@@ -3,10 +3,8 @@ import {
   BadRequestException,
   Catch,
   ExceptionFilter,
-  ForbiddenException,
   HttpException,
   Logger,
-  UnauthorizedException,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { trace } from '@opentelemetry/api';
@@ -20,8 +18,6 @@ const PROBLEM_TYPE_BASE_URI = 'https://api.my-company.example/errors';
 const VALIDATION_ERROR_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/validation-error`;
 const RESOURCE_NOT_FOUND_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/resource-not-found`;
 const BAD_REQUEST_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/bad-request`;
-const UNAUTHORIZED_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/unauthorized`;
-const FORBIDDEN_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/forbidden`;
 const INTERNAL_SERVER_ERROR_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/internal-server-error`;
 const SERVICE_UNAVAILABLE_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/service-unavailable`;
 // The exception is logged server-side only. Its message can carry internals (SQL, connection
@@ -31,8 +27,13 @@ const GENERAL_ERROR_DETAIL =
 // The JSONPlaceholder failure details (URL, status, body) are logged server-side only.
 const USER_DIRECTORY_UNAVAILABLE_DETAIL =
   "User information can't be retrieved right now";
-// Matches the JSONPlaceholder circuit breaker's default half-open delay (EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS).
-const RETRY_AFTER_SECONDS = '10';
+// The JSONPlaceholder circuit breaker's default half-open delay (EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS).
+export const DEFAULT_BREAKER_HALF_OPEN_AFTER_MS = 10_000;
+
+/** Retry-After in whole seconds, rounded up and never 0: the header has no finer unit. */
+export function retryAfterSecondsFrom(halfOpenAfterMs: number): string {
+  return String(Math.max(1, Math.ceil(halfOpenAfterMs / 1000)));
+}
 
 /**
  * The active span's trace id as `traceId`, so an error a user reports can be found in the logs (logged
@@ -47,6 +48,13 @@ export function traceIdField(): { traceId?: string } {
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
 
+  /** @param retryAfterSeconds sent as Retry-After on a 503: how long the JSONPlaceholder circuit breaker stays open. */
+  constructor(
+    private readonly retryAfterSeconds: string = retryAfterSecondsFrom(
+      DEFAULT_BREAKER_HALF_OPEN_AFTER_MS,
+    ),
+  ) {}
+
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
@@ -57,10 +65,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       this.handleValidationException(exception, response);
     } else if (exception instanceof JsonPlaceholderUnavailableException) {
       this.handleJsonPlaceholderUnavailableException(exception, response);
-    } else if (exception instanceof UnauthorizedException) {
-      this.handleUnauthorizedException(response);
-    } else if (exception instanceof ForbiddenException) {
-      this.handleForbiddenException(response);
     } else if (exception instanceof BadRequestException) {
       this.handleBadRequestException(response);
     } else if (exception instanceof HttpException) {
@@ -129,37 +133,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     };
     response
       .status(503)
-      .set('Retry-After', RETRY_AFTER_SECONDS)
+      .set('Retry-After', this.retryAfterSeconds)
       .type('application/problem+json')
       .json(body);
-  }
-
-  private handleUnauthorizedException(response: Response) {
-    const body = {
-      type: UNAUTHORIZED_TYPE_URI,
-      title: 'Unauthorized',
-      status: 401,
-      detail: 'Authentication is required',
-      timestamp: new Date().toISOString(),
-      ...traceIdField(),
-    };
-    response
-      .status(401)
-      .set('WWW-Authenticate', 'Bearer')
-      .type('application/problem+json')
-      .json(body);
-  }
-
-  private handleForbiddenException(response: Response) {
-    const body = {
-      type: FORBIDDEN_TYPE_URI,
-      title: 'Forbidden',
-      status: 403,
-      detail: 'You do not have permission to perform this action',
-      timestamp: new Date().toISOString(),
-      ...traceIdField(),
-    };
-    response.status(403).type('application/problem+json').json(body);
   }
 
   // Malformed JSON, or a body that is not an object.
