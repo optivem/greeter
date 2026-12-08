@@ -29,7 +29,6 @@
     "@opentelemetry/sdk-metrics": "3.1.1",
     "@opentelemetry/sdk-node": "0.301.2",
     "cockatiel": "4.0.0",
-    "decimal.js": "10.6.0",
     "next": "15.5.29",
     "pg": "8.23.1",
     "react": "19.3.1",
@@ -49,7 +48,6 @@
     "eslint-config-next": "15.5.14",
     "globals": "16.5.0",
     "jest": "30.5.2",
-    "testcontainers": "12.2.2",
     "ts-jest": "29.4.15",
     "typescript": "5.9.3",
     "typescript-eslint": "8.73.0"
