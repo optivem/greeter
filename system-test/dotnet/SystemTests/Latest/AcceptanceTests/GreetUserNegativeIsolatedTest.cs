@@ -14,6 +14,7 @@ public class GreetUserNegativeIsolatedTest : BaseAcceptanceTest
     // A slow JSONPlaceholder costs up to 3 attempts x 2s timeout plus backoff; the stub would take 20s.
     private const int JsonPlaceholderSlowFailFastSeconds = 12;
 
+    [Trait("tag", "UC-001.5")]
     [Theory]
     [Isolated("takes the shared JSONPlaceholder stub down; parallel runs would find it failing")]
     [ChannelData(ChannelType.UI, ChannelType.API)]
@@ -28,6 +29,7 @@ public class GreetUserNegativeIsolatedTest : BaseAcceptanceTest
 
     // Resilience: the system fails fast with 503 + Retry-After instead of hanging or guessing a name.
     // API only, because the assertions are about the HTTP response.
+    [Trait("tag", "UC-001.5")]
     [Theory]
     [Isolated("takes the shared JSONPlaceholder stub down; parallel runs would find it failing")]
     [ChannelData(ChannelType.API)]
@@ -44,6 +46,7 @@ public class GreetUserNegativeIsolatedTest : BaseAcceptanceTest
 
     // The slow JSONPlaceholder answers only after 20s, far past the 2s outbound timeout: the call must give up on
     // its own (timeout times retries) well before JSONPlaceholder would have answered.
+    [Trait("tag", "UC-001.6")]
     [Theory]
     [Isolated("makes the shared JSONPlaceholder stub slow; parallel runs would find it slow")]
     [ChannelData(ChannelType.API)]

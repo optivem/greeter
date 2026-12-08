@@ -4,9 +4,11 @@ import com.mycompany.mygreeter.systemtest.latest.acceptance.base.BaseAcceptanceT
 import com.mycompany.mygreeter.testkit.channel.ChannelType;
 import com.optivem.testing.Channel;
 import com.optivem.testing.DataSource;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.TestTemplate;
 
 class GreetUserPositiveTest extends BaseAcceptanceTest {
+    @Tag("UC-001.1")
     @TestTemplate
     @Channel({ChannelType.UI, ChannelType.API})
     void shouldGreetTheDefaultUser() {
@@ -18,6 +20,7 @@ class GreetUserPositiveTest extends BaseAcceptanceTest {
     }
 
     // Each test that stages a name of its own uses a user id of its own: the stub is shared by the parallel tests.
+    @Tag("UC-001.2")
     @TestTemplate
     @Channel({ChannelType.UI, ChannelType.API})
     void shouldGreetUserByTheNameJsonPlaceholderHas() {
@@ -32,6 +35,7 @@ class GreetUserPositiveTest extends BaseAcceptanceTest {
                     .hasMessage("Hello, Ervin Howell!");
     }
 
+    @Tag("UC-001.2")
     @TestTemplate
     @Channel(value = {ChannelType.API}, alsoForFirstRow = ChannelType.UI)
     @DataSource({"3", "Clementine Bauch"})

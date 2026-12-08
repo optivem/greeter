@@ -1,7 +1,8 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
+import { criteria } from '../../commons/criteria.js';
 
 forChannels(ChannelType.UI, ChannelType.API)(() => {
-    test('shouldRejectUnknownUser', async ({ scenario }) => {
+    test('shouldRejectUnknownUser', criteria('UC-001.4'), async ({ scenario }) => {
         await scenario
             .given()
             .user()
@@ -15,7 +16,7 @@ forChannels(ChannelType.UI, ChannelType.API)(() => {
             .errorMessage('User with id 9999 does not exist');
     });
 
-    test('shouldRejectUserIdThatIsNotANumber', async ({ scenario }) => {
+    test('shouldRejectUserIdThatIsNotANumber', criteria('UC-001.3'), async ({ scenario }) => {
         await scenario
             .when()
             .greet()

@@ -23,10 +23,9 @@ function pathOf(filePath: string): string {
 
 // A1 — request DTOs in the driver port expose only string members. A member may also be a nested port DTO
 // (e.g. ShippingAddress) whose own members are all strings, so request values are strings all the way down.
-// Scoped to the API wire DTOs: the requests of the operations only the UI driver performs (the system has no API
-// for them) describe browser steps, not a wire payload, so they are
-// exempt (decided 2026-11-12, REL #41/#46).
-const UI_DRIVER_REQUESTS: ReadonlySet<string> = new Set(['ManageCartRequest', 'ViewProductRequest', 'CheckOutRequest']);
+// Requests of operations only the UI driver performs (no API for them) describe browser steps, not a wire
+// payload, so they would be exempt. MyGreeter has none: every request is an API wire DTO.
+const UI_DRIVER_REQUESTS: ReadonlySet<string> = new Set([]);
 
 function nonStringParts(typeText: string, allowed: ReadonlySet<string>): string[] {
   return typeText

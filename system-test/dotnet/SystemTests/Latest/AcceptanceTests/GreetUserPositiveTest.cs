@@ -6,6 +6,7 @@ namespace SystemTests.Latest.AcceptanceTests;
 
 public class GreetUserPositiveTest : BaseAcceptanceTest
 {
+    [Trait("tag", "UC-001.1")]
     [Theory]
     [ChannelData(ChannelType.UI, ChannelType.API)]
     public async Task ShouldGreetTheDefaultUser(Channel channel)
@@ -18,6 +19,7 @@ public class GreetUserPositiveTest : BaseAcceptanceTest
     }
 
     // Each test that stages a name of its own uses a user id of its own: the stub is shared by the parallel tests.
+    [Trait("tag", "UC-001.2")]
     [Theory]
     [ChannelData(ChannelType.UI, ChannelType.API)]
     public async Task ShouldGreetUserByTheNameJsonPlaceholderHas(Channel channel)
@@ -30,6 +32,7 @@ public class GreetUserPositiveTest : BaseAcceptanceTest
             .HasMessage("Hello, Ervin Howell!");
     }
 
+    [Trait("tag", "UC-001.2")]
     [Theory]
     [ChannelData(ChannelType.API, AlsoForFirstRow = new[] { ChannelType.UI })]
     [ChannelInlineData("3", "Clementine Bauch")]

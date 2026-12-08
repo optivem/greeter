@@ -4,7 +4,7 @@ This is the index of every MyGreeter use case. Each use case has its own folder 
 
 - `use-case-narrative.md`: the narrative (actors, main success scenario, extensions).
 - `business-rules.md`: the numbered business rules, only when the use case has rules.
-- `acceptance-criteria.md`: front matter (`id`, `title`, `status`) plus Gherkin scenarios. `status: implemented` means the acceptance tests exist; `status: planned` means it is specified but not built yet, and the spec gate skips it.
+- `acceptance-criteria.md`: front matter (`id`, `title`, `status`) plus Gherkin scenarios, each tagged `@UC-NNN.M`. The acceptance tests carry the same tag (`@Tag("UC-001.1")` in Java, `[Trait("tag", "UC-001.1")]` in .NET, `criteria('UC-001.1')` in TypeScript). `status: implemented` means the acceptance tests exist; `status: planned` means it is specified but not built yet, and the spec gate skips it.
 
 ## Diagram
 

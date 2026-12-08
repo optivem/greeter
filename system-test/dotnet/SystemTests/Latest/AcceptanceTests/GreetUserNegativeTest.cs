@@ -8,6 +8,7 @@ public class GreetUserNegativeTest : BaseAcceptanceTest
 {
     private const string UnknownUserId = "9999";
 
+    [Trait("tag", "UC-001.4")]
     [Theory]
     [ChannelData(ChannelType.UI, ChannelType.API)]
     public async Task ShouldRejectUnknownUser(Channel channel)
@@ -19,6 +20,7 @@ public class GreetUserNegativeTest : BaseAcceptanceTest
             .ErrorMessage($"User with id {UnknownUserId} does not exist");
     }
 
+    [Trait("tag", "UC-001.3")]
     [Theory]
     [ChannelData(ChannelType.UI, ChannelType.API)]
     public async Task ShouldRejectUserIdThatIsNotANumber(Channel channel)

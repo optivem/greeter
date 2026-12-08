@@ -1,10 +1,11 @@
 import { test, forChannels, ChannelType } from './base/fixtures.js';
+import { criteria } from '../../commons/criteria.js';
 
 test.describe('@isolated', () => {
     test.describe.configure({ mode: 'serial' });
 
     forChannels(ChannelType.UI, ChannelType.API)(() => {
-        test('shouldRejectGreetingWhenJsonPlaceholderIsUnavailable', async ({ scenario }) => {
+        test('shouldRejectGreetingWhenJsonPlaceholderIsUnavailable', criteria('UC-001.5'), async ({ scenario }) => {
             await scenario
                 .given()
                 .jsonPlaceholder()
@@ -18,7 +19,7 @@ test.describe('@isolated', () => {
     });
 
     forChannels(ChannelType.API)(() => {
-        test('shouldFailFastWithServiceUnavailableWhenJsonPlaceholderIsDown', async ({ scenario }) => {
+        test('shouldFailFastWithServiceUnavailableWhenJsonPlaceholderIsDown', criteria('UC-001.5'), async ({ scenario }) => {
             await scenario
                 .given()
                 .jsonPlaceholder()
@@ -31,7 +32,7 @@ test.describe('@isolated', () => {
                 .failedWithinSeconds(5);
         });
 
-        test('shouldFailFastWithServiceUnavailableWhenJsonPlaceholderIsSlow', async ({ scenario }) => {
+        test('shouldFailFastWithServiceUnavailableWhenJsonPlaceholderIsSlow', criteria('UC-001.6'), async ({ scenario }) => {
             await scenario
                 .given()
                 .jsonPlaceholder()
