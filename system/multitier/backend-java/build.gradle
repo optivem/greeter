@@ -76,8 +76,10 @@ sonar {
 		property 'sonar.projectKey', 'optivem_greeter-multitier-backend-java'
 		property 'sonar.projectName', 'greeter-multitier-backend-java'
 		property 'sonar.organization', 'optivem'
-		property 'sonar.issue.ignore.multicriteria', 'e2'
+		property 'sonar.issue.ignore.multicriteria', 'e2,e3'
 		property 'sonar.issue.ignore.multicriteria.e2.ruleKey', 'java:S2638'
 		property 'sonar.issue.ignore.multicriteria.e2.resourceKey', '**/*ExceptionHandler*'
+		property 'sonar.issue.ignore.multicriteria.e3.ruleKey', 'docker:S8431'
+		property 'sonar.issue.ignore.multicriteria.e3.resourceKey', '**/Dockerfile'
 	}
 }
