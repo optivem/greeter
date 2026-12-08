@@ -55,6 +55,16 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Held back until typescript-eslint supports TypeScript 7 (its peer range is still
+    # typescript <6.1.0, so `npm ci` fails with ERESOLVE); ESLint 10 and eslint-config-next 16
+    # move with it (optivem/greeter#88). Remove these entries once that support lands.
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7"]
+      - dependency-name: eslint
+        versions: [">=10"]
+      - dependency-name: eslint-config-next
+        versions: [">=16"]
     groups:
       npm-minor-patch:
         patterns: ["*"]
