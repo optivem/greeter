@@ -41,7 +41,7 @@
     "eslint": "9.39.4",
     "eslint-config-next": "15.5.14",
     "globals": "16.5.0",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "typescript-eslint": "8.73.0"
   }
 }
