@@ -80,6 +80,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Required by the GHCR image-tag probes (probe-images, probe-images-post-bump):
+      # without it GITHUB_TOKEN gets HTTP 403 from ghcr.io.
+      packages: read
       # Required so the Verify step can dispatch + wait on meta-bump-all when
       # a version slot is already taken — auto-bumps the VERSION files so this
       # in-flight run can recover and proceed without a fresh trigger.
