@@ -1,0 +1,9 @@
+# Manifest read by `gh optivem init`. scripts/check-template-manifest.sh (CI) fails
+# when this file and the folders under system/ and system-test/ disagree.
+architectures:
+  monolith:
+    languages: [dotnet, java, typescript]
+  multitier:
+    backend: [dotnet, java, typescript]
+    frontend: [react]
+test-languages: [dotnet, java, typescript]
