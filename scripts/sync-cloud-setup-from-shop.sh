@@ -17,6 +17,7 @@ SYNC_PATHS=(
   setup-custom-domains.sh
   teardown-everything.sh
   terraform
+  .github/actions/cloud-settings
 )
 # greeter-specific files that are never deleted nor overwritten (bash glob patterns).
 KEEP_PATHS=(
