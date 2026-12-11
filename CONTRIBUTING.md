@@ -13,7 +13,7 @@ Install these SDKs locally, matching the versions CI uses. `./compile-all.sh` an
 | Toolchain | Version | Install (Windows) |
 |---|---|---|
 | .NET SDK | 11 | `winget install Microsoft.DotNet.SDK.11` |
-| JDK | 21 | `winget install Microsoft.OpenJDK.21` |
+| JDK | 25 | `winget install Microsoft.OpenJDK.25` |
 | Node.js | 26 | `winget install OpenJS.NodeJS.LTS` |
 | Docker | — | Docker Desktop |
 

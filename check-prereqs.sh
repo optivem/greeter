@@ -71,7 +71,7 @@ if [[ "$CLOUD" == true ]]; then
 else
 echo "Required (build and tests):"
 check required ".NET SDK 11" "dotnet --list-sdks" '^11\.' "" "" Microsoft.DotNet.SDK.11 dotnet-sdk "https://dotnet.microsoft.com/download/dotnet/11.0"
-check required "JDK 21" "java -version" '^21\.' "" "" Microsoft.OpenJDK.21 openjdk@21 "https://learn.microsoft.com/java/openjdk/download"
+check required "JDK 25" "java -version" '^25\.' "" "" Microsoft.OpenJDK.25 openjdk@25 "https://learn.microsoft.com/java/openjdk/download"
 check required "Node.js 26" "node --version" '^26\.' "" "" OpenJS.NodeJS.LTS node@26 "https://nodejs.org/en/download"
 check required "Docker" "docker --version" "" "docker info" running Docker.DockerDesktop --cask\ docker "https://docs.docker.com/engine/install/" "start Docker Desktop (or the Docker daemon)"
 check_gh
