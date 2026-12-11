@@ -8,6 +8,18 @@ MyGreeter (`greeter`) is a minimal "Hello, <name>!" system, built to be copied: 
 
 **Interviewing or reviewing this repo?** Start with the [guided tour](docs/tour.md).
 
+## Local prerequisites
+
+To build and test locally, install:
+
+- **JDK 25**, **.NET SDK 11** and **Node.js 26**: every language is built (`./compile-all.sh`, the system tests), so a missing or older SDK fails the build.
+- **Docker**, running: the systems and the system tests run in containers.
+- **gh CLI**, logged in (`gh auth login`), with the **gh optivem** extension (`gh extension install optivem/gh-optivem`).
+
+Only for cloud work (`setup-gcp.sh`, `docs/operations/*`): **gcloud CLI**, **Terraform**, **neonctl** and **jq**.
+
+Run `./check-prereqs.sh` to check them all: it prints what is missing or on the wrong version, with the install command for your OS. [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites) has the install commands; the [devcontainer](.devcontainer/README.md) has every tool already installed.
+
 ## Verification
 
 [![meta-prerelease-stage](https://github.com/optivem/greeter/actions/workflows/meta-prerelease-stage.yml/badge.svg)](https://github.com/optivem/greeter/actions/workflows/meta-prerelease-stage.yml)
