@@ -129,11 +129,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # 25: the system projects' toolchain; 21: system-test/java's (Gradle finds it through the
-          # Maven toolchains.xml setup-java writes). The last one listed is the default JDK.
-          java-version: |
-            21
-            25
+          java-version: 25
 
       - name: Setup Gradle
         if: inputs.language == 'java'
