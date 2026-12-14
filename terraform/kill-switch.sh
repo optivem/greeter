@@ -49,11 +49,28 @@ restore_billing_if_killed() {
 
   echo "  ⚠️  Billing is unlinked on $project: the kill-switch has fired (or billing was removed by hand)"
   system_name=$(gh variable get SYSTEM_NAME)
-  # Matched here, not with --filter: gcloud's filter doesn't match a display name containing a space
-  budget=$(gcloud billing budgets list --billing-account="$billing_account" --billing-project="$billing_project" \
-    --format="value(name,displayName)" | awk -F'\t' -v want="${system_name} kill-switch" '$2 == want { print $1; exit }')
+  if [[ -n "$environment" ]]; then
+    # Every environment's budget has the same display name, so pick the one whose filter holds this project
+    # (optivem/shop#470); none, or more than one, is an error.
+    local project_number matches
+    project_number=$(gcloud projects describe "$project" --format="value(projectNumber)")
+    matches=$(gcloud billing budgets list --billing-account="$billing_account" --billing-project="$billing_project" --format=json \
+      | jq -r --arg want "${system_name} kill-switch" --arg p "projects/${project_number}" \
+          '.[] | select(.displayName == $want and ((.budgetFilter.projects // []) | index($p))) | .name')
+    if [[ -n "$matches" && "$(wc -l <<<"$matches")" -gt 1 ]]; then
+      echo "❌ More than one '${system_name} kill-switch' budget on billing account $billing_account holds project $project:" >&2
+      echo "$matches" >&2
+      echo "   Delete the extra budget, or link billing by hand: gcloud billing projects link $project --billing-account=$billing_account" >&2
+      return 1
+    fi
+    budget="$matches"
+  else
+    # Matched here, not with --filter: gcloud's filter doesn't match a display name containing a space
+    budget=$(gcloud billing budgets list --billing-account="$billing_account" --billing-project="$billing_project" \
+      --format="value(name,displayName)" | awk -F'\t' -v want="${system_name} kill-switch" '$2 == want { print $1; exit }')
+  fi
   if [[ -z "$budget" ]]; then
-    echo "❌ No '${system_name} kill-switch' budget on billing account $billing_account." >&2
+    echo "❌ No '${system_name} kill-switch' budget for project $project on billing account $billing_account." >&2
     echo "   Link billing by hand: gcloud billing projects link $project --billing-account=$billing_account" >&2
     return 1
   fi
@@ -99,4 +116,60 @@ _link_until_it_holds() {
   echo "   gcloud logging read 'resource.labels.service_name=\"billing-kill-switch\"' --project=$project --freshness=1h --limit=10" >&2
   echo "   If the notices show the new limit, this month's cost is over it: raise BILLING_KILL_SWITCH_AMOUNT further." >&2
   return 1
+}
+
+# True when the terraform output in $1 holds the propagation 403 of the kill-switch function itself: an Error line
+# with Google's permission text, and the "with google_cloudfunctions2_function.billing_kill_switch" line that names
+# the failed resource. Progress lines ("...billing_kill_switch: Creating...") and other errors do not count.
+_is_propagation_403() {
+  grep -Eq 'Error.*(Caller does not have required permission|Propagation of the new permission)' "$1" \
+    && grep -Eq '^(│|[[:space:]])*with google_cloudfunctions2_function\.billing_kill_switch,' "$1"
+}
+
+# Prints the update/delete changes of the saved plan $1, one per line (nothing for a create-only plan)
+_plan_risky_changes() {
+  terraform show -json "$1" \
+    | jq -r '.resource_changes[]? | select(.change.actions | index("update") or index("delete")) | "    \(.change.actions | join("/")): \(.address)"'
+}
+
+# Applies the saved plan. On a brand-new project, Google refuses the kill-switch function's Eventarc trigger with a
+# 403 ("Caller does not have required permission to use project ... Propagation of the new permission may take a
+# few minutes") until the new IAM grants have propagated, and that can outlast any fixed wait. So only that 403 is
+# retried (re-planned each time, because a partly applied plan is stale), with exponential backoff up to 60 s,
+# for at most 20 minutes; any other error, or the timeout, fails loudly.
+# Args: the plan file, then the -var arguments the plan was made with.
+apply_retrying_propagation_403() {
+  local plan="$1"; shift
+  local deadline=$((SECONDS + 1200)) delay=5 log project risky
+  log=$(mktemp)
+  project=$(terraform show -json "$plan" | jq -r '[.resource_changes[]? | select(.address == "google_project.this") | .change.after.project_id][0] // "unknown"')
+
+  until terraform apply "$plan" 2>&1 | tee "$log" && [[ ${PIPESTATUS[0]} -eq 0 ]]; do
+    if ! _is_propagation_403 "$log"; then
+      rm -f "$log"
+      return 1   # not the propagation 403: do not retry
+    fi
+    if (( SECONDS + delay > deadline )); then
+      echo "❌ Project $project: the billing kill-switch function is still refused with a 403 after 20 minutes." >&2
+      echo "   Missing permission: the new project's IAM grants (Eventarc / Cloud Run invoker, Cloud Build builder) have not propagated." >&2
+      echo "   Wait a few minutes and re-run the same command." >&2
+      rm -f "$log"
+      return 1
+    fi
+    echo "  ⏳ Kill-switch function refused with a 403 on $project (IAM propagating); retrying in ${delay}s..."
+    sleep "$delay"
+    delay=$((delay * 2 > 60 ? 60 : delay * 2))
+    terraform plan "${@}" -out="$plan" > /dev/null || { rm -f "$log"; return 1; }
+    # setup-gcp.sh asks before applying an update or delete; the re-plan is applied without asking, so only a
+    # create-only one is
+    risky=$(_plan_risky_changes "$plan")
+    if [[ -n "$risky" ]]; then
+      echo "❌ Project $project: the re-plan after the kill-switch 403 changes or deletes existing resources:" >&2
+      echo "$risky" >&2
+      echo "   Not applied without confirmation. Re-run ./setup-gcp.sh: it shows the plan and asks." >&2
+      rm -f "$log"
+      return 1
+    fi
+  done
+  rm -f "$log"
 }
