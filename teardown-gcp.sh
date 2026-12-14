@@ -7,11 +7,14 @@ set -euo pipefail
 # Usage: ./teardown-gcp.sh [--env <name>]
 #   --env <name> tears down only that environment (see setup-gcp.sh): its GCP project, found through the Terraform
 #   state under <owner/repo>/<name>, and the GCP_* variables setup-gcp.sh set on its GitHub Environments (the GitHub
-#   Environments themselves stay: they may hold protection rules and secrets). The Neon project and the repo-level
-#   variables belong to the whole system, so they stay. Other environments are left alone.
+#   Environments themselves stay: they may hold protection rules and secrets). With database.provider neon, acceptance,
+#   qa and production also lose their own Neon role and databases (terraform/neon.sh); the Neon project and the
+#   repo-level variables belong to the whole system, so they stay. Other environments are left alone.
 # Settings: the system name comes from the Terraform state, else from cloud.yaml's system (terraform/README.md,
-#   "Cloud settings"), else from the repo name. SYSTEM_NAME (deprecated, for one release) overrides cloud.yaml.
+#   "Cloud settings"), else from the repo name.
 
+# shellcheck source=terraform/prompt.sh
+source "$(dirname "$0")/terraform/prompt.sh"
 # shellcheck source=terraform/state-backend.sh
 source "$(dirname "$0")/terraform/state-backend.sh"
 parse_script_args false "$@" || exit 1
@@ -20,7 +23,6 @@ parse_script_args false "$@" || exit 1
 # shellcheck source=terraform/cloud-settings.sh
 source "$(dirname "$0")/terraform/cloud-settings.sh"
 cloud_settings_load "$ENVIRONMENT" || exit 1
-cs_warn_deprecated_env SYSTEM_NAME
 
 echo "========================================="
 echo " GCP Infrastructure Teardown${ENVIRONMENT:+ ($ENVIRONMENT environment)}"
@@ -47,6 +49,7 @@ fi
 # shellcheck source=terraform/database.sh
 source "$(dirname "$0")/terraform/database.sh"
 db_load_provider "$CS_DB_PROVIDER"
+DB_NEEDS_PSQL=false   # dropping an environment's Neon role and databases needs no psql
 db_check_auth || exit 1
 
 # Terraform credentials: ADC if present, else the 'gcloud auth login' session token
@@ -75,8 +78,12 @@ cd - > /dev/null
 # Re-runs are idempotent: with no project in the state (already torn down), still clean
 # up whatever is left in Neon and GitHub. Derive the name the way terraform/main.tf does.
 if [[ -z "$SYSTEM" ]]; then
-  SYSTEM="${SYSTEM_NAME:-${CS_SYSTEM:-$(echo "${REPO#*/}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g' | cut -c1-14 | sed 's/^-*//; s/-*$//')}}"
+  SYSTEM="${CS_SYSTEM:-$(echo "${REPO#*/}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g' | cut -c1-14 | sed 's/^-*//; s/-*$//')}"
 fi
+
+# Where the variables live, for the messages: "Environment <name>" (--env) or "repo"
+VARIABLES_SCOPE="${ENVIRONMENT:+Environment $ENVIRONMENT}"
+VARIABLES_SCOPE="${VARIABLES_SCOPE:-repo}"
 
 # Each entry is "<github-environment>:<variable>" (--env) or "<variable>" (repo level)
 LEFTOVER_VARIABLES=()
@@ -92,7 +99,7 @@ else
   all_flavors="${FLAVORS:-multitier-java multitier-dotnet multitier-typescript monolith-java monolith-dotnet monolith-typescript}"
   read -r -a ALL_FLAVORS <<< "${all_flavors//,/ }"
   GH_ENVS=$(github_environments_for "$ENVIRONMENT" "${ALL_FLAVORS[@]}")   # a failure stops here (set -e)
-  while IFS= read -r gh_env; do
+  while IFS= read -r gh_env <&3; do   # fd 3: the gh calls inside must not read the list
     # A GitHub Environment that does not exist (HTTP 404) has no variables; any other failure stops here
     if ! env_vars=$(gh variable list --env "$gh_env" --json name -q '.[].name' 2>&1); then
       if [[ "$env_vars" == *"HTTP 404"* || "$env_vars" == *"not found"* ]]; then env_vars=""
@@ -101,22 +108,22 @@ else
     for v in "${GH_VARIABLES[@]}"; do
       grep -qx "$v" <<< "$env_vars" && LEFTOVER_VARIABLES+=("$gh_env:$v")
     done
-  done <<< "$GH_ENVS"
+  done 3<<< "$GH_ENVS"
 fi
 
 if [[ -z "$ENVIRONMENT" ]]; then
   db_find || exit 1
 else
-  DB_TEARDOWN=""   # the databases belong to the whole system, shared by every environment: kept
+  # Only the environment's own role and databases; the shared project and the other environments' stay
+  DB_PREFIX="${SYSTEM//-/_}"   # as setup-gcp.sh: Postgres identifiers can't hold the hyphen
+  KEYCLOAK="$CS_HAS_KEYCLOAK"
+  SELECTED_FLAVORS=("${ALL_FLAVORS[@]}")
+  db_find_env || exit 1
 fi
 
 echo "  GCP Project: ${PROJECT_ID:-(none in the Terraform state)}"
-if [[ -n "$ENVIRONMENT" ]]; then
-  echo "  Databases: (kept: shared by every environment)"
-else
-  echo "  Databases ($CS_DB_PROVIDER): ${DB_TEARDOWN:-(none)}"
-fi
-echo "  GitHub ${ENVIRONMENT:+Environment }${ENVIRONMENT:-repo }variables: ${LEFTOVER_VARIABLES[*]:-(none)}"
+echo "  Databases ($CS_DB_PROVIDER): ${DB_TEARDOWN:-(none)}"
+echo "  GitHub $VARIABLES_SCOPE variables: ${LEFTOVER_VARIABLES[*]:-(none)}"
 echo ""
 
 if [[ -z "$PROJECT_ID" && -z "$DB_TEARDOWN" && ${#LEFTOVER_VARIABLES[@]} -eq 0 ]]; then
@@ -127,13 +134,13 @@ fi
 echo "⚠️  This will permanently delete:"
 [[ -n "$PROJECT_ID" ]] && echo "     - GCP project '$PROJECT_ID' and ALL its resources"
 [[ -n "$DB_TEARDOWN" ]] && echo "     - $DB_TEARDOWN"
-[[ ${#LEFTOVER_VARIABLES[@]} -gt 0 ]] && echo "     - GitHub ${ENVIRONMENT:+Environment }${ENVIRONMENT:-repo }variables: ${LEFTOVER_VARIABLES[*]}"
+[[ ${#LEFTOVER_VARIABLES[@]} -gt 0 ]] && echo "     - GitHub $VARIABLES_SCOPE variables: ${LEFTOVER_VARIABLES[*]}"
 echo ""
 CONFIRM_VALUE="${PROJECT_ID:-$SYSTEM}"
 if [[ -n "$PROJECT_ID" ]]; then
-  read -rp "  Are you sure? Type the GCP project ID to confirm: " CONFIRM || CONFIRM=""
+  ask "  Are you sure? Type the GCP project ID to confirm: " CONFIRM || CONFIRM=""
 else
-  read -rp "  Are you sure? Type the system name ($SYSTEM) to confirm: " CONFIRM || CONFIRM=""
+  ask "  Are you sure? Type the system name ($SYSTEM) to confirm: " CONFIRM || CONFIRM=""
 fi
 
 if [[ "$CONFIRM" != "$CONFIRM_VALUE" ]]; then
@@ -182,17 +189,15 @@ fi
 echo ""
 
 echo "Step 2/3: Deleting the databases ($CS_DB_PROVIDER)..."
-if [[ -n "$ENVIRONMENT" ]]; then
-  echo "  (skipped: the databases are shared by every environment; run without --env to remove them)"
-elif [[ -n "$DB_TEARDOWN" ]]; then
-  db_delete
+if [[ -n "$DB_TEARDOWN" ]]; then
+  if [[ -n "$ENVIRONMENT" ]]; then db_delete_env; else db_delete; fi
 else
   echo "  (skipped: nothing to delete)"
 fi
 echo ""
 
 # Remove GitHub variables
-echo "Step 3/3: Removing GitHub ${ENVIRONMENT:+Environment }${ENVIRONMENT:-repo }variables..."
+echo "Step 3/3: Removing GitHub $VARIABLES_SCOPE variables..."
 # Best-effort deletes — variable/secret may already be gone. Soft-fail but
 # surface any non-"not found" stderr so auth/scope issues stay visible.
 GH_DELETE_FAILED=0
@@ -233,7 +238,7 @@ fi
 echo "========================================="
 echo ""
 if [[ -n "$ENVIRONMENT" ]]; then
-  echo "  The $ENVIRONMENT environment's GCP project has been removed; other environments and the Neon project are untouched."
+  echo "  The $ENVIRONMENT environment's GCP project, Neon role and databases have been removed; other environments and the Neon project are untouched."
 else
   echo "  All GCP and Neon resources have been removed."
 fi

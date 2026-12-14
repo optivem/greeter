@@ -14,10 +14,10 @@ set -euo pipefail
 # Optional: FLAVORS="<architecture>-<language> ..." creates the Neon databases of only these flavors (space or comma
 #   separated; architecture monolith|multitier, language java|dotnet|typescript), e.g. FLAVORS=multitier-java.
 #   Default: all six. Re-running with more flavors adds the missing databases; it never deletes any.
-# Deprecated, for one release: SYSTEM_NAME, KEYCLOAK=true|false, ACC_DOMAIN / E2E_DOMAIN / QA_DOMAIN / PROD_DOMAIN
-#   and KEYCLOAK_DOMAIN still override cloud.yaml's system, auth.provider, environments.<env>.domain and
-#   auth.domain, with a warning. Custom domains run setup-custom-domains.sh, whose header lists what you need
-#   first (domain verified for your gcloud account, a CNAME to ghs.googlehosted.com)
+# Custom domains (environments.<env>.domain, environments.<env>.auth-domain and auth.domain in cloud.yaml) run
+#   setup-custom-domains.sh, whose header lists what you need first (domain verified for your gcloud account, a CNAME
+#   to ghs.googlehosted.com). With --env, KEYCLOAK_DOMAIN (the environment's Keycloak domain) goes on the
+#   environment's GitHub Environments, not the repo variable
 # Usage: ./setup-gcp.sh [--yes] [--env <name>]
 #   --yes applies Terraform plans that change/destroy resources without asking.
 #   --env <name> (lowercase, [a-z][a-z0-9-]{0,19}) sets up that environment on its own: its own GCP project, Terraform
@@ -30,6 +30,11 @@ set -euo pipefail
 #   only that environment's databases, and its credentials in the project's <system>-db secret (terraform/neon.sh)
 #   Without --env: one project for the whole system, state prefix <owner/repo>, repo-level variables.
 
+# The script cd's into terraform/ later, so files sourced after that use this absolute path
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# shellcheck source=terraform/prompt.sh
+source "$(dirname "$0")/terraform/prompt.sh"
 # shellcheck source=terraform/state-backend.sh
 source "$(dirname "$0")/terraform/state-backend.sh"
 parse_script_args true "$@" || exit 1
@@ -47,49 +52,44 @@ for flavor in "${SELECTED_FLAVORS[@]}"; do
 done
 (( ${#SELECTED_FLAVORS[@]} > 0 )) || { echo "❌ FLAVORS names no flavor." >&2; exit 1; }
 
+# Check the tools first, before cloud.yaml is read (that needs yq): every missing tool is listed with its
+# install line (winget, brew, or a link), so one round of installs is enough.
+echo "Checking prerequisites..."
+if ! "$(dirname "$0")/check-prereqs.sh" --cloud; then
+  echo "❌ Install the missing tools above (then restart the terminal; in VS Code, restart VS Code), then run this script again." >&2
+  exit 1
+fi
+
 # Settings from cloud.yaml (terraform/README.md, "Cloud settings"): the environment's section over defaults.
 # Checked before anything is created.
 # shellcheck source=terraform/cloud-settings.sh
 source "$(dirname "$0")/terraform/cloud-settings.sh"
 cloud_settings_load "$ENVIRONMENT" || exit 1
-cs_warn_deprecated_env SYSTEM_NAME KEYCLOAK ACC_DOMAIN E2E_DOMAIN QA_DOMAIN PROD_DOMAIN KEYCLOAK_DOMAIN
-SYSTEM_NAME="${SYSTEM_NAME:-$CS_SYSTEM}"
+SYSTEM_NAME="$CS_SYSTEM"
 BILLING_KILL_SWITCH_AMOUNT="${BILLING_KILL_SWITCH_AMOUNT:-$CS_KILL_SWITCH_AMOUNT}"
 GCP_REGION="$CS_GCP_REGION"
 
-# Sign-in: KEYCLOAK (deprecated) over auth.provider, which is detected from the Keycloak image when unset
-KEYCLOAK="${KEYCLOAK:-$CS_HAS_KEYCLOAK}"
-case "$KEYCLOAK" in
-  true|false) ;;
-  *) echo "❌ KEYCLOAK must be true or false, not '$KEYCLOAK'." >&2; exit 1 ;;
-esac
-if [[ "$KEYCLOAK" == true && "$CS_DB_PROVIDER" == none ]]; then
-  echo "❌ KEYCLOAK=true needs a database for Keycloak's realms, but database.provider is none in cloud.yaml." >&2
-  exit 1
-fi
+# Sign-in: auth.provider, detected from the Keycloak image when unset (cloud_settings_load checked it against the database)
+KEYCLOAK="$CS_HAS_KEYCLOAK"
 
-# Custom domains: the *_DOMAIN variables (deprecated) over cloud.yaml. From cloud.yaml, the run maps the domains of
-# the environments it sets up: all without --env; acceptance (with its e2e stack and the Keycloak domain), qa or
-# production with --env.
+# Custom domains from cloud.yaml: the run maps the domains of the environments it sets up: all without --env;
+# acceptance (with its e2e stack), qa or production with --env, each with its Keycloak domain (cs_auth_domain: the
+# environment's auth-domain, else auth.domain), since the environment's own project runs its own Keycloak.
+ACC_DOMAIN="" E2E_DOMAIN="" QA_DOMAIN="" PROD_DOMAIN="" KEYCLOAK_DOMAIN=""   # never taken from the caller's environment
 cs_map_domain() {   # <variable> <environment whose domain it is>
   local name="$1"
-  [[ -n "${!name:-}" ]] && return 0
   case "$ENVIRONMENT" in
     "") ;;
     acceptance) [[ "$2" == acceptance || "$2" == e2e || "$2" == auth ]] || return 0 ;;
-    *) [[ "$2" == "$ENVIRONMENT" ]] || return 0 ;;
+    *) [[ "$2" == "$ENVIRONMENT" || "$2" == auth ]] || return 0 ;;
   esac
-  if [[ "$2" == auth ]]; then printf -v "$name" '%s' "$CS_AUTH_DOMAIN"; else printf -v "$name" '%s' "$(cs_domain "$2")"; fi
+  if [[ "$2" == auth ]]; then printf -v "$name" '%s' "$(cs_auth_domain "$ENVIRONMENT")"; else printf -v "$name" '%s' "$(cs_domain "$2")"; fi
 }
 cs_map_domain ACC_DOMAIN acceptance
 cs_map_domain E2E_DOMAIN e2e
 cs_map_domain QA_DOMAIN qa
 cs_map_domain PROD_DOMAIN production
 cs_map_domain KEYCLOAK_DOMAIN auth
-if [[ "$KEYCLOAK" == false && -n "${KEYCLOAK_DOMAIN:-}" ]]; then
-  echo "❌ KEYCLOAK_DOMAIN is set, but the system has no Keycloak (KEYCLOAK=false): unset KEYCLOAK_DOMAIN, or set KEYCLOAK=true." >&2
-  exit 1
-fi
 
 # Mirror everything (stdout and stderr, prompts included) to a log file, so a run can be followed
 # or reviewed later (newest: ls -t .tmp/logs/setup-gcp-*.log | head -1); .tmp/ is gitignored.
@@ -111,12 +111,7 @@ db_load_provider "$CS_DB_PROVIDER"
 # shellcheck source=terraform/kill-switch.sh
 source "$(dirname "$0")/terraform/kill-switch.sh"
 
-# Check prerequisites
-echo "Checking prerequisites..."
 PREREQ_OK=true
-
-"$(dirname "$0")/check-prereqs.sh" --cloud || PREREQ_OK=false
-
 GCP_ACCOUNT=$(gcloud auth list --filter=status:ACTIVE --format="value(account)" 2> /dev/null | head -1) || GCP_ACCOUNT=""
 [[ -n "$GCP_ACCOUNT" ]] && echo "  ✅ Google Cloud account: $GCP_ACCOUNT"
 
@@ -179,7 +174,7 @@ echo ""
 
 # Before Terraform: with billing unlinked, its plan can't even read the project's resources
 echo "Checking the billing kill-switch..."
-restore_billing_if_killed "$BILLING_ACCOUNT" "$STATE_PROJECT" "$BILLING_KILL_SWITCH_AMOUNT" "$AUTO_APPROVE"
+restore_billing_if_killed "$BILLING_ACCOUNT" "$STATE_PROJECT" "$BILLING_KILL_SWITCH_AMOUNT" "$AUTO_APPROVE" "$ENVIRONMENT"
 echo ""
 
 # Initialize Terraform
@@ -208,8 +203,7 @@ elif [[ -n "$RISKY" && "$AUTO_APPROVE" != "true" ]]; then
   echo ""
   echo "⚠️  This plan CHANGES or DELETES existing resources:"
   echo "$RISKY"
-  echo "Proceed with applying? (yes/no)"
-  read -r PROCEED
+  ask "Proceed with applying? (yes/no) " PROCEED || PROCEED=""
   if [[ "$PROCEED" != "yes" ]]; then
     echo "Cancelled. Run './setup-gcp.sh${ENVIRONMENT:+ --env $ENVIRONMENT}' again to continue."
     rm -f tfplan
@@ -250,7 +244,7 @@ if [[ -z "$ENVIRONMENT" ]]; then
 else
   # The environment's own project: variables go on each GitHub Environment of the stage (created when missing)
   GH_ENVS=$(github_environments_for "$ENVIRONMENT" "${SELECTED_FLAVORS[@]}")   # a failure stops here (set -e)
-  while IFS= read -r gh_env; do
+  while IFS= read -r gh_env <&3; do   # fd 3: the gh calls inside must not read the list
     # Create only a missing environment: a PUT without a body would reset an existing one's protection rules
     if ! env_err=$(gh api "repos/$REPO/environments/$gh_env" 2>&1 > /dev/null); then
       if [[ "$env_err" == *"HTTP 404"* ]]; then
@@ -266,7 +260,7 @@ else
     gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --env "$gh_env" --body "$WIF_PROVIDER"
     gh variable set GCP_SERVICE_ACCOUNT --env "$gh_env" --body "$SA_EMAIL"
     echo "  ✅ GitHub Environment $gh_env: GCP_PROJECT_ID, GCP_REGION, GCP_WORKLOAD_IDENTITY_PROVIDER, GCP_SERVICE_ACCOUNT"
-  done <<< "$GH_ENVS"
+  done 3<<< "$GH_ENVS"
 fi
 gh variable set SYSTEM_NAME --body "$SYSTEM"
 
@@ -277,10 +271,8 @@ echo "  ✅ GCP_SERVICE_ACCOUNT = $SA_EMAIL"
 echo "  ✅ SYSTEM_NAME = $SYSTEM"
 
 # Secret Manager values (created empty by Terraform; values never go through Terraform state)
-secret_has_version() {
-  # stderr dropped: gcloud warns "filter keys were not present" whenever a secret has no versions yet
-  [[ -n "$(gcloud secrets versions list "$1" --project="$PROJECT_ID" --filter=state:ENABLED --limit=1 --format='value(name)' 2> /dev/null)" ]]
-}
+# shellcheck source=terraform/secrets-check.sh
+source "$SCRIPT_DIR/terraform/secrets-check.sh"   # absolute: the script has cd'd into terraform/ by now
 
 echo ""
 echo "Provisioning the database ($CS_DB_PROVIDER)..."
@@ -325,11 +317,30 @@ else
   echo "  ✅ Stored $SYSTEM-monolith-session-secret"
 fi
 
+# Every required runtime secret must hold a value now: an empty one would only fail later, at deploy-keycloak
+echo ""
+echo "Checking the runtime secrets have a value..."
+REQUIRED_SECRETS=()
+# database.provider none: no databases and no <system>-db secret (terraform/database.sh)
+if [[ "$CS_DB_PROVIDER" != none ]]; then
+  REQUIRED_SECRETS+=("$SYSTEM-db")
+fi
+if [[ "$KEYCLOAK" == true ]]; then
+  REQUIRED_SECRETS+=("$SYSTEM-keycloak-admin-password" "$SYSTEM-monolith-client-secret" "$SYSTEM-monolith-session-secret")
+fi
+if (( ${#REQUIRED_SECRETS[@]} )) && ! require_secret_versions "${REQUIRED_SECRETS[@]}"; then
+  echo "❌ Setup incomplete: the secrets above have no value. Store one (gcloud secrets versions add <secret> --data-file=- --project=$PROJECT_ID) and run this script again." >&2
+  exit 1
+fi
+
 # Custom domains of the permanent environments and Keycloak (opt-in; see setup-custom-domains.sh)
 if [[ -n "${ACC_DOMAIN:-}${E2E_DOMAIN:-}${QA_DOMAIN:-}${PROD_DOMAIN:-}${KEYCLOAK_DOMAIN:-}" ]]; then
   echo ""
   export ACC_DOMAIN E2E_DOMAIN QA_DOMAIN PROD_DOMAIN KEYCLOAK_DOMAIN
-  PROJECT_ID="$PROJECT_ID" REGION="$REGION" SYSTEM="$SYSTEM" ../setup-custom-domains.sh   # cwd is terraform/ (see above)
+  # With --env, KEYCLOAK_DOMAIN goes on the environment's GitHub Environments (GH_ENVS, set above), so the stage's
+  # jobs there sign in against this project's Keycloak; the repo variable stays for the main project's environments
+  PROJECT_ID="$PROJECT_ID" REGION="$REGION" SYSTEM="$SYSTEM" GH_ENVS="${GH_ENVS:-}" \
+    ../setup-custom-domains.sh   # cwd is terraform/ (see above)
 fi
 
 # GitHub secrets the cloud workflows need (not created by this script)
