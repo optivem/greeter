@@ -1,28 +1,17 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyGreeter.Backend.Api;
-using MyCompany.MyGreeter.Backend.Api.OpenApi;
 using MyCompany.MyGreeter.Backend.Api.Exception;
 using MyCompany.MyGreeter.Backend.Api.Observability;
-using MyCompany.MyGreeter.Backend.Api.Security;
 using MyCompany.MyGreeter.Backend.Core.Services;
 using MyCompany.MyGreeter.Backend.Core.Services.External;
 using MyCompany.MyGreeter.Backend.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-// No "Server: Kestrel" header: it only tells a scanner what to aim at.
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
-
-// With APP_PROFILE=prod (production deploy only), refuse to start on missing or test-default secrets.
-ProductionConfigGuard.EnsureSafeForProduction(builder.Configuration);
 
 // Structured JSON logs.
 builder.AddMyGreeterLogging();
 
 // Add services to the container.
-builder.Services.AddControllers(options =>
-{
-    options.Filters.Add<ValidationProblemFilter>();
-});
+builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 
 // Configure JSON serialization
@@ -74,27 +63,14 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Typed HttpClient for JSONPlaceholder with a plain request timeout, so a slow dependency cannot hang a request.
 builder.Services.AddHttpClient<IJsonPlaceholderClient, JsonPlaceholderClient>(client => client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddScoped<GreetingService>();
-builder.Services.AddScoped<StatusService>();
 
 // Register exception handler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
-// Code-first OpenAPI at /v3/api-docs, Swagger UI at /swagger-ui (parity with the Java backends' springdoc).
-builder.Services.AddMyGreeterOpenApi();
-// Public /livez and /readyz probes (the Docker HEALTHCHECK uses /livez).
-builder.Services.AddMyGreeterHealthProbes();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-app.UseMyGreeterSecurityHeaders();
-
-app.Use(async (context, next) =>
-{
-    context.Request.EnableBuffering();
-    await next();
-});
-
 app.UseExceptionHandler();
 
 app.UseRouting();
@@ -102,8 +78,6 @@ app.UseRouting();
 app.UseCors();
 
 app.MapControllers();
-app.MapMyGreeterOpenApi();
-app.MapMyGreeterHealthProbes();
 
 await app.RunAsync();
 

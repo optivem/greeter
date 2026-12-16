@@ -8,10 +8,6 @@ public class GlobalExceptionHandler : IExceptionHandler
 {
     private const string ProblemJsonContentType = "application/problem+json";
 
-    private const string ValidationErrorTypeUri = "https://api.my-company.com/errors/validation-error";
-    private const string ResourceNotFoundTypeUri = "https://api.my-company.com/errors/resource-not-found";
-    private const string InternalServerErrorTypeUri = "https://api.my-company.com/errors/internal-server-error";
-    private const string ServiceUnavailableTypeUri = "https://api.my-company.com/errors/service-unavailable";
     private const string UserDirectoryUnavailableDetail = "User information can't be retrieved right now";
     // The exception is logged server-side only. Its message can carry internals (SQL, connection
     // strings, stack fragments), so the client gets a generic detail instead.
@@ -56,7 +52,6 @@ public class GlobalExceptionHandler : IExceptionHandler
         {
             response = new
             {
-                type = ValidationErrorTypeUri,
                 title = "Validation Error",
                 status = 422,
                 detail = "The request contains one or more validation errors",
@@ -72,7 +67,6 @@ public class GlobalExceptionHandler : IExceptionHandler
         {
             response = new
             {
-                type = ValidationErrorTypeUri,
                 title = "Validation Error",
                 status = 422,
                 detail = ex.Message,
@@ -91,7 +85,6 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         var response = new
         {
-            type = ResourceNotFoundTypeUri,
             title = "Resource Not Found",
             status = 404,
             detail = ex.Message,
@@ -113,7 +106,6 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         var response = new
         {
-            type = ServiceUnavailableTypeUri,
             title = "Service Unavailable",
             status = 503,
             detail = UserDirectoryUnavailableDetail,
@@ -133,7 +125,6 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         var response = new
         {
-            type = InternalServerErrorTypeUri,
             title = "Internal Server Error",
             status = 500,
             detail = GeneralErrorDetail,

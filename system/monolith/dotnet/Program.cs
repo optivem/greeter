@@ -1,29 +1,18 @@
 using Microsoft.EntityFrameworkCore;
-using MyCompany.MyGreeter.Monolith.Api;
-using MyCompany.MyGreeter.Monolith.Api.OpenApi;
 using MyCompany.MyGreeter.Monolith.Api.Exception;
 using MyCompany.MyGreeter.Monolith.Api.Observability;
-using MyCompany.MyGreeter.Monolith.Api.Security;
 using MyCompany.MyGreeter.Monolith.Core.Services;
 using MyCompany.MyGreeter.Monolith.Core.Services.External;
 using MyCompany.MyGreeter.Monolith.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-// No "Server: Kestrel" header: it only tells a scanner what to aim at.
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
-
-// With APP_PROFILE=prod (production deploy only), refuse to start on missing or test-default secrets.
-ProductionConfigGuard.EnsureSafeForProduction(builder.Configuration);
 
 // Structured JSON logs.
 builder.AddMyGreeterLogging();
 
 // Add services to the container.
 builder.Services.AddRazorPages(options => options.Conventions.AddPageRoute("/Index", "greetings"));
-builder.Services.AddControllers(options =>
-{
-    options.Filters.Add<ValidationProblemFilter>();
-});
+builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 
 // Configure JSON serialization
@@ -63,22 +52,10 @@ builder.Services.AddScoped<GreetingService>();
 // Register exception handler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
-// Code-first OpenAPI at /v3/api-docs, Swagger UI at /swagger-ui (parity with the Java backends' springdoc).
-builder.Services.AddMyGreeterOpenApi();
-// Public /livez and /readyz probes (the Docker HEALTHCHECK uses /livez).
-builder.Services.AddMyGreeterHealthProbes();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-app.UseMyGreeterSecurityHeaders();
-
-app.Use(async (context, next) =>
-{
-    context.Request.EnableBuffering();
-    await next();
-});
-
 app.UseExceptionHandler();
 
 if (!app.Environment.IsDevelopment())
@@ -92,8 +69,6 @@ app.UseRouting();
 
 app.MapRazorPages();
 app.MapControllers();
-app.MapMyGreeterOpenApi();
-app.MapMyGreeterHealthProbes();
 
 await app.RunAsync();
 
