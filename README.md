@@ -14,13 +14,7 @@ To build and test locally, install:
 - **Docker**, running: the systems and the system tests run in containers.
 - **gh CLI**, logged in (`gh auth login`), with the **gh optivem** extension (`gh extension install optivem/gh-optivem`).
 
-Only for cloud work (`setup-gcp.sh`): **gcloud CLI**, **Terraform**, **neonctl** and **jq**.
-
 Run `./check-prereqs.sh` to check them all: it prints what is missing or on the wrong version, with the install command for your OS. [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites) has the install commands; the [devcontainer](.devcontainer/README.md) has every tool already installed.
-
-## Cloud setup files
-
-`setup-gcp.sh`, `teardown-gcp.sh`, `setup-custom-domains.sh`, `teardown-everything.sh` and `terraform/` (except `terraform/README.md`) are owned by [optivem/shop](https://github.com/optivem/shop); greeter only receives them. Never edit them here: fix them in shop, then run `scripts/sync-cloud-setup-from-shop.sh [path-to-shop-checkout]` to delete greeter's copies and re-copy them (from shop `main` when no checkout is given).
 
 ## Architecture
 

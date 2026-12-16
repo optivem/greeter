@@ -20,15 +20,6 @@ Install these tools locally, matching the versions CI uses. `./compile-all.sh` a
 
 A .NET SDK older than 11 fails with `NETSDK1045` ("does not support targeting .NET 11.0").
 
-For cloud work (`setup-gcp.sh`, reading Cloud Run logs) you also need these optional tools:
-
-| Tool | Install (Windows) | Then |
-|---|---|---|
-| gcloud CLI | `winget install --id Google.CloudSDK -e` | `gcloud auth login` |
-| Terraform | `winget install --id Hashicorp.Terraform -e` | |
-| neonctl | `npm i -g neonctl` | `neonctl auth` |
-| jq | `winget install --id jqlang.jq -e` | |
-
 Run `./check-prereqs.sh` to check all of the above at once: it prints the version of each tool it finds, the install command for anything missing or on the wrong version, and the login/start command for anything installed but not ready, and exits non-zero only when a required tool is missing. `./check-prereqs.sh --cloud` checks only the cloud tools, all as required (`setup-gcp.sh` runs it). The [devcontainer](.devcontainer/README.md) has every tool pre-installed.
 
 ## Running the system locally — `run-local.sh`
@@ -46,14 +37,7 @@ Only the `real` stack is started; for tests use `gh optivem system start` below.
 
 ## Running system tests
 
-The `gh optivem` CLI extension orchestrates the docker-compose stacks and runs
-the test suites. Greeter keeps system tests only: the `system/**` projects have no unit,
-component, integration or Pact contract tests (optivem/greeter#85), so there is no
-`dotnet test` / `./gradlew test` / `npm test` step for them. Install it once with:
-
-```bash
-gh extension install optivem/gh-optivem
-```
+The `gh optivem` CLI extension (`gh extension install optivem/gh-optivem`) orchestrates the docker-compose stacks and runs the test suites.
 
 ### All languages at once — `test-all.sh`
 
@@ -67,25 +51,7 @@ Runs both **latest** and **legacy** suites across all three languages (.NET,
 Java, TypeScript) sequentially, prints a per-language / per-phase summary, and
 exits non-zero on any failure.
 
-Useful flags:
-
-- `-l dotnet,java` — run only a subset of languages
-- `-a multitier` — run against the multitier architecture instead of monolith
-- `--restart` — pass `--restart` through to `gh optivem system start`, so
-  changed services are rebuilt/recreated instead of reusing possibly stale
-  images (opt-in; the default is a plain `system start`)
-
-Before the first phase the script stops the other architecture's stacks (all
-three languages), since monolith and multitier use the same host ports; so
-switching between `-a monolith` and `-a multitier` needs no manual
-`docker compose down`.
-
-After each phase (latest, then legacy, per language) the script runs
-`gh optivem system stop` with that phase's config, so stacks don't pile up and
-eat memory. A trap does the same if the run is cut off (Ctrl+C / SIGTERM), and
-the script's exit code is preserved.
-
-This is the preferred entry point for verifying cross-language changes.
+Useful flags: `-l dotnet,java` (a subset of languages), `-a multitier` (the multitier architecture instead of monolith), `--restart` (rebuild changed services).
 
 ### Single language — `gh optivem system-test run`
 
