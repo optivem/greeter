@@ -2,13 +2,11 @@
 # <specDir>/UC-NNN-<name>/acceptance-criteria.md (front matter + @UC-NNN.M Gherkin
 # scenarios; use cases with status: planned are validated but not gated).
 #
-# This file has no results on purpose: `gh optivem spec validate` (markdown only)
-# uses it. The gate reports per language, never pooled, so one language can't hide
-# another's gap. Each language has its own config with its own results:
-#   spec-java.yaml, spec-dotnet.yaml, spec-typescript.yaml
-# e.g. `gh optivem spec status --config spec-dotnet.yaml`. The acceptance stage runs
-# `gh optivem spec check --config spec-<test-language>.yaml`. Keep specDir, exclude
-# and threshold the same in all four files.
+# This file has no results on purpose: the gate reports per language, never pooled,
+# so one language can't hide another's gap. The results path comes from the
+# gh-optivem config named with -c or GH_OPTIVEM_CONFIG (its system-test lang and path),
+# e.g. `gh optivem spec status -c gh-optivem-monolith-dotnet.yaml`. The acceptance
+# stage runs `gh optivem spec check` with the run's config in GH_OPTIVEM_CONFIG.
 specDir: docs/use-cases
 exclude:
   - "**/legacy/**"
