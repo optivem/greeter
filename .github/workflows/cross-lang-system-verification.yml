@@ -265,9 +265,17 @@ jobs:
         run: |
           mkdir -p .gh-optivem-cross-lang
           for variant in latest legacy; do
-            suffix=""
-            [ "$variant" = legacy ] && suffix="-legacy"
-            base="gh-optivem-${ARCH}-${TEST_LANG}${suffix}.yaml"
+            # Legacy is either its own -legacy file or the `legacy` suite of the one config; LEGACY_SUITE
+            # is `legacy` for the second kind, empty otherwise.
+            base="gh-optivem-${ARCH}-${TEST_LANG}.yaml"
+            if [ "$variant" = legacy ]; then
+              if [ -f "gh-optivem-${ARCH}-${TEST_LANG}-legacy.yaml" ]; then
+                base="gh-optivem-${ARCH}-${TEST_LANG}-legacy.yaml"
+                echo "LEGACY_SUITE=" >> "$GITHUB_ENV"
+              else
+                echo "LEGACY_SUITE=legacy" >> "$GITHUB_ENV"
+              fi
+            fi
             out=".gh-optivem-cross-lang/${variant}.yaml"
             cp "$base" "$out"
             if [ "$ARCH" = monolith ]; then
@@ -309,7 +317,7 @@ jobs:
         if: always() && steps.wait-sut-real.outcome == 'success' && steps.wait-sut-stub.outcome == 'success'
         env:
           GH_OPTIVEM_CONFIG: .gh-optivem-cross-lang/legacy.yaml
-        run: gh optivem system-test setup
+        run: gh optivem system-test setup ${LEGACY_SUITE:+--suite "$LEGACY_SUITE"}
 
       - name: Run ${{ matrix.test-lang }} legacy system tests vs ${{ matrix.system-lang }} SUT
         # Legacy suites are pinned to historical module versions. We run them against
@@ -320,4 +328,4 @@ jobs:
         if: always() && steps.wait-sut-real.outcome == 'success' && steps.wait-sut-stub.outcome == 'success'
         env:
           GH_OPTIVEM_CONFIG: .gh-optivem-cross-lang/legacy.yaml
-        run: gh optivem system-test run
+        run: gh optivem system-test run ${LEGACY_SUITE:+--suite "$LEGACY_SUITE"}

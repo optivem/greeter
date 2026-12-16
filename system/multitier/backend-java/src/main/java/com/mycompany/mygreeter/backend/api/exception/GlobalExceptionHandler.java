@@ -26,6 +26,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> handleValidationException(ValidationException ex) {
         var problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "Validation Error", ex.getMessage());
         if (ex.getFieldName() != null) {
+            problem.setDetail("The request contains one or more validation errors");
             problem.setProperty("errors", List.of(Map.of("field", ex.getFieldName(), "message", ex.getMessage())));
         }
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(problem);
