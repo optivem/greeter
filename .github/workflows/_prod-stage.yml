@@ -5,7 +5,7 @@ name: _prod-stage
 # green deploy publishes the release: the <architecture>-<language>-v<x.y.z> git tag, image tag
 # and GitHub release, plus the component image and git tags, and signs the released images with
 # cosign. A red deploy rolls the traffic back to the revisions that served before it (snapshot,
-# rollback; docs/operations/rollback.md).
+# rollback).
 #
 # Callers (<architecture>-<language>-prod-stage.yml) own the dispatch trigger, the workflow name
 # and concurrency (github.workflow resolves to the caller, so a group here would deadlock). They
@@ -46,7 +46,7 @@ on:
         type: string
         default: ''
       domain:
-        description: 'Custom domain of the frontend (multitier only, docs/environments.md); empty means run.app only'
+        description: 'Custom domain of the frontend (multitier only); empty means run.app only'
         required: false
         type: string
         default: ''
@@ -180,7 +180,7 @@ jobs:
   # deploy. A service that does not exist yet (first production deploy) is left out; a gcloud
   # failure fails the job instead of passing an empty list (nothing to roll back is not the same as
   # could not tell). The DB migrations are expand-contract
-  # (CONTRIBUTING.md), so they are not rolled back. See docs/operations/rollback.md.
+  # so they are not rolled back.
   snapshot:
     needs: check
     runs-on: ubuntu-latest
@@ -254,7 +254,7 @@ jobs:
   # A red deploy (a service that does not come up, or failing smoke tests) puts the traffic back on
   # the revisions the snapshot job recorded, so production keeps serving the last release. Nothing
   # is released (the release job needs a green deploy) and the run stays red. The new revisions are
-  # kept, without traffic, for diagnosis. Manual rollback and the drill: docs/operations/rollback.md.
+  # kept, without traffic, for diagnosis.
   rollback:
     needs: [snapshot, deploy]
     if: always() && needs.snapshot.result == 'success' && (needs.deploy.result == 'failure' || needs.deploy.result == 'cancelled') && needs.snapshot.outputs.revisions != '[]'

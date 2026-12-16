@@ -78,7 +78,7 @@ check_gh
 check required "gh optivem extension" "gh extension list | grep optivem/gh-optivem" "" "" "" "" "" "gh extension install optivem/gh-optivem"
 
 echo ""
-echo "Optional (cloud work: setup-gcp.sh, docs/operations/*):"
+echo "Optional (cloud work: setup-gcp.sh):"
 cloud_kind=optional
 fi
 check "$cloud_kind" "gcloud CLI" "gcloud --version" "" "gcloud auth list --filter=status:ACTIVE --format='value(account)' | grep -q ." authenticated Google.CloudSDK --cask\ google-cloud-sdk "https://cloud.google.com/sdk/docs/install" "gcloud auth login"

@@ -6,8 +6,6 @@ MyGreeter (`greeter`) is a minimal "Hello, <name>!" system, built to be copied: 
 
 `gh optivem init` copies greeter as the starting point of a new project ([optivem/gh-optivem#165](https://github.com/optivem/gh-optivem/issues/165)); `gh optivem kickoff` then moves the copy from this sample to your own product.
 
-**Interviewing or reviewing this repo?** Start with the [guided tour](docs/tour.md).
-
 ## Local prerequisites
 
 To build and test locally, install:
@@ -16,7 +14,7 @@ To build and test locally, install:
 - **Docker**, running: the systems and the system tests run in containers.
 - **gh CLI**, logged in (`gh auth login`), with the **gh optivem** extension (`gh extension install optivem/gh-optivem`).
 
-Only for cloud work (`setup-gcp.sh`, `docs/operations/*`): **gcloud CLI**, **Terraform**, **neonctl** and **jq**.
+Only for cloud work (`setup-gcp.sh`): **gcloud CLI**, **Terraform**, **neonctl** and **jq**.
 
 Run `./check-prereqs.sh` to check them all: it prints what is missing or on the wrong version, with the install command for your OS. [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites) has the install commands; the [devcontainer](.devcontainer/README.md) has every tool already installed.
 
@@ -25,7 +23,7 @@ Run `./check-prereqs.sh` to check them all: it prints what is missing or on the 
 [![meta-prerelease-stage](https://github.com/optivem/greeter/actions/workflows/meta-prerelease-stage.yml/badge.svg)](https://github.com/optivem/greeter/actions/workflows/meta-prerelease-stage.yml)
 [![meta-release-stage](https://github.com/optivem/greeter/actions/workflows/meta-release-stage.yml/badge.svg?event=push)](https://github.com/optivem/greeter/actions/workflows/meta-release-stage.yml)
 
-**meta-prerelease-stage** — runs the prerelease pipeline (local → commit → Docker Compose acceptance gates) across all languages and architectures; tags the SHA as `meta-v<VERSION>-rc.<N>` on success. Does not release to production. Flavor RCs come only from the manually dispatched cloud acceptance stages (see [Acceptance Stage](docs/pipeline/acceptance-stage.md)).
+**meta-prerelease-stage** — runs the prerelease pipeline (local → commit → Docker Compose acceptance gates) across all languages and architectures; tags the SHA as `meta-v<VERSION>-rc.<N>` on success. Does not release to production. Flavor RCs come only from the manually dispatched cloud acceptance stages.
 **meta-release-stage** — takes a meta-rc tag, orchestrates production releases across all 6 flavor prod-stages, tags `meta-v<VERSION>`, and bumps the root meta VERSION via `bump-patch-version-meta`. Each flavor's prod-stage bumps its own per-system VERSION (`system/<arch>/<lang>/VERSION`) post-release. This is the single canonical release path.
 
 ## Cleanup
@@ -86,7 +84,7 @@ JSONPlaceholder is the only external system. In the E2E, QA and production stage
 
 ## Use Cases
 
-There is one use case, UC-001 Greet User, with its narrative, business rules and acceptance criteria, indexed in [Use Cases](docs/shared/specs/use-cases/README.md).
+There is one use case, UC-001 Greet User, with its narrative, business rules and acceptance criteria, indexed in [Use Cases](docs/use-cases/README.md).
 
 ```mermaid
 graph LR
@@ -211,4 +209,4 @@ The `.github/workflows/` directory contains runnable pipelines for all 6 matched
 - **Cloud acceptance stage** (`acceptance-stage`, Cloud Run) is manual; run it on a commit that passed both gates. It is the only workflow that creates release candidates
 - **QA, QA sign-off and production stages** are manual and deploy to Cloud Run; each has a commented-out Docker Compose alternative, which is only a zero-cost stand-in
 
-Details: [Commit Stage](docs/pipeline/commit-stage.md), [Acceptance Stage](docs/pipeline/acceptance-stage.md) (including why legacy is a separate, deletable workflow), [QA and Production Stages](docs/pipeline/qa-and-prod-stages.md), the [Environments](docs/environments.md) (acceptance, E2E, QA, production) and their URLs, the cloud setup and [cost model](terraform/README.md#cost), the opt-in [edge rate limiting](docs/operations/edge-rate-limiting.md), and the operations runbooks: [deploy](docs/operations/deploy.md), [rollback](docs/operations/rollback.md), [DB restore](docs/operations/db-restore.md), [dependency outage](docs/operations/dependency-outage.md), [SLOs and alerts](docs/operations/slos.md).
+The cloud setup and its [cost model](terraform/README.md#cost) are described in `terraform/README.md`.

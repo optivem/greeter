@@ -45,7 +45,7 @@ on:
         description: 'Release candidate: both the git tag and the GHCR image tag'
         required: true
         type: string
-      # Custom domain of this stage's frontend, multitier only (docs/environments.md). The domain
+      # Custom domain of this stage's frontend, multitier only. The domain
       # mapping is made once by setup-custom-domains.sh; here a set domain only becomes a CORS
       # origin, a deploy check, and the UI URL the smoke tests use. Empty keeps run.app only.
       domain:

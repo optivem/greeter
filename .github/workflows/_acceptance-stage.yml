@@ -44,8 +44,8 @@ on:
         required: false
         type: string
         default: ''
-      # Custom domains of the permanent acceptance (stub) and E2E (real) environments, multitier only
-      # (docs/environments.md). The domain mapping is made once by setup-custom-domains.sh; here a set
+      # Custom domains of the permanent acceptance (stub) and E2E (real) environments, multitier only.
+      # The domain mapping is made once by setup-custom-domains.sh; here a set
       # domain only becomes the UI URL the tests use, a CORS origin, and a deploy check.
       # Empty (the default) keeps everything on run.app.
       acc-domain:

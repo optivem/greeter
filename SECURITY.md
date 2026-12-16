@@ -22,7 +22,7 @@ You can expect a first reply within a week. Fixes land on `main`; there are no m
   ```
 
 - Production start-up guards: under the prod profile every backend refuses to start with a missing or test-default database password.
-- Security headers (CSP, HSTS, `nosniff`, `X-Frame-Options`, Referrer-Policy) on every backend. See [edge rate limiting](docs/operations/edge-rate-limiting.md) for what is deliberately not covered.
+- Security headers (CSP, HSTS, `nosniff`, `X-Frame-Options`, Referrer-Policy) on every backend.
 
 ## Test credentials in this repository
 
