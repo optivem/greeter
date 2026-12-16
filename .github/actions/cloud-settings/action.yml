@@ -1,10 +1,10 @@
 name: 'Cloud Settings'
 description: >-
   Reads one environment's settings from cloud.yaml (gh-optivem docs/cloud-setup.md) through
-  terraform/cloud-settings.sh, the same reader `gh optivem cloud setup` uses, so the pipelines and the setup agree.
+  `gh optivem cloud settings`, the same reader `gh optivem cloud setup` uses, so the pipelines and the setup agree.
   Fails on an invalid file. Without cloud.yaml every output is its default. Region and custom domains
   reach the pipelines through the GCP_REGION and *_DOMAIN variables `gh optivem cloud setup` sets from the same file.
-  Needs the repo checked out (yq is preinstalled on GitHub's runners).
+  Needs the repo checked out and gh-optivem installed first (optivem/actions/install-gh-optivem@v1, v1.13.0 or later).
 
 inputs:
   environment:
@@ -40,14 +40,5 @@ runs:
         ROOT: ${{ inputs.path }}
       run: |
         set -euo pipefail
-        CLOUD_SETTINGS_FILE="$(cd "$ROOT" && pwd)/cloud.yaml"
-        # shellcheck source=/dev/null
-        source "${GITHUB_ACTION_PATH}/../../../terraform/cloud-settings.sh"
-        cloud_settings_load "$ENVIRONMENT"
-        echo "Cloud settings (${ENVIRONMENT}): database ${CS_DB_PROVIDER}, memory ${CS_RUN_MEMORY}, cpu ${CS_RUN_CPU}, min-instances ${CS_RUN_MIN_INSTANCES}$([[ "$CS_FILE_PRESENT" == true ]] || echo ' (no cloud.yaml: defaults)')"
-        {
-          echo "database-provider=${CS_DB_PROVIDER}"
-          echo "memory=${CS_RUN_MEMORY}"
-          echo "cpu=${CS_RUN_CPU}"
-          echo "min-instances=${CS_RUN_MIN_INSTANCES}"
-        } >> "$GITHUB_OUTPUT"
+        # Appends every setting as a name=value step output (GITHUB_OUTPUT is set) and prints them to the log
+        gh optivem cloud settings --env "$ENVIRONMENT" --path "$ROOT"
