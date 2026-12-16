@@ -2,7 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/optivem/greeter?label=release)](https://github.com/optivem/greeter/releases/latest)
 
-MyGreeter (`greeter`) is a minimal "Hello, <name>!" system, built to be copied: a catalog of project templates organized by two independent dimensions, **system** (the application: monolith or multitier, in Java, .NET or TypeScript) and **system-test** (the test harness, in Java, .NET or TypeScript), plus the CI/CD pipelines, perf test, and cloud setup around them. Each template is self-contained and copy-paste-ready.
+MyGreeter (`greeter`) is a minimal "Hello, <name>!" system, built to be copied: a catalog of project templates organized by two independent dimensions, **system** (the application: monolith or multitier, in Java, .NET or TypeScript) and **system-test** (the test harness, in Java, .NET or TypeScript), plus the CI/CD pipelines and cloud setup around them. Each template is self-contained and copy-paste-ready.
 
 `gh optivem init` copies greeter as the starting point of a new project ([optivem/gh-optivem#165](https://github.com/optivem/gh-optivem/issues/165)); `gh optivem kickoff` then moves the copy from this sample to your own product.
 

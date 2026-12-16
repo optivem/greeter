@@ -2,7 +2,7 @@ name: dast
 
 # Opt-in DAST (B-PRG 6.7): an OWASP ZAP baseline scan of one monolith stack, built from source and
 # started in stub mode on the runner (docker compose, no registry, no secrets, no paid service), like
-# load-test.yml. The baseline scan spiders the public storefront for a minute and runs ZAP's passive
+# the other stacks. The baseline scan spiders the public storefront for a minute and runs ZAP's passive
 # rules only (no attacks), then puts the alert counts in the job summary and uploads the reports.
 # Manual only (workflow_dispatch) and report-only: findings never fail the run; only a ZAP error does.
 #
