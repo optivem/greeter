@@ -87,15 +87,6 @@ the script's exit code is preserved.
 
 This is the preferred entry point for verifying cross-language changes.
 
-**Low memory / running from Claude Code.** `./test-all.sh -a multitier` can be
-killed partway through by Claude Code's background-shell memory reaper (seen
-twice, even starting with ~7.6 GB free; `-a monolith` finishes). Any one of
-these avoids it:
-
-- run multitier one language at a time: `./test-all.sh -a multitier -l <lang>`
-- run it from a terminal outside Claude Code
-- start Claude Code with `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`
-
 ### Single language — `gh optivem system-test run`
 
 Point `GH_OPTIVEM_CONFIG` at the variant yaml at the repo root, then run the
@@ -136,43 +127,8 @@ Do **not** substitute `./gradlew test`, `mvn test`, `dotnet test`, or `npm
 test` — these wrappers manage Docker containers and per-suite environment
 variables that the raw toolchain does not.
 
-### Resetting local stack data
-
-Local stacks keep their Postgres data between runs, also across
-`gh optivem system start --restart`: it lives in the named docker volumes
-`my-greeter-stub_postgres-data` and `my-greeter-real_postgres-data`, and every
-language and architecture shares the same two (the compose project names are
-`my-greeter-stub` / `my-greeter-real` everywhere). Over many runs they fill up with
-greetings recorded by test runs, so a local run differs from CI, where every
-runner starts empty.
-
-To start from an empty database:
-
-```bash
-gh optivem system stop                     # compose down
-docker ps --filter name=my-greeter            # must print no containers
-docker volume rm my-greeter-stub_postgres-data my-greeter-real_postgres-data
-gh optivem system start --restart          # db-migrate re-creates the schema
-```
-
-`docker volume rm` refuses while a container still uses the volume; stop every
-stack first (each `GH_OPTIVEM_CONFIG` you started). Nothing else needs a
-reset: the WireMock stubs and simulators keep their state in memory only.
-
 ## Line endings
 
 The root [`.gitattributes`](.gitattributes) is the single source of truth: LF everywhere, CRLF for `*.bat` and `*.cmd`, and binary types declared explicitly. Don't add nested `.gitattributes` files. When you add a new binary type, declare it in the root file. The `check-line-endings` workflow fails otherwise.
 
 On Windows, clone inside WSL or the dev container rather than on the Windows filesystem, so scripts keep their LF endings and run in Linux.
-
-`git status` can't show line-ending drift, because with `eol=lf` a CRLF file on disk counts as unmodified. Check with `git ls-files --eol` instead:
-
-```bash
-git ls-files --eol | grep -E 'w/crlf.*eol=lf|w/lf.*eol=crlf'
-```
-
-To recover a stale checkout, first commit or stash your work, because this discards local changes. Then rewrite every file:
-
-```bash
-git rm --cached -r -q . && git reset --hard
-```
