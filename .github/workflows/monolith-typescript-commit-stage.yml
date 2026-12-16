@@ -107,17 +107,17 @@ jobs:
           project: system/monolith/typescript
 
       # === Run Static Code Analysis ===
-      # A SonarCloud outage (HTTP 5xx after every retry) skips analysis with a job-summary
-      # warning instead of failing the stage; any other failure still fails it. See
-      # .github/actions/sonar-scan.
+      # `gh optivem sonar` retries a transient failure and, when SonarCloud answers 5xx on every
+      # attempt, warns and passes without analysis; any other failure fails the stage.
+      - name: Install gh-optivem CLI extension
+        uses: optivem/actions/install-gh-optivem@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Run Code Analysis
-        uses: ./.github/actions/sonar-scan
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          label: Run Code Analysis
-          working-directory: system/monolith/typescript
-          command: bash ./run-sonar.sh
+        run: gh optivem sonar -c gh-optivem-monolith-typescript.yaml --project system/monolith/typescript
 
       # Route Docker Hub pulls through mirror.gcr.io (the shared Docker Hub account answers 429); before any login.
       - name: Configure Docker Registry Mirror
