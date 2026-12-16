@@ -43,16 +43,6 @@ logging:
     format:
       console: logstash
 
-error:
-  types:
-    base-url: https://api.my-company.example/errors
-    validation-error: ${error.types.base-url}/validation-error
-    resource-not-found: ${error.types.base-url}/resource-not-found
-    bad-request: ${error.types.base-url}/bad-request
-    conflict: ${error.types.base-url}/conflict
-    internal-server-error: ${error.types.base-url}/internal-server-error
-    service-unavailable: ${error.types.base-url}/service-unavailable
-
 # JSONPlaceholder (https://jsonplaceholder.typicode.com): the user directory the greeting looks the name up in.
 # Overridable by JSONPLACEHOLDER_API_URL; the stub stacks point it at the WireMock stub's /jsonplaceholder prefix.
 jsonplaceholder:

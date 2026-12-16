@@ -5,7 +5,6 @@ import com.mycompany.mygreeter.core.exceptions.UnknownUserException;
 import com.mycompany.mygreeter.core.exceptions.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -13,7 +12,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import java.net.URI;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,18 +32,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static final String PROP_FIELD = "field";
     private static final String PROP_MESSAGE = "message";
 
-    @Value("${error.types.validation-error}")
-    private String validationErrorTypeUri;
-
-    @Value("${error.types.resource-not-found}")
-    private String resourceNotFoundTypeUri;
-
-    @Value("${error.types.internal-server-error}")
-    private String internalServerErrorTypeUri;
-
-    @Value("${error.types.service-unavailable}")
-    private String serviceUnavailableTypeUri;
-
     @ExceptionHandler(ValidationException.class)
     public ResponseEntity<ProblemDetail> handleValidationException(ValidationException ex) {
         if (ex.getFieldName() != null) {
@@ -53,7 +39,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     VALIDATION_DETAIL
             );
-            problemDetail.setType(URI.create(validationErrorTypeUri));
             problemDetail.setTitle(VALIDATION_TITLE);
             problemDetail.setProperty(PROP_TIMESTAMP, Instant.now());
 
@@ -70,7 +55,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     ex.getMessage()
             );
-            problemDetail.setType(URI.create(validationErrorTypeUri));
             problemDetail.setTitle(VALIDATION_TITLE);
             problemDetail.setProperty(PROP_TIMESTAMP, Instant.now());
 
@@ -84,7 +68,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.NOT_FOUND,
                 ex.getMessage()
         );
-        problemDetail.setType(URI.create(resourceNotFoundTypeUri));
         problemDetail.setTitle("Resource Not Found");
         problemDetail.setProperty(PROP_TIMESTAMP, Instant.now());
 
@@ -101,7 +84,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.SERVICE_UNAVAILABLE,
                 USER_DIRECTORY_UNAVAILABLE_DETAIL
         );
-        problemDetail.setType(URI.create(serviceUnavailableTypeUri));
         problemDetail.setTitle("Service Unavailable");
         problemDetail.setProperty(PROP_TIMESTAMP, Instant.now());
 
@@ -118,7 +100,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 GENERAL_ERROR_DETAIL
         );
-        problemDetail.setType(URI.create(internalServerErrorTypeUri));
         problemDetail.setTitle("Internal Server Error");
         problemDetail.setProperty(PROP_TIMESTAMP, Instant.now());
 
