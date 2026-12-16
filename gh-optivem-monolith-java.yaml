@@ -18,6 +18,9 @@ system:
 system-test:
     path: system-test/java
     config: system-test/java/tests.yaml
+    suites:
+        latest: system-test/java/tests.yaml
+        legacy: system-test/java/tests.legacy.yaml
     repo: optivem/greeter
     lang: java
     sonar-project: optivem_greeter-tests-java

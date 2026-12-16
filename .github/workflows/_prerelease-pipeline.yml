@@ -268,14 +268,24 @@ jobs:
       - name: Setup test harness (legacy)
         if: ${{ !inputs.skip-acceptance-legacy }}
         env:
-          GH_OPTIVEM_CONFIG: gh-optivem-${{ inputs.architecture }}-${{ inputs.language }}-legacy.yaml
-        run: gh optivem system-test setup
+          ARCH: ${{ inputs.architecture }}
+          LANG_: ${{ inputs.language }}
+        run: |
+          # A merged latest/legacy config has a `legacy` suite; a pair that still differs elsewhere keeps its -legacy file.
+          cfg="gh-optivem-${ARCH}-${LANG_}.yaml"; suite="--suite legacy"
+          if [ -f "gh-optivem-${ARCH}-${LANG_}-legacy.yaml" ]; then cfg="gh-optivem-${ARCH}-${LANG_}-legacy.yaml"; suite=""; fi
+          GH_OPTIVEM_CONFIG="$cfg" gh optivem system-test setup $suite
 
       - name: Run System Tests - Legacy (Sample)
         if: ${{ !inputs.skip-acceptance-legacy }}
         env:
-          GH_OPTIVEM_CONFIG: gh-optivem-${{ inputs.architecture }}-${{ inputs.language }}-legacy.yaml
-        run: gh optivem system-test run --sample
+          ARCH: ${{ inputs.architecture }}
+          LANG_: ${{ inputs.language }}
+        run: |
+          # A merged latest/legacy config has a `legacy` suite; a pair that still differs elsewhere keeps its -legacy file.
+          cfg="gh-optivem-${ARCH}-${LANG_}.yaml"; suite="--suite legacy"
+          if [ -f "gh-optivem-${ARCH}-${LANG_}-legacy.yaml" ]; then cfg="gh-optivem-${ARCH}-${LANG_}-legacy.yaml"; suite=""; fi
+          GH_OPTIVEM_CONFIG="$cfg" gh optivem system-test run $suite --sample
 
   commit-stage:
     needs: [check-version, local]

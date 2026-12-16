@@ -78,13 +78,14 @@ gh optivem system-test run --sample
 gh optivem system stop
 ```
 
-For the legacy suites, switch the env var to the `-legacy` sibling and re-run setup (legacy has its own setupCommands block):
+For the legacy suites, select the `legacy` suite of the same config and re-run setup (legacy has its own setupCommands block):
 
 ```pwsh
-$env:GH_OPTIVEM_CONFIG = "gh-optivem-<architecture>-<language>-legacy.yaml"
-gh optivem system-test setup
-gh optivem system-test run
+gh optivem system-test setup --suite legacy
+gh optivem system-test run --suite legacy
 ```
+
+Where `gh-optivem-<architecture>-<language>-legacy.yaml` still exists (monolith-dotnet, monolith-typescript, multitier-dotnet: their legacy `dsl-core` path differs, so `gh optivem config migrate` cannot merge them), point `GH_OPTIVEM_CONFIG` at that file instead and drop `--suite legacy`.
 
 Use this when iterating on a single language, or for the `--sample`
 pre-commit verification described in [CLAUDE.md](CLAUDE.md).

@@ -32,12 +32,11 @@ Run all latest test suites:
 gh optivem system-test run
 ```
 
-Run legacy test suites — switch the env var first, then re-run setup (legacy has its own setupCommands block):
+Run legacy test suites — select the `legacy` suite, then re-run setup (legacy has its own setupCommands block):
 
 ```pwsh
-$env:GH_OPTIVEM_CONFIG = "gh-optivem-monolith-java-legacy.yaml"
-gh optivem system-test setup
-gh optivem system-test run
+gh optivem -c gh-optivem-monolith-java.yaml system-test setup --suite legacy
+gh optivem -c gh-optivem-monolith-java.yaml system-test run --suite legacy
 ```
 
 Run only sample tests (one per suite, fast smoke):

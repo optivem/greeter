@@ -242,7 +242,6 @@ jobs:
       contents: read
       packages: read
     env:
-      GH_OPTIVEM_CONFIG: gh-optivem-${{ inputs.architecture }}-${{ inputs.test-language || inputs.language }}${{ inputs.suite-set == 'legacy' && '-legacy' || '' }}.yaml
       # Selects the acceptance environment in every test harness: Environment.ACCEPTANCE (Java,
       # no -Denvironment), Environment.Acceptance (.NET, no override) and
       # test-config-acceptance-{stub,real}.json (TypeScript configuration-loader.ts).
@@ -254,6 +253,27 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ env.COMMIT_SHA }}
+
+      # A latest/legacy pair that differs only in system-test.config is one config with a `legacy`
+      # suite (`gh optivem config migrate`); a pair that still differs elsewhere keeps its own
+      # -legacy file. LEGACY_SUITE is `--suite legacy` for the first kind, empty otherwise.
+      - name: Select gh-optivem config
+        env:
+          ARCH: ${{ inputs.architecture }}
+          LANG_: ${{ inputs.test-language || inputs.language }}
+          SUITE_SET: ${{ inputs.suite-set }}
+        run: |
+          cfg="gh-optivem-${ARCH}-${LANG_}.yaml"
+          suite=""
+          if [ "$SUITE_SET" = legacy ]; then
+            if [ -f "gh-optivem-${ARCH}-${LANG_}-legacy.yaml" ]; then
+              cfg="gh-optivem-${ARCH}-${LANG_}-legacy.yaml"
+            else
+              suite="--suite legacy"
+            fi
+          fi
+          echo "GH_OPTIVEM_CONFIG=$cfg" >> "$GITHUB_ENV"
+          echo "LEGACY_SUITE=$suite" >> "$GITHUB_ENV"
 
       # Route Docker Hub pulls through mirror.gcr.io (the shared Docker Hub account answers 429); before any login.
       - name: Configure Docker Registry Mirror
@@ -402,7 +422,7 @@ jobs:
       # The SUT itself was already brought up earlier by the Simulate Deployment / Wait for
       # Systems steps, so no `gh optivem system start` is needed.
       - name: Setup Test Harness
-        run: gh optivem system-test setup
+        run: gh optivem system-test setup ${LEGACY_SUITE:-}
 
       # === Latest Suites ===
       # === Run Smoke Tests ===
@@ -443,90 +463,90 @@ jobs:
         if: inputs.suite-set == 'latest'
         run: gh optivem system-test run --suite e2e-ui
       # === Spec Coverage Gate (strict: every criterion must be Verified or carry an approved waiver) ===
-      # Per language, never pooled: spec-<test-language>.yaml reads only this run's results.
+      # Per language, never pooled: the results path comes from GH_OPTIVEM_CONFIG's system-test, so only this run's results are read.
       - name: spec-gate
         if: inputs.suite-set == 'latest' && inputs.architecture == 'monolith'
-        run: gh optivem spec check --mode strict --config "spec-${TEST_LANGUAGE}.yaml"
+        run: gh optivem spec check --mode strict
 
       # === Legacy Suites ===
       - name: mod02-smoke
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod02-smoke
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod02-smoke
       - name: mod03-e2e
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod03-e2e
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod03-e2e
       - name: mod04-smoke
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod04-smoke
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod04-smoke
       - name: mod04-e2e
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod04-e2e
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod04-e2e
       - name: mod05-smoke
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod05-smoke
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod05-smoke
       - name: mod05-e2e
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod05-e2e
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod05-e2e
       - name: mod06-smoke
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod06-smoke
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod06-smoke
       - name: mod06-e2e-api
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod06-e2e-api
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod06-e2e-api
       - name: mod06-e2e-ui
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod06-e2e-ui
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod06-e2e-ui
       - name: mod07-smoke
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod07-smoke
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod07-smoke
       - name: mod07-e2e-api
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod07-e2e-api
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod07-e2e-api
       - name: mod07-e2e-ui
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod07-e2e-ui
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod07-e2e-ui
       - name: mod08-smoke
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod08-smoke
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod08-smoke
       - name: mod08-e2e-api
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod08-e2e-api
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod08-e2e-api
       - name: mod08-e2e-ui
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod08-e2e-ui
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod08-e2e-ui
       - name: mod09-smoke-stub
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod09-smoke-stub
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod09-smoke-stub
       - name: mod09-smoke-real
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod09-smoke-real
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod09-smoke-real
       - name: mod10-acceptance-api
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod10-acceptance-api
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod10-acceptance-api
       - name: mod10-acceptance-ui
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod10-acceptance-ui
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod10-acceptance-ui
       - name: mod10-acceptance-isolated-api
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod10-acceptance-isolated-api
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod10-acceptance-isolated-api
       - name: mod10-acceptance-isolated-ui
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod10-acceptance-isolated-ui
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod10-acceptance-isolated-ui
       - name: mod11-contract-stub
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod11-contract-stub
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod11-contract-stub
       - name: mod11-contract-stub-isolated
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod11-contract-stub-isolated
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod11-contract-stub-isolated
       - name: mod11-contract-real
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod11-contract-real
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod11-contract-real
       - name: mod11-e2e-api
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod11-e2e-api
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod11-e2e-api
       - name: mod11-e2e-ui
         if: inputs.suite-set == 'legacy'
-        run: gh optivem system-test run --suite mod11-e2e-ui
+        run: gh optivem system-test run ${LEGACY_SUITE:-} --suite mod11-e2e-ui
 
       # === Keep Evidence on Failure ===
       # Stub server journal + mappings and the container logs of both stacks, so a red run can be
