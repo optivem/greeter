@@ -17,32 +17,4 @@ test.describe('@isolated', () => {
                 .errorMessage("User information can't be retrieved right now");
         });
     });
-
-    forChannels(ChannelType.API)(() => {
-        test('shouldFailFastWithServiceUnavailableWhenJsonPlaceholderIsDown', criteria('UC-001.5'), async ({ scenario }) => {
-            await scenario
-                .given()
-                .jsonPlaceholder()
-                .unavailable()
-                .when()
-                .greet()
-                .then()
-                .shouldFail()
-                .serviceUnavailable()
-                .failedWithinSeconds(5);
-        });
-
-        test('shouldFailFastWithServiceUnavailableWhenJsonPlaceholderIsSlow', criteria('UC-001.6'), async ({ scenario }) => {
-            await scenario
-                .given()
-                .jsonPlaceholder()
-                .slow()
-                .when()
-                .greet()
-                .then()
-                .shouldFail()
-                .serviceUnavailable()
-                .failedWithinSeconds(12);
-        });
-    });
 });

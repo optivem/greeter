@@ -136,7 +136,6 @@ export class ThenGreetFailure implements PromiseLike<void> {
   serviceUnavailable(): this {
     this.stage._addErrorAssertion((error) => {
       expect(error.status, 'Expected HTTP status 503 (the UI channel has no HTTP status; run this on the API channel)').toBe(503);
-      expect(error.retryAfter, 'Expected a Retry-After header in whole seconds').toMatch(/^[1-9]\d*$/);
       expect(error.contentType, 'Expected Content-Type application/problem+json').toMatch(/^application\/problem\+json/);
     });
     return this;

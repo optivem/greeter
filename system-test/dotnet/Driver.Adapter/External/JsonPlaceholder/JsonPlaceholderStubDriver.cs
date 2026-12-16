@@ -11,15 +11,6 @@ namespace Driver.Adapter.External.JsonPlaceholder;
 /// </summary>
 public class JsonPlaceholderStubDriver : BaseJsonPlaceholderDriver<JsonPlaceholderStubClient>
 {
-    /// <summary>
-    /// How long to wait once an outage (unavailable or slow) ends. The system's circuit breaker may have opened
-    /// during the outage; until its open time passes (100-500 ms on the stub stacks) it still turns calls away
-    /// with 503, so without the wait the outage would leak into the next test.
-    /// </summary>
-    private static readonly TimeSpan OutageRecovery = TimeSpan.FromSeconds(1);
-
-    private bool _outage;
-
     public JsonPlaceholderStubDriver(string baseUrl) : base(new JsonPlaceholderStubClient(baseUrl))
     {
     }
@@ -27,11 +18,6 @@ public class JsonPlaceholderStubDriver : BaseJsonPlaceholderDriver<JsonPlacehold
     public override async ValueTask DisposeAsync()
     {
         await Client.RemoveStubsAsync();
-        if (_outage)
-        {
-            _outage = false;
-            await Task.Delay(OutageRecovery);
-        }
         await base.DisposeAsync();
     }
 
@@ -50,13 +36,11 @@ public class JsonPlaceholderStubDriver : BaseJsonPlaceholderDriver<JsonPlacehold
 
     public override Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsUnavailableAsync()
     {
-        _outage = true;
         return Client.ConfigureUnavailableAsync().MapErrorAsync(MapError);
     }
 
     public override Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsSlowAsync()
     {
-        _outage = true;
         return Client.ConfigureSlowAsync().MapErrorAsync(MapError);
     }
 }
