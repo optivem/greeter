@@ -9,7 +9,7 @@
 # e.g. `gh optivem spec status --config spec-dotnet.yaml`. The acceptance stage runs
 # `gh optivem spec check --config spec-<test-language>.yaml`. Keep specDir, exclude
 # and threshold the same in all four files.
-specDir: docs/shared/specs/use-cases
+specDir: docs/use-cases
 exclude:
   - "**/legacy/**"
 threshold: 90
