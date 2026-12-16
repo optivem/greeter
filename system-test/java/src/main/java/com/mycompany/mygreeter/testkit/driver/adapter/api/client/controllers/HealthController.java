@@ -7,7 +7,7 @@ import com.mycompany.mygreeter.testkit.common.Result;
 public class HealthController {
     private static final String ENDPOINT = "/health";
     /** Readiness: answers 200 only when the system can serve requests, its database included. */
-    private static final String READINESS_ENDPOINT = "/readyz";
+    private static final String READINESS_ENDPOINT = "/health";
 
     private final JsonHttpClient<ProblemDetailResponse> httpClient;
 

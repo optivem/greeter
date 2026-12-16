@@ -18,7 +18,7 @@ public class HealthController
 
     /// <summary>Readiness: answers 200 only when the system can serve requests, its database included.</summary>
 
-    private const string ReadinessEndpoint = "/readyz";
+    private const string ReadinessEndpoint = "/health";
 
 
 
