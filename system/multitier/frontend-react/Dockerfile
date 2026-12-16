@@ -31,11 +31,7 @@ COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # Limit envsubst to these variables so nginx variables ($host, $remote_addr, ...) are left intact
-ENV NGINX_ENVSUBST_FILTER=BACKEND_API_URL|OTEL_BROWSER_EXPORTER_OTLP_ENDPOINT
-
-# Browser tracing is off unless this is set to an OTLP/HTTP base URL reachable from the browser
-# (e.g. http://localhost:4318); the SPA then exports spans to <url>/v1/traces.
-ENV OTEL_BROWSER_EXPORTER_OTLP_ENDPOINT=""
+ENV NGINX_ENVSUBST_FILTER=BACKEND_API_URL
 
 # Expose port 3000 (unprivileged user can bind ports >1024)
 EXPOSE 3000
