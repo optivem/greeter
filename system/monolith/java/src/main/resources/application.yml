@@ -38,27 +38,6 @@ spring:
 server:
   port: 8080
 
-management:
-  endpoints:
-    web:
-      base-path: /actuator
-      exposure:
-        include: health,info
-  endpoint:
-    health:
-      # Component details only for an authorized caller; anonymous callers see the status alone.
-      show-details: when-authorized
-      # Liveness (process up, no dependencies) and readiness (database reachable) are split and also served
-      # on the main port as /livez and /readyz, which are public; the Docker HEALTHCHECK probes /livez.
-      probes:
-        enabled: true
-        add-additional-paths: true
-      group:
-        liveness:
-          include: livenessState
-        readiness:
-          include: readinessState,db
-
 logging:
   structured:
     format:
@@ -78,5 +57,3 @@ error:
 # Overridable by JSONPLACEHOLDER_API_URL; the stub stacks point it at the WireMock stub's /jsonplaceholder prefix.
 jsonplaceholder:
   url: ${JSONPLACEHOLDER_API_URL:https://jsonplaceholder.typicode.com}
-
-    permitted-calls-in-half-open-state: 2
