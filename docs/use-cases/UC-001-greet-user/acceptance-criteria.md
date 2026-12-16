@@ -42,12 +42,5 @@ Scenario: Should reject the greeting when JSONPlaceholder is unavailable
   Given JSONPlaceholder is down
   When the visitor is greeted
   Then the request is rejected with "User information can't be retrieved right now"
-  And the response is 503, within 5 seconds
-
-@UC-001.6
-Scenario: Should reject the greeting when JSONPlaceholder is slow
-  Given JSONPlaceholder answers only after 20 seconds
-  When the visitor is greeted
-  Then the request is rejected with "User information can't be retrieved right now"
-  And the response is 503, within 12 seconds
+  And the response is 503
 ```

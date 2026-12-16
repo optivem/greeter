@@ -21,7 +21,7 @@ title: Greet User
 - 3a. JSONPlaceholder has no user with that id:
     - The system rejects the request (HTTP 404) with the message "User with id <id> does not exist". The use case ends.
 - 3b. JSONPlaceholder is down, or too slow to answer within the outbound timeout and retries:
-    - The system fails fast (HTTP 503 with a `Retry-After` header) with the message "User information can't be retrieved right now". It never guesses a name. The use case ends ([BR-4](business-rules.md)).
+    - The system fails fast (HTTP 503) with the message "User information can't be retrieved right now". It never guesses a name. The use case ends ([BR-4](business-rules.md)).
 
 ## Dependencies
 
