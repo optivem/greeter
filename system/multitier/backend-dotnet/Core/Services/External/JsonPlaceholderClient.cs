@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Polly;
 using MyCompany.MyGreeter.Backend.Core.Dtos.External;
 using MyCompany.MyGreeter.Backend.Core.Exceptions;
 
@@ -53,7 +52,7 @@ public class JsonPlaceholderClient : IJsonPlaceholderClient
         {
             throw;
         }
-        catch (System.Exception e) when (e is HttpRequestException or TaskCanceledException or ExecutionRejectedException or JsonException)
+        catch (System.Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
         {
             throw new JsonPlaceholderUnavailableException(
                 $"Failed to fetch user {userId} from URL: {url}. Error: {e.GetType().Name}: {e.Message}", e);

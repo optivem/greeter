@@ -18,13 +18,10 @@ public class GlobalExceptionHandler : IExceptionHandler
     private const string GeneralErrorDetail = "An unexpected error occurred. Please try again later.";
 
     private readonly ILogger<GlobalExceptionHandler> _logger;
-    // Tells clients when to retry: the JSONPlaceholder circuit breaker's break duration, after which it lets calls through again.
-    private readonly string _retryAfterSeconds;
 
-    public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger, IConfiguration configuration)
+    public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
     {
         _logger = logger;
-        _retryAfterSeconds = System.Math.Max(1, (int)System.Math.Ceiling(configuration.GetValue("Resilience:JsonPlaceholder:BreakDurationMilliseconds", 10000) / 1000.0)).ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, System.Exception exception, CancellationToken cancellationToken)
@@ -113,7 +110,6 @@ public class GlobalExceptionHandler : IExceptionHandler
         _logger.LogError(ex, "JSONPlaceholder unavailable");
 
         httpContext.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-        httpContext.Response.Headers.RetryAfter = _retryAfterSeconds;
 
         var response = new
         {

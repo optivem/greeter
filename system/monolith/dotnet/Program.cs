@@ -3,7 +3,6 @@ using MyCompany.MyGreeter.Monolith.Api;
 using MyCompany.MyGreeter.Monolith.Api.OpenApi;
 using MyCompany.MyGreeter.Monolith.Api.Exception;
 using MyCompany.MyGreeter.Monolith.Api.Observability;
-using MyCompany.MyGreeter.Monolith.Api.Resilience;
 using MyCompany.MyGreeter.Monolith.Api.Security;
 using MyCompany.MyGreeter.Monolith.Core.Services;
 using MyCompany.MyGreeter.Monolith.Core.Services.External;
@@ -57,8 +56,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 // Register services
-// Typed HttpClients for the external systems, each behind timeout + retry + circuit breaker.
-builder.Services.AddMyGreeterExternalSystemClients(builder.Configuration);
+// Typed HttpClient for JSONPlaceholder with a plain request timeout, so a slow dependency cannot hang a request.
+builder.Services.AddHttpClient<IJsonPlaceholderClient, JsonPlaceholderClient>(client => client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddScoped<GreetingService>();
 
 // Register exception handler
