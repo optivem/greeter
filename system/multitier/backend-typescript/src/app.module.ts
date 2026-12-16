@@ -3,10 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthController } from './api/controller/health.controller';
 import { GreetingController } from './api/controller/greeting.controller';
-import { StatusController } from './api/controller/status.controller';
-import { OpenApiController } from './api/controller/openapi.controller';
 import { GreetingService } from './core/services/greeting.service';
-import { StatusService } from './core/services/status.service';
 import { JsonPlaceholderGateway } from './core/services/external/jsonplaceholder.gateway';
 import { Greeting } from './core/entities/greeting.entity';
 
@@ -55,12 +52,7 @@ function parsePort(value: string): number {
     }),
     TypeOrmModule.forFeature([Greeting]),
   ],
-  controllers: [
-    HealthController,
-    StatusController,
-    GreetingController,
-    OpenApiController,
-  ],
-  providers: [GreetingService, StatusService, JsonPlaceholderGateway],
+  controllers: [HealthController, GreetingController],
+  providers: [GreetingService, JsonPlaceholderGateway],
 })
 export class AppModule {}

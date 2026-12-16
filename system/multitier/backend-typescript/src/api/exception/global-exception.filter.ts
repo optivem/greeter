@@ -1,149 +1,65 @@
-import {
-  ArgumentsHost,
-  BadRequestException,
-  Catch,
-  ExceptionFilter,
-  HttpException,
-  Logger,
-} from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, Logger } from '@nestjs/common';
 import type { Response } from 'express';
 import { ValidationException } from '../../core/exceptions/validation.exception';
 import { UnknownUserException } from '../../core/exceptions/unknown-user.exception';
 import { JsonPlaceholderUnavailableException } from '../../core/exceptions/jsonplaceholder-unavailable.exception';
 
-// Types are built from one short base so line widths (and thus Prettier's
-// wrapping) do not depend on the company name substituted at scaffold time.
-const PROBLEM_TYPE_BASE_URI = 'https://api.my-company.example/errors';
-const VALIDATION_ERROR_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/validation-error`;
-const RESOURCE_NOT_FOUND_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/resource-not-found`;
-const BAD_REQUEST_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/bad-request`;
-const INTERNAL_SERVER_ERROR_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/internal-server-error`;
-const SERVICE_UNAVAILABLE_TYPE_URI = `${PROBLEM_TYPE_BASE_URI}/service-unavailable`;
-// The exception is logged server-side only. Its message can carry internals (SQL, connection
-// strings, stack fragments), so the client gets a generic detail instead.
-const GENERAL_ERROR_DETAIL =
-  'An unexpected error occurred. Please try again later.';
-// The JSONPlaceholder failure details (URL, status, body) are logged server-side only.
-const USER_DIRECTORY_UNAVAILABLE_DETAIL =
-  "User information can't be retrieved right now";
-
+// Errors go out as {title, status, detail[, errors]} with application/problem+json.
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
-    const ctx = host.switchToHttp();
-    const response = ctx.getResponse<Response>();
+    const response = host.switchToHttp().getResponse<Response>();
 
     if (exception instanceof UnknownUserException) {
-      this.handleUnknownUserException(exception, response);
+      this.send(response, 404, 'Resource Not Found', exception.message);
     } else if (exception instanceof ValidationException) {
-      this.handleValidationException(exception, response);
+      if (exception.fieldName === null) {
+        this.send(response, 422, 'Validation Error', exception.message);
+      } else {
+        this.send(
+          response,
+          422,
+          'Validation Error',
+          'The request contains one or more validation errors',
+          [{ field: exception.fieldName, message: exception.message }],
+        );
+      }
     } else if (exception instanceof JsonPlaceholderUnavailableException) {
-      this.handleJsonPlaceholderUnavailableException(exception, response);
-    } else if (exception instanceof BadRequestException) {
-      this.handleBadRequestException(response);
-    } else if (exception instanceof HttpException) {
-      this.handleHttpException(exception, response);
+      // The JSONPlaceholder failure details are logged server-side only.
+      this.logger.error('JSONPlaceholder unavailable', exception.stack);
+      this.send(
+        response,
+        503,
+        'Service Unavailable',
+        "User information can't be retrieved right now",
+      );
     } else {
-      this.handleGeneralException(exception, response);
+      // Logged server-side only: the message can carry internals.
+      const error =
+        exception instanceof Error ? exception : new Error(String(exception));
+      this.logger.error('Unexpected error occurred', error.stack);
+      this.send(
+        response,
+        500,
+        'Internal Server Error',
+        'An unexpected error occurred. Please try again later.',
+      );
     }
   }
 
-  private handleValidationException(
-    ex: ValidationException,
+  private send(
     response: Response,
+    status: number,
+    title: string,
+    detail: string,
+    errors?: { field: string; message: string }[],
   ) {
-    if (ex.fieldName === null) {
-      const body: Record<string, unknown> = {
-        type: VALIDATION_ERROR_TYPE_URI,
-        title: 'Validation Error',
-        status: 422,
-        detail: ex.message,
-        timestamp: new Date().toISOString(),
-      };
-      response.status(422).type('application/problem+json').json(body);
-    } else {
-      const body: Record<string, unknown> = {
-        type: VALIDATION_ERROR_TYPE_URI,
-        title: 'Validation Error',
-        status: 422,
-        detail: 'The request contains one or more validation errors',
-        timestamp: new Date().toISOString(),
-        errors: [{ field: ex.fieldName, message: ex.message }],
-      };
-      response.status(422).type('application/problem+json').json(body);
+    const body: Record<string, unknown> = { title, status, detail };
+    if (errors) {
+      body.errors = errors;
     }
-  }
-
-  private handleUnknownUserException(
-    ex: UnknownUserException,
-    response: Response,
-  ) {
-    const body = {
-      type: RESOURCE_NOT_FOUND_TYPE_URI,
-      title: 'Resource Not Found',
-      status: 404,
-      detail: ex.message,
-      timestamp: new Date().toISOString(),
-    };
-    response.status(404).type('application/problem+json').json(body);
-  }
-
-  private handleJsonPlaceholderUnavailableException(
-    ex: JsonPlaceholderUnavailableException,
-    response: Response,
-  ) {
-    this.logger.error('JSONPlaceholder unavailable', ex.stack);
-
-    const body = {
-      type: SERVICE_UNAVAILABLE_TYPE_URI,
-      title: 'Service Unavailable',
-      status: 503,
-      detail: USER_DIRECTORY_UNAVAILABLE_DETAIL,
-      timestamp: new Date().toISOString(),
-    };
-    response
-      .status(503)
-      .type('application/problem+json')
-      .json(body);
-  }
-
-  // Malformed JSON, or a body that is not an object.
-  private handleBadRequestException(response: Response) {
-    const body = {
-      type: BAD_REQUEST_TYPE_URI,
-      title: 'Bad Request',
-      status: 400,
-      detail: 'Invalid request format',
-      timestamp: new Date().toISOString(),
-    };
-    response.status(400).type('application/problem+json').json(body);
-  }
-
-  private handleHttpException(ex: HttpException, response: Response) {
-    const status = ex.getStatus();
-    const body = {
-      type: INTERNAL_SERVER_ERROR_TYPE_URI,
-      title: 'Internal Server Error',
-      status,
-      detail: ex.message,
-      timestamp: new Date().toISOString(),
-    };
     response.status(status).type('application/problem+json').json(body);
-  }
-
-  private handleGeneralException(ex: unknown, response: Response) {
-    const error = ex instanceof Error ? ex : new Error(String(ex));
-    this.logger.error('Unexpected error occurred', error.stack);
-
-    const body = {
-      type: INTERNAL_SERVER_ERROR_TYPE_URI,
-      title: 'Internal Server Error',
-      status: 500,
-      detail: GENERAL_ERROR_DETAIL,
-      timestamp: new Date().toISOString(),
-    };
-    response.status(500).type('application/problem+json').json(body);
   }
 }
