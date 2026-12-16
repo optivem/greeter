@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { logger } from './logger';
-import { breakerOpenSeconds } from './resilience';
 
 const BASE_URL = 'https://api.my-company.example/errors';
 
@@ -50,7 +49,7 @@ export function notFoundResponse(detail: string) {
 }
 
 // The JSONPlaceholder failure details (URL, status, body) are logged server-side only; the client is told user
-// information is temporarily unavailable, and for how long to wait (the breaker's open time).
+// information is temporarily unavailable.
 const JSONPLACEHOLDER_UNAVAILABLE_DETAIL = "User information can't be retrieved right now";
 
 export function jsonPlaceholderUnavailableResponse(error: unknown) {
@@ -63,7 +62,7 @@ export function jsonPlaceholderUnavailableResponse(error: unknown) {
       detail: JSONPLACEHOLDER_UNAVAILABLE_DETAIL,
       timestamp: new Date().toISOString(),
     },
-    { status: 503, headers: { 'Retry-After': String(breakerOpenSeconds()) } }
+    { status: 503 }
   );
 }
 

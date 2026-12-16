@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { envOrDefault } from './env';
-import { HttpStatusError, callIdempotent } from './resilience';
+
+// Plain request timeout, so a slow JSONPlaceholder cannot hang a request.
+const JSONPLACEHOLDER_TIMEOUT_MS = 5000;
 
 const JSONPLACEHOLDER_API_URL = () => envOrDefault('JSONPLACEHOLDER_API_URL', 'https://jsonplaceholder.typicode.com');
 
@@ -18,24 +20,33 @@ export class JsonPlaceholderUnavailableError extends Error {
   }
 }
 
+/** A non-2xx answer from JSONPlaceholder. */
+class HttpStatusError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+    this.name = 'HttpStatusError';
+  }
+}
+
 /** The name JSONPlaceholder has for this user id, or null when it has no such user. */
 export async function getUserName(userId: string): Promise<string | null> {
   try {
-    return await callIdempotent('jsonplaceholder', async (signal) => {
-      const response = await fetch(`${JSONPLACEHOLDER_API_URL()}/users/${encodeURIComponent(userId)}`, {
-        cache: 'no-store',
-        signal,
-      });
-      if (response.status === 404) {
-        return null;
-      }
-      if (!response.ok) {
-        throw new HttpStatusError(`Failed to fetch user ${userId}: ${response.status}`, response.status);
-      }
-      return (await parseResponse(response, userSchema, `user ${userId}`)).name;
+    const response = await fetch(`${JSONPLACEHOLDER_API_URL()}/users/${encodeURIComponent(userId)}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(JSONPLACEHOLDER_TIMEOUT_MS),
     });
+    if (response.status === 404) {
+      return null;
+    }
+    if (!response.ok) {
+      throw new HttpStatusError(`Failed to fetch user ${userId}: ${response.status}`, response.status);
+    }
+    return (await parseResponse(response, userSchema, `user ${userId}`)).name;
   } catch (error) {
-    // Any failure to get an answer (network error, timeout, error status, malformed body, open breaker).
+    // Any failure to get an answer (network error, timeout, error status, malformed body).
     const reason = error instanceof Error ? error.message : String(error);
     throw new JsonPlaceholderUnavailableError(`JSONPlaceholder unavailable: ${reason}`, { cause: error });
   }
