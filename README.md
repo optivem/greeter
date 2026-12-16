@@ -39,7 +39,7 @@ graph LR
     GreetUser --> JSONPlaceholder
 ```
 
-Failures are part of the use case: an invalid user id is a 422, an unknown user a 404, and JSONPlaceholder being down or slow a 503 with `Retry-After`.
+Failures are part of the use case: an invalid user id is a 422, an unknown user a 404, and JSONPlaceholder being down or slow a 503.
 
 ## Where things are
 
