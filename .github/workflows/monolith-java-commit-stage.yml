@@ -9,7 +9,6 @@ on:
         - '.github/workflows/monolith-java-commit-stage.yml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
-        - '.github/actions/sonar-scan/**'
   pull_request:
     branches: [ "main" ]
     paths:
@@ -18,7 +17,6 @@ on:
         - '.github/workflows/monolith-java-commit-stage.yml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
-        - '.github/actions/sonar-scan/**'
   workflow_dispatch:
     inputs:
       commit-sha:
@@ -112,16 +110,15 @@ jobs:
           project: system/monolith/java
 
       # === Run Static Code Analysis ===
-      # Reuses main classes from "Compile Code".
-      # A SonarCloud outage (HTTP 5xx after every retry) skips analysis with a job-summary
-      # warning instead of failing the stage; any other failure still fails it. See
-      # .github/actions/sonar-scan.
-      - name: Run Code Analysis
-        uses: ./.github/actions/sonar-scan
+      # `gh optivem sonar` retries a transient failure and, when SonarCloud answers 5xx on every
+      # attempt, warns and passes without analysis; any other failure fails the stage.
+      - name: Install gh-optivem CLI extension
+        uses: optivem/actions/install-gh-optivem@v1
         with:
-          label: Run Code Analysis
-          working-directory: system/monolith/java
-          command: ./gradlew sonar --info -Dsonar.scanner.skipJreProvisioning=true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Code Analysis
+        run: gh optivem sonar -c gh-optivem-monolith-java.yaml --project system/monolith/java
 
       # Route Docker Hub pulls through mirror.gcr.io (the shared Docker Hub account answers 429); before any login.
       - name: Configure Docker Registry Mirror

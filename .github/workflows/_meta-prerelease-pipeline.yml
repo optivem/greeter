@@ -190,10 +190,8 @@ jobs:
           WORKFLOW_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
           REPO_TOKEN: ${{ secrets.REPO_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: |
-          gh optivem config validate --all-configs
-          # validate checks the schema; preflight also checks every declared path exists on disk
-          for cfg in gh-optivem-*.yaml; do gh optivem -c "$cfg" config preflight || exit 1; done
+        # preflight runs the schema validation and also checks every declared path exists on disk
+        run: gh optivem config preflight --all-configs
 
       - name: Read VERSION values
         id: read-versions

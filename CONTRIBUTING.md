@@ -7,7 +7,7 @@ How to build and verify changes locally.
 
 ## Prerequisites
 
-Install these tools locally, matching the versions CI uses. `./compile-all.sh` and the system tests build every language, so a missing SDK fails the build.
+Install these tools locally, matching the versions CI uses. `gh optivem compile --all-configs` and the system tests build every language, so a missing SDK fails the build.
 
 | Toolchain | Version | Install (Windows) |
 |---|---|---|
@@ -22,18 +22,19 @@ A .NET SDK older than 11 fails with `NETSDK1045` ("does not support targeting .N
 
 Run `gh optivem environment verify` to check the tools and credentials gh-optivem needs (`gh optivem environment setup` installs what is missing). The cloud tools are checked by `gh optivem cloud setup` itself before it starts; see gh-optivem's [cloud setup guide](https://github.com/optivem/gh-optivem/blob/main/docs/cloud-setup.md). The [devcontainer](.devcontainer/README.md) has every tool pre-installed.
 
-## Running the system locally — `run-local.sh`
+## Running the system locally — `gh optivem system start --system real`
 
 To click through a change in the browser, without tests:
 
 ```bash
-./run-local.sh dev     # stack in Docker + hot-reloading frontend on http://localhost:5173 (best for UI work)
-./run-local.sh         # whole stack in Docker, built from your working copy (http://localhost:3311)
-./run-local.sh down    # stop it
+export GH_OPTIVEM_CONFIG=gh-optivem-multitier-typescript.yaml
+gh optivem system start --system real --ui-dev   # stack in Docker + hot-reloading frontend dev server (best for UI work)
+gh optivem system start --system real            # whole stack in Docker, built from your working copy (http://localhost:3311)
+gh optivem system stop                           # stop it
 ```
 
-Both take an optional `<architecture> <language>` (default `multitier typescript`, e.g. `./run-local.sh up monolith java`).
-Only the `real` stack is started; for tests use `gh optivem system start` below.
+Any `gh-optivem-<architecture>-<language>.yaml` works (`--ui-dev` is multitier only).
+`--system real` starts only the `real` stack; for tests use `gh optivem system start` below.
 
 ## Running system tests
 

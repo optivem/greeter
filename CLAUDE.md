@@ -12,9 +12,11 @@ If you find yourself proposing a `pages.yml` workflow, a `build_type=workflow` P
 
 ## Pre-Commit Verification
 
-Before committing any code changes, always verify compilation locally. The default is to run `./compile-all.sh` from the repo root — it fans out over the `gh-optivem-*.yaml` configs in the repo root and compiles every project those configs declare, across all three languages, then prints a pass/fail summary. Never commit code that does not compile.
+Before committing any code changes, always verify compilation locally. The default is to run `gh optivem compile --all-configs` from the repo root — it fans out over the `gh-optivem-*.yaml` configs in the repo root and compiles every project those configs declare, across all three languages, then prints a pass/fail summary. Never commit code that does not compile.
 
-Coverage is enforced, not assumed: before compiling anything, the script enumerates the project directories under `system/`, `system-test/`, and `external-systems/` and fails if any of them is claimed by no config — and fails equally if a config declares a path that no longer exists. So a green run really does mean every project in the repo compiled. A project with no system under test is not exempt: it registers with its own `kind: component` config, which the script's glob picks up like any other.
+`gh optivem hooks install --pre-commit` installs a git pre-commit hook that compiles and lints the projects your staged files touch, over every `gh-optivem-*.yaml` config.
+
+Coverage is enforced, not assumed: before compiling anything, the command enumerates the project directories under `system/`, `system-test/`, and `external-systems/` and fails if any of them is claimed by no config — and fails equally if a config declares a path that no longer exists. So a green run really does mean every project in the repo compiled. A project with no system under test is not exempt: it registers with its own `kind: component` config, which the script's glob picks up like any other.
 
 If you only touched a single project, you can run that project's compile command directly instead of the full sweep:
 
@@ -22,7 +24,7 @@ Greeter keeps **system tests only**: the unit, component, integration and Pact c
 
 - **Java** (monolith/multitier backend): `./gradlew build` in the project directory (compiles, runs checkstyle; there are no tests to run). For `system-test/java` the gate is `./gradlew testClasses` (its `./gradlew build` runs the whole system suite against a booted stack); add the optional `--sample` run below.
 - **TypeScript** (monolith / multitier backend / frontend-react): `npm run typecheck` in the project directory � this is what CI runs. Never substitute `npx tsc --noEmit`: in frontend-react the script is `tsc -b` (project references, stricter config), and `tsc --noEmit` passes code that CI rejects.
-- **.NET** (monolith/multitier): `dotnet build` in the project directory. `./compile-all.sh` runs the same compile (through `gh optivem compile`); there is no `dotnet test` step for the system projects.
+- **.NET** (monolith/multitier): `dotnet build` in the project directory. `gh optivem compile --all-configs` runs the same compile; there is no `dotnet test` step for the system projects.
 
 ### System Test Verification
 

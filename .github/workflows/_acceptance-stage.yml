@@ -857,28 +857,20 @@ jobs:
           cache: 'npm'
           cache-dependency-path: system-test/typescript/package-lock.json
 
-      # Dotnet keeps the retry/outage wrapper and its sonar.exclusions: `gh optivem sonar` has no
-      # way to pass them. See .github/actions/sonar-scan.
-      - name: Run Sonar Analysis (dotnet)
+      - name: Install dotnet-sonarscanner
         if: env.TEST_LANGUAGE == 'dotnet'
-        uses: ./.github/actions/sonar-scan
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        uses: optivem/actions/retry@v1
         with:
-          label: Run Sonar Analysis
-          working-directory: system-test/${{ env.TEST_LANGUAGE }}
-          command: bash ./run-sonar.sh
+          command: dotnet tool install --global dotnet-sonarscanner
 
       # `gh optivem sonar` retries a transient failure and, when SonarCloud answers 5xx on every
       # attempt, warns and passes without analysis; any other failure fails the job.
       - name: Install gh-optivem CLI extension
-        if: env.TEST_LANGUAGE != 'dotnet'
         uses: optivem/actions/install-gh-optivem@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Sonar Analysis
-        if: env.TEST_LANGUAGE != 'dotnet'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: gh optivem sonar -c gh-optivem-${{ inputs.architecture }}-${{ env.TEST_LANGUAGE }}.yaml --project system-test/${{ env.TEST_LANGUAGE }}

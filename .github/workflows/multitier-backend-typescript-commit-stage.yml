@@ -9,7 +9,6 @@ on:
         - '.github/workflows/multitier-backend-typescript-commit-stage.yml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
-        - '.github/actions/sonar-scan/**'
   pull_request:
     branches: [ "main" ]
     paths:
@@ -18,7 +17,6 @@ on:
         - '.github/workflows/multitier-backend-typescript-commit-stage.yml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
-        - '.github/actions/sonar-scan/**'
   workflow_dispatch:
     inputs:
       commit-sha:

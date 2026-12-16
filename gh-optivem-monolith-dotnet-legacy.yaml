@@ -14,6 +14,24 @@ system:
     repo: optivem/greeter
     lang: dotnet
     sonar-project: optivem_greeter-monolith-dotnet
+    sonar-properties:
+        sonar.issue.ignore.multicriteria: e1,e2,e3,e4,e5,e6,e7,e8
+        sonar.issue.ignore.multicriteria.e1.ruleKey: csharpsquid:S2699
+        sonar.issue.ignore.multicriteria.e1.resourceKey: "Tests/**"
+        sonar.issue.ignore.multicriteria.e2.ruleKey: csharpsquid:S1118
+        sonar.issue.ignore.multicriteria.e2.resourceKey: "Program.cs"
+        sonar.issue.ignore.multicriteria.e3.ruleKey: csharpsquid:S2068
+        sonar.issue.ignore.multicriteria.e3.resourceKey: "appsettings.json"
+        sonar.issue.ignore.multicriteria.e4.ruleKey: css:S4654
+        sonar.issue.ignore.multicriteria.e4.resourceKey: "wwwroot/**"
+        sonar.issue.ignore.multicriteria.e5.ruleKey: csharpsquid:S1186
+        sonar.issue.ignore.multicriteria.e5.resourceKey: "Pages/**"
+        sonar.issue.ignore.multicriteria.e6.ruleKey: csharpsquid:S1075
+        sonar.issue.ignore.multicriteria.e6.resourceKey: "**/*"
+        sonar.issue.ignore.multicriteria.e7.ruleKey: csharpsquid:S3267
+        sonar.issue.ignore.multicriteria.e7.resourceKey: "**/*"
+        sonar.issue.ignore.multicriteria.e8.ruleKey: docker:S8431
+        sonar.issue.ignore.multicriteria.e8.resourceKey: "**/Dockerfile"
     db-migration-path: system/db/migrations
 system-test:
     path: system-test/dotnet
@@ -21,6 +39,8 @@ system-test:
     repo: optivem/greeter
     lang: dotnet
     sonar-project: optivem_greeter-tests-dotnet
+    sonar-properties:
+        sonar.exclusions: "**/Legacy/**"
     paths:
         system-driver-port: system-test/dotnet/Driver.Port
         system-driver-adapter: system-test/dotnet/Driver.Adapter
