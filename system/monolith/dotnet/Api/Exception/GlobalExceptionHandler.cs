@@ -1,138 +1,48 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using MyCompany.MyGreeter.Monolith.Core.Exceptions;
 
 namespace MyCompany.MyGreeter.Monolith.Api.Exception;
 
-public class GlobalExceptionHandler : IExceptionHandler
+public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
-    private const string ProblemJsonContentType = "application/problem+json";
-
-    private const string UserDirectoryUnavailableDetail = "User information can't be retrieved right now";
-    // The exception is logged server-side only. Its message can carry internals (SQL, connection
-    // strings, stack fragments), so the client gets a generic detail instead.
-    private const string GeneralErrorDetail = "An unexpected error occurred. Please try again later.";
-
-    private readonly ILogger<GlobalExceptionHandler> _logger;
-
-    public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
-    {
-        _logger = logger;
-    }
-
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, System.Exception exception, CancellationToken cancellationToken)
     {
+        // Failure details (SQL, URLs, stack) are logged server-side only; the client gets a plain message.
+        object body;
         switch (exception)
         {
-            case UnknownUserException unknownUserEx:
-                await WriteUnknownUserResponse(httpContext, unknownUserEx, cancellationToken);
-                return true;
+            case ValidationException validation:
+                httpContext.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
+                body = validation.FieldName != null
+                    ? new
+                    {
+                        title = "Validation Error",
+                        status = 422,
+                        detail = "The request contains one or more validation errors",
+                        errors = new[] { new { field = validation.FieldName, message = validation.Message } }
+                    }
+                    : new { title = "Validation Error", status = 422, detail = validation.Message, errors = Array.Empty<object>() };
+                break;
 
-            case ValidationException validationEx:
-                await WriteValidationResponse(httpContext, validationEx, cancellationToken);
-                return true;
+            case UnknownUserException unknownUser:
+                httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+                body = new { title = "Resource Not Found", status = 404, detail = unknownUser.Message };
+                break;
 
-            case JsonPlaceholderUnavailableException unavailableEx:
-                await WriteJsonPlaceholderUnavailableResponse(httpContext, unavailableEx, cancellationToken);
-                return true;
+            case JsonPlaceholderUnavailableException unavailable:
+                logger.LogError(unavailable, "JSONPlaceholder unavailable");
+                httpContext.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                body = new { title = "Service Unavailable", status = 503, detail = "User information can't be retrieved right now" };
+                break;
 
             default:
-                await WriteInternalServerErrorResponse(httpContext, exception, cancellationToken);
-                return true;
-        }
-    }
-
-    private static async Task WriteValidationResponse(HttpContext httpContext, ValidationException ex, CancellationToken cancellationToken)
-    {
-        httpContext.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-
-        object response;
-
-        if (ex.FieldName != null)
-        {
-            response = new
-            {
-                title = "Validation Error",
-                status = 422,
-                detail = "The request contains one or more validation errors",
-                timestamp = DateTime.UtcNow,
-                traceId = ProblemTraceId.Of(httpContext),
-                errors = new[]
-                {
-                    new { field = ex.FieldName, message = ex.Message }
-                }
-            };
-        }
-        else
-        {
-            response = new
-            {
-                title = "Validation Error",
-                status = 422,
-                detail = ex.Message,
-                timestamp = DateTime.UtcNow,
-                traceId = ProblemTraceId.Of(httpContext)
-            };
+                logger.LogError(exception, "Unexpected error occurred");
+                httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                body = new { title = "Internal Server Error", status = 500, detail = "An unexpected error occurred. Please try again later." };
+                break;
         }
 
-        await httpContext.Response.WriteAsJsonAsync(
-            response, options: (JsonSerializerOptions?)null, contentType: ProblemJsonContentType, cancellationToken);
-    }
-
-    private static async Task WriteUnknownUserResponse(HttpContext httpContext, UnknownUserException ex, CancellationToken cancellationToken)
-    {
-        httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
-
-        var response = new
-        {
-            title = "Resource Not Found",
-            status = 404,
-            detail = ex.Message,
-            timestamp = DateTime.UtcNow,
-            traceId = ProblemTraceId.Of(httpContext)
-        };
-
-        await httpContext.Response.WriteAsJsonAsync(
-            response, options: (JsonSerializerOptions?)null, contentType: ProblemJsonContentType, cancellationToken);
-    }
-
-    private async Task WriteJsonPlaceholderUnavailableResponse(HttpContext httpContext, JsonPlaceholderUnavailableException ex, CancellationToken cancellationToken)
-    {
-        // The JSONPlaceholder failure details (URL, status, body) are logged server-side only; the client is
-        // told user information is temporarily unavailable.
-        _logger.LogError(ex, "JSONPlaceholder unavailable");
-
-        httpContext.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-
-        var response = new
-        {
-            title = "Service Unavailable",
-            status = 503,
-            detail = UserDirectoryUnavailableDetail,
-            timestamp = DateTime.UtcNow,
-            traceId = ProblemTraceId.Of(httpContext)
-        };
-
-        await httpContext.Response.WriteAsJsonAsync(
-            response, options: (JsonSerializerOptions?)null, contentType: ProblemJsonContentType, cancellationToken);
-    }
-
-    private async Task WriteInternalServerErrorResponse(HttpContext httpContext, System.Exception ex, CancellationToken cancellationToken)
-    {
-        _logger.LogError(ex, "Unexpected error occurred");
-
-        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
-
-        var response = new
-        {
-            title = "Internal Server Error",
-            status = 500,
-            detail = GeneralErrorDetail,
-            timestamp = DateTime.UtcNow,
-            traceId = ProblemTraceId.Of(httpContext)
-        };
-
-        await httpContext.Response.WriteAsJsonAsync(
-            response, options: (JsonSerializerOptions?)null, contentType: ProblemJsonContentType, cancellationToken);
+        await httpContext.Response.WriteAsJsonAsync(body, options: null, contentType: "application/problem+json", cancellationToken);
+        return true;
     }
 }
