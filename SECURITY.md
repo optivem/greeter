@@ -11,7 +11,7 @@ You can expect a first reply within a week. Fixes land on `main`; there are no m
 ## What is already in place
 
 - **Secret scanning and push protection** are on for this repository (since 2026-11-17): a push that contains a recognised secret is blocked.
-- **Dependabot** version updates (`.github/dependabot.yml`), **CodeQL** (`.github/workflows/codeql.yml`), and **Trivy** image scanning plus SBOMs (`.github/workflows/supply-chain.yml`, `release-sbom.yml`).
+- **Dependabot** version updates (`.github/dependabot.yml`).
 - **Pinned inputs:** every Dockerfile base image is pinned by digest and every npm dependency to an exact version with a lockfile; Dependabot renovates both.
 - **Signed releases:** the production stage signs every released image with cosign, keyless (GitHub OIDC, Sigstore). Verify one with:
 
