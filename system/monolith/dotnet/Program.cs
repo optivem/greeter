@@ -16,8 +16,8 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 // With APP_PROFILE=prod (production deploy only), refuse to start on missing or test-default secrets.
 ProductionConfigGuard.EnsureSafeForProduction(builder.Configuration);
 
-// Structured JSON logs with trace IDs (always on); OpenTelemetry export only when OTEL_EXPORTER_OTLP_ENDPOINT is set.
-builder.AddMyGreeterObservability();
+// Structured JSON logs.
+builder.AddMyGreeterLogging();
 
 // Add services to the container.
 builder.Services.AddRazorPages(options => options.Conventions.AddPageRoute("/Index", "greetings"));
