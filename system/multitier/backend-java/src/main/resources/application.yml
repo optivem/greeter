@@ -71,21 +71,4 @@ error:
 jsonplaceholder:
   url: ${JSONPLACEHOLDER_API_URL:https://jsonplaceholder.typicode.com}
 
-# Outbound calls to JSONPlaceholder (GatewayHttpClient, Resilience4j): one circuit breaker for it. Only GETs go
-# out, so retrying is safe; only timeouts, connection failures and 5xx are retried or counted as failures -- a 4xx
-# (JSONPlaceholder's 404 for an unknown user) is neither. A JSONPlaceholder failure surfaces as 503 with
-# Retry-After = wait-in-open-state.
-resilience:
-  connect-timeout: 1s
-  read-timeout: 2s
-  retry:
-    max-attempts: 3
-    initial-backoff: 200ms
-    backoff-multiplier: 2
-    jitter: 0.5
-  circuit-breaker:
-    sliding-window-size: 10
-    minimum-number-of-calls: 5
-    failure-rate-threshold: 50
-    wait-in-open-state: 10s
     permitted-calls-in-half-open-state: 2
