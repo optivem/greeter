@@ -45,7 +45,7 @@ on:
         type: string
         default: ''
       # Custom domains of the permanent acceptance (stub) and E2E (real) environments, multitier only.
-      # The domain mapping is made once by setup-custom-domains.sh; here a set
+      # The domain mapping is made once by `gh optivem cloud domains`; here a set
       # domain only becomes the UI URL the tests use, a CORS origin, and a deploy check.
       # Empty (the default) keeps everything on run.app.
       acc-domain:
@@ -63,7 +63,7 @@ permissions: {}
 
 env:
   COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
-  # Prefix for Cloud Run services, secrets and databases; set by setup-gcp.sh from the repo name
+  # Prefix for Cloud Run services, secrets and databases; set by `gh optivem cloud setup` from the repo name
   SYSTEM: ${{ vars.SYSTEM_NAME }}
   ARCHITECTURE: ${{ inputs.architecture }}
   PREFIX: ${{ inputs.architecture }}-${{ inputs.language }}
@@ -508,7 +508,7 @@ jobs:
           wait-seconds: '10'
           timeout-seconds: '900'
 
-      # The mapping (setup-custom-domains.sh) routes to the service, so this proves TLS and the route.
+      # The mapping (`gh optivem cloud domains`) routes to the service, so this proves TLS and the route.
       - name: Wait for Custom Domain (${{ matrix.stack }})
         if: env.DOMAIN != ''
         uses: optivem/actions/wait-for-endpoints@v1

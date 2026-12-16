@@ -14,7 +14,7 @@ To build and test locally, install:
 - **Docker**, running: the systems and the system tests run in containers.
 - **gh CLI**, logged in (`gh auth login`), with the **gh optivem** extension (`gh extension install optivem/gh-optivem`).
 
-`gh optivem environment verify` checks the tools and credentials gh-optivem needs. Run `./check-prereqs.sh` to check them all: it prints what is missing or on the wrong version, with the install command for your OS. [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites) has the install commands; the [devcontainer](.devcontainer/README.md) has every tool already installed.
+`gh optivem environment verify` checks the tools and credentials gh-optivem needs. `gh optivem cloud setup` checks the cloud tools itself before it starts. [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites) has the install commands; the [devcontainer](.devcontainer/README.md) has every tool already installed.
 
 ## Architecture
 

@@ -20,7 +20,7 @@ Install these tools locally, matching the versions CI uses. `./compile-all.sh` a
 
 A .NET SDK older than 11 fails with `NETSDK1045` ("does not support targeting .NET 11.0").
 
-Run `./check-prereqs.sh` to check all of the above at once: it prints the version of each tool it finds, the install command for anything missing or on the wrong version, and the login/start command for anything installed but not ready, and exits non-zero only when a required tool is missing. `./check-prereqs.sh --cloud` checks only the cloud tools, all as required (`setup-gcp.sh` runs it). The [devcontainer](.devcontainer/README.md) has every tool pre-installed.
+Run `gh optivem environment verify` to check the tools and credentials gh-optivem needs (`gh optivem environment setup` installs what is missing). The cloud tools are checked by `gh optivem cloud setup` itself before it starts; see gh-optivem's [cloud setup guide](https://github.com/optivem/gh-optivem/blob/main/docs/cloud-setup.md). The [devcontainer](.devcontainer/README.md) has every tool pre-installed.
 
 ## Running the system locally — `run-local.sh`
 

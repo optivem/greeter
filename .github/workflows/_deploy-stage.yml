@@ -46,7 +46,7 @@ on:
         required: true
         type: string
       # Custom domain of this stage's frontend, multitier only. The domain
-      # mapping is made once by setup-custom-domains.sh; here a set domain only becomes a CORS
+      # mapping is made once by `gh optivem cloud domains`; here a set domain only becomes a CORS
       # origin, a deploy check, and the UI URL the smoke tests use. Empty keeps run.app only.
       domain:
         description: 'Custom domain of the frontend (e.g. greeter-qa.example.com); empty means run.app only'
@@ -57,7 +57,7 @@ on:
 permissions: {}
 
 env:
-  # Prefix for Cloud Run services, secrets and databases; set by setup-gcp.sh from the repo name
+  # Prefix for Cloud Run services, secrets and databases; set by `gh optivem cloud setup` from the repo name
   SYSTEM: ${{ vars.SYSTEM_NAME }}
   ARCHITECTURE: ${{ inputs.architecture }}
   STAGE: ${{ inputs.stage }}
@@ -194,7 +194,7 @@ jobs:
           fi
           for name in "${services[@]}"; do
             if (( ${#name} > 49 )); then
-              echo "::error::Cloud Run service name '${name}' is ${#name} characters (max 49). Use a shorter SYSTEM_NAME (setup-gcp.sh)."
+              echo "::error::Cloud Run service name '${name}' is ${#name} characters (max 49). Use a shorter SYSTEM_NAME (gh optivem cloud setup)."
               exit 1
             fi
           done
@@ -314,7 +314,7 @@ jobs:
           wait-seconds: '10'
           timeout-seconds: '900'
 
-      # The mapping (setup-custom-domains.sh) routes to the service, so this proves TLS and the route.
+      # The mapping (`gh optivem cloud domains`) routes to the service, so this proves TLS and the route.
       - name: Wait for Custom Domain
         if: env.DOMAIN != ''
         uses: optivem/actions/wait-for-endpoints@v1

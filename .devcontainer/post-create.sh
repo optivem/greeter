@@ -9,9 +9,8 @@ sudo find "$HOME/.claude" -path "$HOME/.claude/commands" -prune -o -exec chown "
 # Claude Code is installed here rather than by a devcontainer feature, because features install as root
 # and Claude Code's auto-updater then fails with no_permissions. Owned by vscode, it updates itself.
 npm install -g --no-audit --no-fund @anthropic-ai/claude-code
-# terraform/neon.sh holds the one pin for neonctl (NEONCTL_VERSION)
-# shellcheck source=terraform/neon.sh
-source terraform/neon.sh
+# neonctl is only for `neonctl login`; `gh optivem cloud setup` runs its own pinned neonctl when none is installed
+NEONCTL_VERSION=8.13.2
 npm install -g --no-audit --no-fund "neonctl@${NEONCTL_VERSION}"
 
 echo "=== Verifying devcontainer tools ==="
@@ -64,10 +63,7 @@ echo "     gcloud auth application-default login --no-launch-browser"
 echo "     neonctl login   (only to deploy; or export NEON_API_KEY=<key>)"
 echo ""
 echo "2. Optional: Set up cloud infrastructure (GCP)"
-echo "     cd terraform"
-echo "     cp terraform.tfvars.example terraform.tfvars"
-echo "     cd .."
-echo "     ./setup-gcp.sh"
+echo "     gh optivem cloud setup"
 echo ""
 echo "3. Or, run tests locally (no cloud setup needed):"
 echo "     See: CONTRIBUTING.md (Running system tests)"
