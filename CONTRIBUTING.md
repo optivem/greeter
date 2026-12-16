@@ -39,19 +39,18 @@ Only the `real` stack is started; for tests use `gh optivem system start` below.
 
 The `gh optivem` CLI extension (`gh extension install optivem/gh-optivem`) orchestrates the docker-compose stacks and runs the test suites.
 
-### All languages at once — `test-all.sh`
+### All variants at once — `gh optivem test --all-configs`
 
 From the repo root:
 
 ```bash
-./test-all.sh -a monolith
+gh optivem test --all-configs --restart
 ```
 
-Runs both **latest** and **legacy** suites across all three languages (.NET,
-Java, TypeScript) sequentially, prints a per-language / per-phase summary, and
-exits non-zero on any failure.
-
-Useful flags: `-l dotnet,java` (a subset of languages), `-a multitier` (the multitier architecture instead of monolith), `--restart` (rebuild changed services).
+Runs every `gh-optivem-*.yaml` (both architectures, all three languages) and every suite of each, **latest** and
+**legacy** included, with one system start/stop per config and suite. It prints one summary and
+exits non-zero on any failure. `--restart` rebuilds changed services. For a subset, run one config at a time
+with `-c gh-optivem-<architecture>-<language>.yaml`.
 
 ### Single language — `gh optivem system-test run`
 

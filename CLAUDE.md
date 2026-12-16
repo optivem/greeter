@@ -45,7 +45,9 @@ gh optivem system-test run --sample
 
 The full system-test suites run in CI's acceptance stage either way.
 
-For full-suite runs across all three languages (latest + legacy), use `./test-all.sh` from the repo root — see [CONTRIBUTING.md](CONTRIBUTING.md#running-system-tests).
+To check the configs themselves, run `gh optivem config validate --all-configs` (schema) and `gh optivem config migrate --all-configs` (upgrade to the current schema; merges a latest/legacy pair into one config with a `legacy` suite). `gh optivem environment verify` checks the local tools and credentials.
+
+For full-suite runs across all three languages (latest + legacy), use `gh optivem test --all-configs --restart` from the repo root — see [CONTRIBUTING.md](CONTRIBUTING.md#running-system-tests).
 
 ## Fixing Failing Workflows
 
