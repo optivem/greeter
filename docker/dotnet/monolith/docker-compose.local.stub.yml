@@ -33,9 +33,6 @@ services:
       - Resilience__JsonPlaceholder__BreakDurationMilliseconds=500
       - Resilience__JsonPlaceholder__FailureRatio=1.0
       - EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS=100
-      - OTEL_SERVICE_NAME=greeter-dotnet-monolith
-      - OTEL_EXPORTER_OTLP_ENDPOINT
-      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
     depends_on:
       db-migrate:
         condition: service_completed_successfully
@@ -80,23 +77,6 @@ services:
     volumes:
       - ../../../external-systems/stubs:/home/wiremock
     command: --verbose --global-response-templating --max-request-journal-entries 1000
-    networks:
-      - app-network
-
-  # Opt-in observability backend (OpenTelemetry -> Grafana LGTM: Tempo traces,
-  # Loki logs, Prometheus metrics). Off unless `--profile observability` is
-  # passed, so the default stack is unchanged. See docs/observability.md.
-  # Kept byte-identical across all 24 compose files (checked by compose-drift.yml).
-  otel-lgtm:
-    image: grafana/otel-lgtm:0.11.7
-    profiles: [observability]
-    ports:
-      - "3900:3000"
-      - "4317:4317"
-      - "4318:4318"
-    # SLO alert rules (docs/operations/slos.md), provisioned into Grafana at start-up.
-    volumes:
-      - ../../observability/grafana/alerting:/otel-lgtm/grafana/conf/provisioning/alerting:ro
     networks:
       - app-network
 
