@@ -1,4 +1,10 @@
-import { ArgumentsHost, Catch, ExceptionFilter, Logger } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  Logger,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import { ValidationException } from '../../core/exceptions/validation.exception';
 import { UnknownUserException } from '../../core/exceptions/unknown-user.exception';
@@ -34,6 +40,17 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         503,
         'Service Unavailable',
         "User information can't be retrieved right now",
+      );
+    } else if (
+      exception instanceof HttpException &&
+      exception.getStatus() < 500
+    ) {
+      // Framework errors (unknown route, wrong method, malformed body) keep their status.
+      this.send(
+        response,
+        exception.getStatus(),
+        exception.name,
+        exception.message,
       );
     } else {
       // Logged server-side only: the message can carry internals.
