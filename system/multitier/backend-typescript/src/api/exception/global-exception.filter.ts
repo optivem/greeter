@@ -7,7 +7,6 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { trace } from '@opentelemetry/api';
 import { ValidationException } from '../../core/exceptions/validation.exception';
 import { UnknownUserException } from '../../core/exceptions/unknown-user.exception';
 import { JsonPlaceholderUnavailableException } from '../../core/exceptions/jsonplaceholder-unavailable.exception';
@@ -33,15 +32,6 @@ export const DEFAULT_BREAKER_HALF_OPEN_AFTER_MS = 10_000;
 /** Retry-After in whole seconds, rounded up and never 0: the header has no finer unit. */
 export function retryAfterSecondsFrom(halfOpenAfterMs: number): string {
   return String(Math.max(1, Math.ceil(halfOpenAfterMs / 1000)));
-}
-
-/**
- * The active span's trace id as `traceId`, so an error a user reports can be found in the logs (logged
- * there as trace_id). Absent outside a span or with tracing off, exactly like the log field.
- */
-export function traceIdField(): { traceId?: string } {
-  const spanContext = trace.getActiveSpan()?.spanContext();
-  return spanContext ? { traceId: spanContext.traceId } : {};
 }
 
 @Catch()
@@ -85,7 +75,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         status: 422,
         detail: ex.message,
         timestamp: new Date().toISOString(),
-        ...traceIdField(),
       };
       response.status(422).type('application/problem+json').json(body);
     } else {
@@ -95,7 +84,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         status: 422,
         detail: 'The request contains one or more validation errors',
         timestamp: new Date().toISOString(),
-        ...traceIdField(),
         errors: [{ field: ex.fieldName, message: ex.message }],
       };
       response.status(422).type('application/problem+json').json(body);
@@ -112,7 +100,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status: 404,
       detail: ex.message,
       timestamp: new Date().toISOString(),
-      ...traceIdField(),
     };
     response.status(404).type('application/problem+json').json(body);
   }
@@ -129,7 +116,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status: 503,
       detail: USER_DIRECTORY_UNAVAILABLE_DETAIL,
       timestamp: new Date().toISOString(),
-      ...traceIdField(),
     };
     response
       .status(503)
@@ -146,7 +132,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status: 400,
       detail: 'Invalid request format',
       timestamp: new Date().toISOString(),
-      ...traceIdField(),
     };
     response.status(400).type('application/problem+json').json(body);
   }
@@ -159,7 +144,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status,
       detail: ex.message,
       timestamp: new Date().toISOString(),
-      ...traceIdField(),
     };
     response.status(status).type('application/problem+json').json(body);
   }
@@ -174,7 +158,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status: 500,
       detail: GENERAL_ERROR_DETAIL,
       timestamp: new Date().toISOString(),
-      ...traceIdField(),
     };
     response.status(500).type('application/problem+json').json(body);
   }

@@ -1,5 +1,3 @@
-// Must stay the first import: it patches http/express/pg/undici before they load (no-op unless OTel is on).
-import './tracing';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
