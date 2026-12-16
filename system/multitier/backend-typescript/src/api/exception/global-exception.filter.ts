@@ -26,24 +26,10 @@ const GENERAL_ERROR_DETAIL =
 // The JSONPlaceholder failure details (URL, status, body) are logged server-side only.
 const USER_DIRECTORY_UNAVAILABLE_DETAIL =
   "User information can't be retrieved right now";
-// The JSONPlaceholder circuit breaker's default half-open delay (EXTERNAL_BREAKER_HALF_OPEN_AFTER_MS).
-export const DEFAULT_BREAKER_HALF_OPEN_AFTER_MS = 10_000;
-
-/** Retry-After in whole seconds, rounded up and never 0: the header has no finer unit. */
-export function retryAfterSecondsFrom(halfOpenAfterMs: number): string {
-  return String(Math.max(1, Math.ceil(halfOpenAfterMs / 1000)));
-}
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
-
-  /** @param retryAfterSeconds sent as Retry-After on a 503: how long the JSONPlaceholder circuit breaker stays open. */
-  constructor(
-    private readonly retryAfterSeconds: string = retryAfterSecondsFrom(
-      DEFAULT_BREAKER_HALF_OPEN_AFTER_MS,
-    ),
-  ) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
@@ -119,7 +105,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     };
     response
       .status(503)
-      .set('Retry-After', this.retryAfterSeconds)
       .type('application/problem+json')
       .json(body);
   }
