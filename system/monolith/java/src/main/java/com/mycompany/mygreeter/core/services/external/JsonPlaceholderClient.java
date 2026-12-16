@@ -3,7 +3,6 @@ package com.mycompany.mygreeter.core.services.external;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mycompany.mygreeter.core.dtos.external.JsonPlaceholderUserResponse;
 import com.mycompany.mygreeter.core.exceptions.JsonPlaceholderUnavailableException;
-import io.micrometer.observation.ObservationRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -16,15 +15,11 @@ public class JsonPlaceholderClient {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final String baseUrl;
-    // Gives the outbound call a client span and a W3C traceparent header.
-    private final ObservationRegistry observationRegistry;
     private final GatewayHttpClient http;
 
     public JsonPlaceholderClient(@Value("${jsonplaceholder.url}") String baseUrl,
-                                 ObservationRegistry observationRegistry,
                                  ResilienceSettings resilience) {
         this.baseUrl = baseUrl;
-        this.observationRegistry = observationRegistry;
         this.http = new GatewayHttpClient("jsonplaceholder", resilience);
     }
 
@@ -33,7 +28,7 @@ public class JsonPlaceholderClient {
         var url = baseUrl + "/users/" + userId;
 
         try {
-            var response = http.get(url, observationRegistry);
+            var response = http.get(url);
 
             if (response.statusCode() == 404) {
                 return Optional.empty();

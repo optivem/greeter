@@ -7,9 +7,6 @@ import io.github.resilience4j.core.IntervalFunction;
 import io.github.resilience4j.core.functions.CheckedSupplier;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryConfig;
-import io.micrometer.core.instrument.Metrics;
-import io.micrometer.java11.instrument.binder.jdk.MicrometerHttpClient;
-import io.micrometer.observation.ObservationRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -83,19 +80,13 @@ public final class GatewayHttpClient {
                 "Circuit breaker for {} moved {}", name, event.getStateTransition()));
     }
 
-    // The registry gives every attempt its own client span and a W3C traceparent header. Wrapping is
-    // per call and cheap: the instrumented client delegates to the pooled one.
-    public HttpResponse<String> get(String url, ObservationRegistry observationRegistry)
-            throws IOException, InterruptedException {
-        return get(url, observationRegistry, HttpResponse.BodyHandlers.ofString());
+    public HttpResponse<String> get(String url) throws IOException, InterruptedException {
+        return get(url, HttpResponse.BodyHandlers.ofString());
     }
 
     // The same guarded GET for a body that is not text, such as an image.
-    public <T> HttpResponse<T> get(String url, ObservationRegistry observationRegistry,
-            HttpResponse.BodyHandler<T> bodyHandler) throws IOException, InterruptedException {
-        var client = MicrometerHttpClient.instrumentationBuilder(httpClient, Metrics.globalRegistry)
-                .observationRegistry(observationRegistry)
-                .build();
+    public <T> HttpResponse<T> get(String url, HttpResponse.BodyHandler<T> bodyHandler)
+            throws IOException, InterruptedException {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .timeout(readTimeout)
@@ -103,7 +94,7 @@ public final class GatewayHttpClient {
                 .build();
 
         CheckedSupplier<HttpResponse<T>> attempt = () -> {
-            var response = client.send(request, bodyHandler);
+            var response = httpClient.send(request, bodyHandler);
             if (response.statusCode() >= 500) {
                 throw new ServerErrorResponse(response);
             }
