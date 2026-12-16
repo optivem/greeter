@@ -20,8 +20,8 @@ title: Greet User
     - The system rejects the request (HTTP 422) with the message "The request contains one or more validation errors" and the field error "User id must be a positive integer". The use case ends.
 - 3a. JSONPlaceholder has no user with that id:
     - The system rejects the request (HTTP 404) with the message "User with id <id> does not exist". The use case ends.
-- 3b. JSONPlaceholder is down, or too slow to answer within the outbound timeout and retries:
-    - The system fails fast (HTTP 503) with the message "User information can't be retrieved right now". It never guesses a name. The use case ends ([BR-4](business-rules.md)).
+- 3b. JSONPlaceholder fails or times out:
+    - The system answers 503 with the message "User information can't be retrieved right now". It never guesses a name. The use case ends ([BR-4](business-rules.md)).
 
 ## Dependencies
 
