@@ -30,6 +30,7 @@ services:
       - POSTGRES_DB_NAME=app
       - POSTGRES_DB_USER=app
       - POSTGRES_DB_PASSWORD=app
+      - SPRING_JPA_SHOW_SQL=true
       - ALLOWED_ORIGINS=http://localhost:3112,http://frontend:3000
       - JSONPLACEHOLDER_API_URL=http://external-system-stubs:8080/jsonplaceholder
     depends_on:
