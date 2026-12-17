@@ -7,7 +7,4 @@ public interface IGivenJsonPlaceholder : IGivenStep
 {
     /// <summary>Every call fails with 503.</summary>
     IGivenJsonPlaceholder Unavailable();
-
-    /// <summary>Every call answers only after the system's outbound timeout.</summary>
-    IGivenJsonPlaceholder Slow();
 }

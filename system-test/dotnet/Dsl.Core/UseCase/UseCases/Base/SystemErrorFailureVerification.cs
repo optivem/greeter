@@ -17,19 +17,6 @@ public class SystemErrorFailureVerification : ErrorVerification<SystemError>
         return this;
     }
 
-    /// <summary>
-    /// The call failed as 503 Service Unavailable and explained itself as problem+json. Only the API channel sees HTTP.
-    /// </summary>
-    public SystemErrorFailureVerification ServiceUnavailable()
-    {
-        var error = Response;
-        error.HttpStatus.ShouldBe(503,
-            $"Expected HTTP status 503, but got: {error.HttpStatus} (the UI channel has no HTTP status; run this on the API channel)");
-        error.ContentType.ShouldBe("application/problem+json",
-            $"Expected Content-Type application/problem+json, but got: '{error.ContentType}'");
-        return this;
-    }
-
     public SystemErrorFailureVerification FieldErrorMessage(string expectedField, string expectedMessage)
     {
         var expandedExpectedField = Context.ExpandAliases(expectedField);

@@ -16,12 +16,6 @@ export class GivenJsonPlaceholder {
     return this;
   }
 
-  /** Every call answers only after the system's outbound timeout. */
-  slow(): this {
-    this.ctx.jsonPlaceholderSlow = true;
-    return this;
-  }
-
   and(): GivenStage {
     return this.stage;
   }

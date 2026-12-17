@@ -84,8 +84,6 @@ public class DefaultGivensTest
 
         public Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsUnavailableAsync() => Ok();
 
-        public Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsSlowAsync() => Ok();
-
         private static Task<Result<VoidValue, JsonPlaceholderErrorResponse>> Ok() =>
             Task.FromResult(Result<VoidValue, JsonPlaceholderErrorResponse>.Success(VoidValue.Empty));
 

@@ -15,7 +15,6 @@ export class ScenarioContext {
   /** When set, every JSONPlaceholder call fails, whatever users are staged. */
   jsonPlaceholderUnavailable = false;
   /** When set, every JSONPlaceholder call answers only after the system's outbound timeout. */
-  jsonPlaceholderSlow = false;
 
   constructor(private readonly onExecuted?: () => void) {}
 

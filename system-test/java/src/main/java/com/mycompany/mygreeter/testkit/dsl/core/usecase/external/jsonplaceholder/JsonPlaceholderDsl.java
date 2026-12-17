@@ -5,7 +5,6 @@ import com.mycompany.mygreeter.testkit.driver.port.external.jsonplaceholder.Json
 import com.mycompany.mygreeter.testkit.dsl.core.shared.UseCaseContext;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.jsonplaceholder.usecases.GetUser;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.jsonplaceholder.usecases.GoToJsonPlaceholder;
-import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.jsonplaceholder.usecases.ReturnsSlow;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.jsonplaceholder.usecases.ReturnsUnavailable;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.jsonplaceholder.usecases.ReturnsUser;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.external.jsonplaceholder.usecases.ReturnsUserNotFound;
@@ -42,9 +41,5 @@ public class JsonPlaceholderDsl implements AutoCloseable {
 
     public ReturnsUnavailable returnsUnavailable() {
         return new ReturnsUnavailable(driver, context);
-    }
-
-    public ReturnsSlow returnsSlow() {
-        return new ReturnsSlow(driver, context);
     }
 }

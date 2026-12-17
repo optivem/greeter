@@ -12,9 +12,6 @@ public class JsonPlaceholderStubClient : BaseJsonPlaceholderClient
     private const string StubUsersEndpoint = "/jsonplaceholder/users";
     private const string StubApiPattern = "/jsonplaceholder/users/.*";
     private const string UnavailableMessage = "JSONPlaceholder is unavailable";
-    // Far past the system's 2s outbound read timeout, so every attempt times out; also longer than all
-    // retries together take, so a system without a timeout would be caught by a fail-fast assertion.
-    private const int SlowResponseDelayMilliseconds = 20_000;
 
     private readonly JsonWireMockClient _wireMockClient;
 
@@ -48,11 +45,6 @@ public class JsonPlaceholderStubClient : BaseJsonPlaceholderClient
     /// </summary>
     public Task<Result<VoidValue, ExtJsonPlaceholderErrorResponse>> ConfigureUnavailableAsync()
         => _wireMockClient.StubGetMatchingWithBodyAsync(StubApiPattern, HttpStatus.ServiceUnavailable, ExtJsonPlaceholderErrorResponse.From(UnavailableMessage))
-            .MapErrorAsync(ExtJsonPlaceholderErrorResponse.From);
-
-    /// <summary>Every user call answers only after a delay past the system's timeout, outranking any user stubs.</summary>
-    public Task<Result<VoidValue, ExtJsonPlaceholderErrorResponse>> ConfigureSlowAsync()
-        => _wireMockClient.StubGetMatchingAsync(StubApiPattern, HttpStatus.Ok, SlowResponseDelayMilliseconds)
             .MapErrorAsync(ExtJsonPlaceholderErrorResponse.From);
 
     public Task RemoveStubsAsync() => _wireMockClient.RemoveStubsAsync();

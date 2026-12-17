@@ -36,10 +36,6 @@ export class JsonPlaceholderStubDriver implements JsonPlaceholderDriver {
     return this.client.configureUnavailable();
   }
 
-  returnsSlow(): Outcome {
-    return this.client.configureSlow();
-  }
-
   async close(): Promise<void> {
     await this.client.close();
   }

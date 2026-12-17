@@ -12,11 +12,6 @@ public class JsonPlaceholderStubClient extends BaseJsonPlaceholderClient {
     private static final String STUB_API_PATTERN = "/jsonplaceholder/users/.*";
     private static final int OUTAGE_PRIORITY = 1;
     private static final String UNAVAILABLE_MESSAGE = "JSONPlaceholder is unavailable";
-    /**
-     * Far past the system's 2s outbound read timeout, so every attempt times out; also longer than all
-     * retries together take, so a system without a timeout would be caught by a fail-fast assertion.
-     */
-    private static final int SLOW_RESPONSE_DELAY_MILLISECONDS = 20_000;
 
     private final JsonWireMockClient wireMockClient;
 
@@ -48,12 +43,6 @@ public class JsonPlaceholderStubClient extends BaseJsonPlaceholderClient {
     public Result<Void, ExtJsonPlaceholderErrorResponse> configureUnavailable() {
         return wireMockClient.stubGetMatchingWithBody(STUB_API_PATTERN, HttpStatus.SERVICE_UNAVAILABLE, OUTAGE_PRIORITY,
                         new ExtJsonPlaceholderErrorResponse(UNAVAILABLE_MESSAGE))
-                .mapError(ExtJsonPlaceholderErrorResponse::new);
-    }
-
-    /** Every user call answers only after a delay past the system's timeout, outranking any user stubs. */
-    public Result<Void, ExtJsonPlaceholderErrorResponse> configureSlow() {
-        return wireMockClient.stubGetMatchingWithDelay(STUB_API_PATTERN, HttpStatus.OK, SLOW_RESPONSE_DELAY_MILLISECONDS, OUTAGE_PRIORITY)
                 .mapError(ExtJsonPlaceholderErrorResponse::new);
     }
 

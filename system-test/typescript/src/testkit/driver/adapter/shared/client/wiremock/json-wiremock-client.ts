@@ -47,14 +47,13 @@ export class JsonWireMockClient {
   /**
    * Stubs every GET whose path matches `urlPathPattern` with a bodyless `statusCode`, at priority 1 so
    * it outranks the default-priority (5) stubs this client registers. Used to take a whole external
-   * system down, or with `fixedDelayMilliseconds` to make it slow, so the system's outbound timeout is
-   * what ends the call.
+   * system down.
    */
-  async stubGetMatching(urlPathPattern: string, statusCode: number, fixedDelayMilliseconds = 0): Promise<void> {
+  async stubGetMatching(urlPathPattern: string, statusCode: number): Promise<void> {
     const id = await this.registerMapping(`GET ${urlPathPattern}`, {
       priority: OUTAGE_PRIORITY,
       request: { method: 'GET', urlPathPattern },
-      response: fixedDelayMilliseconds > 0 ? { status: statusCode, fixedDelayMilliseconds } : { status: statusCode },
+      response: { status: statusCode },
     });
     this.matchingStubIds.set(urlPathPattern, [...(this.matchingStubIds.get(urlPathPattern) ?? []), id]);
   }

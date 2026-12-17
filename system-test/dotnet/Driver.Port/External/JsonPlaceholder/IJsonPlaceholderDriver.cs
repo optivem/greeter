@@ -17,6 +17,4 @@ public interface IJsonPlaceholderDriver : IDisposable, IAsyncDisposable
     /// <summary>Makes every JSONPlaceholder call fail with 503, whatever users are staged. Stub only.</summary>
     Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsUnavailableAsync();
 
-    /// <summary>Makes every JSONPlaceholder call answer only after the system's outbound timeout. Stub only.</summary>
-    Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsSlowAsync();
 }

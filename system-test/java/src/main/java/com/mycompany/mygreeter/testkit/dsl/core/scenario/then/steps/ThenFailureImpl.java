@@ -10,8 +10,6 @@ import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenFailure;
 
 import java.time.Duration;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 public class ThenFailureImpl<R, V extends ResponseVerification<R>>
         extends BaseThenStep<Void, VoidVerification> implements ThenFailure {
     private final ErrorVerification failureVerification;
@@ -36,21 +34,6 @@ public class ThenFailureImpl<R, V extends ResponseVerification<R>>
     @Override
     public ThenFailureImpl<R, V> fieldErrorMessage(String expectedField, String expectedMessage) {
         failureVerification.fieldErrorMessage(expectedField, expectedMessage);
-        return this;
-    }
-
-    @Override
-    public ThenFailureImpl<R, V> serviceUnavailable() {
-        failureVerification.serviceUnavailable();
-        return this;
-    }
-
-    /** The failure came back within {@code seconds}: the system gave up on its own instead of hanging. */
-    @Override
-    public ThenFailureImpl<R, V> failedWithinSeconds(int seconds) {
-        assertThat(elapsed)
-                .withFailMessage("Expected the call to fail within %ds, but it took %dms", seconds, elapsed.toMillis())
-                .isLessThanOrEqualTo(Duration.ofSeconds(seconds));
         return this;
     }
 

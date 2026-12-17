@@ -6,8 +6,6 @@ import type { ExtGetUserResponse } from './dtos/ExtGetUserResponse.js';
 
 const USERS_PATH = '/jsonplaceholder/users';
 const OUTAGE_PATTERN = `${USERS_PATH}/.*`;
-// Longer than the system's outbound timeout, so the timeout is what ends the call.
-const SLOW_DELAY_MS = 20_000;
 
 export class JsonPlaceholderStubClient {
   private readonly wireMock: JsonWireMockClient;
@@ -45,11 +43,6 @@ export class JsonPlaceholderStubClient {
 
   async configureUnavailable(): Promise<Result<void, JsonPlaceholderErrorResponse>> {
     await this.wireMock.stubGetMatchingWithBody(OUTAGE_PATTERN, 503, { message: 'JSONPlaceholder is unavailable' });
-    return success(undefined);
-  }
-
-  async configureSlow(): Promise<Result<void, JsonPlaceholderErrorResponse>> {
-    await this.wireMock.stubGetMatching(OUTAGE_PATTERN, 200, SLOW_DELAY_MS);
     return success(undefined);
   }
 

@@ -46,19 +46,4 @@ public class ErrorVerification extends ResponseVerification<SystemError> {
 
         return this;
     }
-
-    /**
-     * The call failed as 503 Service Unavailable and explained itself as problem+json. Only the API channel sees HTTP.
-     */
-    public ErrorVerification serviceUnavailable() {
-        var error = getResponse();
-        assertThat(error.getHttpStatus())
-                .withFailMessage("Expected HTTP status 503, but got: %s (the UI channel has no HTTP status; run this on the API channel)", error.getHttpStatus())
-                .isEqualTo(503);
-        assertThat(error.getContentType())
-                .withFailMessage("Expected Content-Type application/problem+json, but got: '%s'", error.getContentType())
-                .isNotNull()
-                .startsWith("application/problem+json");
-        return this;
-    }
 }

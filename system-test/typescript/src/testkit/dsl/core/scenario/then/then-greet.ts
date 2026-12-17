@@ -133,21 +133,6 @@ export class ThenGreetFailure implements PromiseLike<void> {
     return this;
   }
 
-  serviceUnavailable(): this {
-    this.stage._addErrorAssertion((error) => {
-      expect(error.status, 'Expected HTTP status 503 (the UI channel has no HTTP status; run this on the API channel)').toBe(503);
-      expect(error.contentType, 'Expected Content-Type application/problem+json').toMatch(/^application\/problem\+json/);
-    });
-    return this;
-  }
-
-  failedWithinSeconds(seconds: number): this {
-    this.stage._addErrorAssertion((_error, _useCaseContext, elapsedMs) => {
-      expect(elapsedMs, `Expected the call to fail within ${seconds}s, but it took ${Math.round(elapsedMs)}ms`).toBeLessThanOrEqual(seconds * 1000);
-    });
-    return this;
-  }
-
   then<TResult1 = void, TResult2 = never>(
     onfulfilled?: OnFulfilled<TResult1>,
     onrejected?: OnRejected<TResult2>,

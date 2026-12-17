@@ -5,7 +5,6 @@ import { GetUser } from './usecases/GetUser.js';
 import { ReturnsUser } from './usecases/ReturnsUser.js';
 import { ReturnsUserNotFound } from './usecases/ReturnsUserNotFound.js';
 import { ReturnsUnavailable } from './usecases/ReturnsUnavailable.js';
-import { ReturnsSlow } from './usecases/ReturnsSlow.js';
 
 export class JsonPlaceholderDsl {
   constructor(
@@ -31,10 +30,6 @@ export class JsonPlaceholderDsl {
 
   returnsUnavailable(): ReturnsUnavailable {
     return new ReturnsUnavailable(this.driver, this.context);
-  }
-
-  returnsSlow(): ReturnsSlow {
-    return new ReturnsSlow(this.driver, this.context);
   }
 
   async close(): Promise<void> {

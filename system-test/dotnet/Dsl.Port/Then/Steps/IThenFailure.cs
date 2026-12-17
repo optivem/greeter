@@ -8,10 +8,6 @@ public interface IThenFailure
 
     IThenFailure FieldErrorMessage(string expectedField, string expectedMessage);
 
-    IThenFailure ServiceUnavailable();
-
-    IThenFailure FailedWithinSeconds(int seconds);
-
     IThenFailureAnd And();
 
     TaskAwaiter GetAwaiter();

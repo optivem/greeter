@@ -14,7 +14,5 @@ export interface JsonPlaceholderDriver {
   returnsUserNotFound(request: ReturnsUserNotFoundRequest): Promise<Result<void, JsonPlaceholderErrorResponse>>;
   /** Stub: every call fails with a 503. Real: not possible. */
   returnsUnavailable(): Promise<Result<void, JsonPlaceholderErrorResponse>>;
-  /** Stub: every call answers only after the system's outbound timeout. Real: not possible. */
-  returnsSlow(): Promise<Result<void, JsonPlaceholderErrorResponse>>;
   close(): Promise<void>;
 }

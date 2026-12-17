@@ -22,5 +22,4 @@ public interface JsonPlaceholderDriver extends AutoCloseable {
     Result<Void, JsonPlaceholderErrorResponse> returnsUnavailable();
 
     /** Makes every JSONPlaceholder call answer only after the system's outbound timeout. Stub only. */
-    Result<Void, JsonPlaceholderErrorResponse> returnsSlow();
 }

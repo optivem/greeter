@@ -6,8 +6,4 @@ public interface ThenFailure extends ThenStep<ThenFailure> {
     ThenFailure errorMessage(String expectedMessage);
 
     ThenFailure fieldErrorMessage(String expectedField, String expectedMessage);
-
-    ThenFailure serviceUnavailable();
-
-    ThenFailure failedWithinSeconds(int seconds);
 }

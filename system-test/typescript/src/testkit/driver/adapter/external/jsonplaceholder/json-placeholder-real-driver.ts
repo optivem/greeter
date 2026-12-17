@@ -37,10 +37,6 @@ export class JsonPlaceholderRealDriver implements JsonPlaceholderDriver {
     return Promise.resolve(failure({ message: 'The real JSONPlaceholder cannot be made unavailable' }));
   }
 
-  returnsSlow(): Outcome {
-    return Promise.resolve(failure({ message: 'The real JSONPlaceholder cannot be made slow' }));
-  }
-
   close(): Promise<void> {
     return Promise.resolve();
   }

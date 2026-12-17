@@ -33,7 +33,4 @@ export async function arrangeGiven(app: AppContext, ctx: ScenarioContext, option
   if (ctx.jsonPlaceholderUnavailable) {
     succeeded('Making JSONPlaceholder unavailable', await driver.returnsUnavailable());
   }
-  if (ctx.jsonPlaceholderSlow) {
-    succeeded('Making JSONPlaceholder slow', await driver.returnsSlow());
-  }
 }

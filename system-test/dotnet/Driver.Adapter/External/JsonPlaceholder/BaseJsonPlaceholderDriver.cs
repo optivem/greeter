@@ -51,8 +51,6 @@ public abstract class BaseJsonPlaceholderDriver<TClient> : IJsonPlaceholderDrive
 
     public abstract Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsUnavailableAsync();
 
-    public abstract Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsSlowAsync();
-
     protected static GetUserResponse MapResponse(ExtGetUserResponse response)
         => new() { UserId = response.Id?.ToString(), Name = response.Name };
 

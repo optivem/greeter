@@ -20,7 +20,4 @@ public class JsonPlaceholderRealDriver : BaseJsonPlaceholderDriver<JsonPlacehold
 
     public override Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsUnavailableAsync()
         => throw new NotSupportedException("The real JSONPlaceholder cannot be taken down; run this scenario against the stub only");
-
-    public override Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsSlowAsync()
-        => throw new NotSupportedException("The real JSONPlaceholder cannot be made slow; run this scenario against the stub only");
 }

@@ -46,6 +46,4 @@ public class JsonPlaceholderDsl : IDisposable, IAsyncDisposable
     public ReturnsUserNotFound ReturnsUserNotFound() => new(_driver, _context);
 
     public ReturnsUnavailable ReturnsUnavailable() => new(_driver, _context);
-
-    public ReturnsSlow ReturnsSlow() => new(_driver, _context);
 }

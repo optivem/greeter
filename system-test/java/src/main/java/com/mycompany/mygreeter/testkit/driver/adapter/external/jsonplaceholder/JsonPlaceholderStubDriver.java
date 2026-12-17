@@ -45,10 +45,4 @@ public class JsonPlaceholderStubDriver extends BaseJsonPlaceholderDriver<JsonPla
         return client.configureUnavailable()
                 .mapError(BaseJsonPlaceholderDriver::toError);
     }
-
-    @Override
-    public Result<Void, JsonPlaceholderErrorResponse> returnsSlow() {
-        return client.configureSlow()
-                .mapError(BaseJsonPlaceholderDriver::toError);
-    }
 }

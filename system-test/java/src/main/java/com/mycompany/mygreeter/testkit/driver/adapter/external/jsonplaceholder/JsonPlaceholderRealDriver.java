@@ -27,9 +27,4 @@ public class JsonPlaceholderRealDriver extends BaseJsonPlaceholderDriver<JsonPla
     public Result<Void, JsonPlaceholderErrorResponse> returnsUnavailable() {
         throw new UnsupportedOperationException("The real JSONPlaceholder cannot be taken down; run this scenario against the stub only");
     }
-
-    @Override
-    public Result<Void, JsonPlaceholderErrorResponse> returnsSlow() {
-        throw new UnsupportedOperationException("The real JSONPlaceholder cannot be made slow; run this scenario against the stub only");
-    }
 }

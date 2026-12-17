@@ -38,9 +38,4 @@ public class JsonPlaceholderStubDriver : BaseJsonPlaceholderDriver<JsonPlacehold
     {
         return Client.ConfigureUnavailableAsync().MapErrorAsync(MapError);
     }
-
-    public override Task<Result<VoidValue, JsonPlaceholderErrorResponse>> ReturnsSlowAsync()
-    {
-        return Client.ConfigureSlowAsync().MapErrorAsync(MapError);
-    }
 }
