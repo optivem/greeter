@@ -18,12 +18,11 @@ import java.util.Optional;
 public class JsonPlaceholderClient {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-    // Plain timeouts, so a slow JSONPlaceholder cannot hang a request.
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(1);
-    private static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
+    // Plain request timeout (connecting included), so a slow JSONPlaceholder cannot hang a request.
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
 
     private final String baseUrl;
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
+    private final HttpClient http = HttpClient.newHttpClient();
 
     public JsonPlaceholderClient(@Value("${jsonplaceholder.url}") String baseUrl) {
         this.baseUrl = baseUrl;
@@ -34,7 +33,7 @@ public class JsonPlaceholderClient {
         var url = baseUrl + "/users/" + userId;
 
         try {
-            var request = HttpRequest.newBuilder().uri(URI.create(url)).timeout(READ_TIMEOUT).GET().build();
+            var request = HttpRequest.newBuilder().uri(URI.create(url)).timeout(REQUEST_TIMEOUT).GET().build();
             var response = http.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() == 404) {
