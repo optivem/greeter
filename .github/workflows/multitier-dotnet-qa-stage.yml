@@ -34,3 +34,5 @@ jobs:
       test-language: dotnet
       images: '{"frontend":"multitier-frontend-react","backend":"multitier-backend-dotnet"}'
       version: ${{ inputs.version }}
+      # `gh optivem cloud domains` sets this once the domain mapping is ready.
+      domain: ${{ vars.QA_DOMAIN }}
