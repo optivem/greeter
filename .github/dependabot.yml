@@ -11,9 +11,9 @@
 # version). The npm projects pin exact versions (`save-exact=true` in each `.npmrc`) with a
 # committed lockfile, so every bump arrives as a PR here instead of floating on `npm install`.
 #
-# Not covered on purpose: the docker/**/docker-compose*.yml files. Their image pins are repeated
-# across 24 files that compose-drift.yml keeps identical, and Dependabot would bump them one
-# directory at a time.
+# Compose: the shared services (postgres, flyway, wiremock) are declared once in
+# docker/shared/compose.yml, which every docker/**/docker-compose*.yml file includes, so one PR bumps
+# them for all 24 stacks.
 version: 2
 
 updates:
@@ -87,6 +87,18 @@ updates:
     open-pull-requests-limit: 5
     groups:
       docker-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker-compose
+    directories:
+      - /docker/shared
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      docker-compose-minor-patch:
         patterns: ["*"]
         update-types: [minor, patch]
 

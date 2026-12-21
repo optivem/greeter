@@ -1,0 +1,53 @@
+# The services every MyGreeter stack shares, declared once: each docker/<language>/<architecture>/
+# docker-compose.*.yml file `include:`s this file and adds only what differs per stack (the
+# WireMock host port). Relative paths here resolve from docker/shared/. Dependabot's
+# docker-compose ecosystem bumps the image tags in this file.
+
+services:
+
+  db-migrate:
+    image: flyway/flyway:13.12.2-alpine
+    command: -url=jdbc:postgresql://postgres:5432/app -user=app -password=app -locations=filesystem:/migrations migrate
+    environment:
+      FLYWAY_CLEAN_DISABLED: "true"
+    volumes:
+      - ../../system/db/migrations:/migrations:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB_NAME:-app}
+      - POSTGRES_USER=${POSTGRES_DB_USER:-app}
+      - POSTGRES_PASSWORD=${POSTGRES_DB_PASSWORD:-app}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_DB_USER:-app} -d ${POSTGRES_DB_NAME:-app}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  # Not started on its own (the template profile is never enabled): the stub stacks run it as
+  # external-system-stubs, through `extends`, with their own host port.
+  wiremock:
+    image: wiremock/wiremock:3.13.2-3
+    profiles: [template]
+    volumes:
+      - ../../external-systems/stubs:/home/wiremock
+    command: --verbose --global-response-templating --max-request-journal-entries 1000
+    networks:
+      - app-network
+
+volumes:
+  postgres-data:
+
+networks:
+  app-network:
+    driver: bridge

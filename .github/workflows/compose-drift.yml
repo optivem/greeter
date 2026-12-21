@@ -1,20 +1,20 @@
 name: compose-drift
 
-# Asserts the `db-migrate` Flyway sidecar service is byte-identical across all
-# 24 docker-compose files. The block is duplicated (per decision #6 of
-# `plans/20260513-1530-shop-canonical-db-schema-via-migrations.md` in the
-# gh-optivem repo) so the scaffolder stays a simple `cp`; this check is the
-# enforcement that the duplicates do not drift.
+# The shared services (postgres, the `db-migrate` Flyway sidecar, and the wiremock image) are
+# declared once in docker/shared/compose.yml. This check asserts that each of the 24
+# docker-compose files includes it and does not declare its own copy.
 
 on:
   pull_request:
     paths:
       - 'docker/**/docker-compose.*.yml'
+      - 'docker/shared/compose.yml'
       - '.github/workflows/compose-drift.yml'
   push:
     branches: [main]
     paths:
       - 'docker/**/docker-compose.*.yml'
+      - 'docker/shared/compose.yml'
       - '.github/workflows/compose-drift.yml'
 
 permissions:
@@ -25,39 +25,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  db-migrate-block:
+  shared-include:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
 
-      - name: Assert db-migrate service is identical across compose files
+      - name: Assert every compose file includes the shared services and has no copy of them
         run: |
           set -euo pipefail
           mapfile -t COMPOSE_FILES < <(find docker -type f -name 'docker-compose.*.yml' | sort)
-          echo "Comparing ${#COMPOSE_FILES[@]} compose files."
+          echo "Checking ${#COMPOSE_FILES[@]} compose files."
           if [ "${#COMPOSE_FILES[@]}" -ne 24 ]; then
             echo "::error::Expected 24 compose files, found ${#COMPOSE_FILES[@]}."
             exit 1
           fi
-          # Normalise each file's db-migrate block to canonical YAML, hash it,
-          # then assert there's exactly one unique hash across all files.
-          UNIQUE_HASHES=$(
-            for f in "${COMPOSE_FILES[@]}"; do
-              yq -o=yaml '.services.db-migrate' "$f" | sha256sum | awk '{print $1}'
-            done | sort -u
-          )
-          UNIQUE_COUNT=$(echo "$UNIQUE_HASHES" | wc -l)
-          if [ "$UNIQUE_COUNT" -ne 1 ]; then
-            echo "::error::db-migrate service block differs across compose files (found $UNIQUE_COUNT distinct variants)."
-            echo "Per-file hashes:"
-            for f in "${COMPOSE_FILES[@]}"; do
-              h=$(yq -o=yaml '.services.db-migrate' "$f" | sha256sum | awk '{print $1}')
-              echo "  $h  $f"
+          SHARED=../../shared/compose.yml
+          status=0
+          for f in "${COMPOSE_FILES[@]}"; do
+            if [ "$(yq '[.include[] | select(. == "'"$SHARED"'")] | length' "$f")" != "1" ]; then
+              echo "::error file=$f::$f does not include $SHARED."
+              status=1
+            fi
+            for svc in postgres db-migrate; do
+              if [ "$(yq '.services | has("'"$svc"'")' "$f")" != "false" ]; then
+                echo "::error file=$f::$f declares $svc, which belongs only in docker/shared/compose.yml."
+                status=1
+              fi
             done
-            echo
-            echo "To inspect a divergence, run:"
-            echo "  diff <(yq -o=yaml .services.db-migrate <FILE_A>) <(yq -o=yaml .services.db-migrate <FILE_B>)"
-            exit 1
+            if [ "$(yq '.services | has("external-system-stubs")' "$f")" == "true" ]; then
+              if [ "$(yq '.services.external-system-stubs.extends.service' "$f")" != "wiremock" ] \
+                || [ "$(yq '.services.external-system-stubs | has("image")' "$f")" != "false" ]; then
+                echo "::error file=$f::external-system-stubs in $f must extend the shared wiremock service without its own image."
+                status=1
+              fi
+            fi
+          done
+          if [ "$status" -eq 0 ]; then
+            echo "All ${#COMPOSE_FILES[@]} compose files include $SHARED and declare no shared service of their own."
           fi
-          echo "All ${#COMPOSE_FILES[@]} compose files share an identical db-migrate block."
+          exit "$status"
