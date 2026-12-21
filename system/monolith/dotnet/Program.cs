@@ -6,6 +6,9 @@ using MyCompany.MyGreeter.Monolith.Core.Services.External;
 using MyCompany.MyGreeter.Monolith.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddInMemoryCollection(Environment.GetEnvironmentVariable("JSONPLACEHOLDER_API_URL") is { Length: > 0 } jsonPlaceholderUrl
+    ? new Dictionary<string, string?> { ["JsonPlaceholder:Url"] = jsonPlaceholderUrl }
+    : new Dictionary<string, string?>());
 
 // Structured JSON logs.
 builder.AddMyGreeterLogging();

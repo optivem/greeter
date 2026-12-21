@@ -16,9 +16,7 @@ public class JsonPlaceholderClient : IJsonPlaceholderClient
     public JsonPlaceholderClient(HttpClient httpClient, IConfiguration configuration)
     {
         _httpClient = httpClient;
-        _baseUrl = (Environment.GetEnvironmentVariable("JSONPLACEHOLDER_API_URL")
-            ?? configuration["JsonPlaceholder:Url"]
-            ?? "https://jsonplaceholder.typicode.com").TrimEnd('/');
+        _baseUrl = configuration["JsonPlaceholder:Url"]!.TrimEnd('/');
     }
 
     public async Task<string?> GetUserNameAsync(string userId)
