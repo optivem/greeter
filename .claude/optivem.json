@@ -1,6 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/optivem/claude-skills/main/config/schema.json",
   "atdd": true,
+  "allowedBranches": [
+    "rehearsal/*",
+    "dependabot/**"
+  ],
   "acceptanceTestPaths": [
     "system-test/java/src/test/java/**/latest/acceptance/**",
     "system-test/dotnet/SystemTests/Latest/AcceptanceTests/**",
