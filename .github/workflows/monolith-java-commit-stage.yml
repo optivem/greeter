@@ -1,3 +1,6 @@
+# Trigger paths: the component, the test kit (system-test/java/**, whose unit and architecture
+# suites this stage runs), the gh-optivem config it reads (GH_OPTIVEM_CONFIG), and the shared
+# local actions it uses.
 name: monolith-java-commit-stage
 
 on:
@@ -6,7 +9,9 @@ on:
     paths:
         - 'system/monolith/java/**'
         - '!system/monolith/java/VERSION'
+        - 'system-test/java/**'
         - '.github/workflows/monolith-java-commit-stage.yml'
+        - 'gh-optivem-monolith-java.yaml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
   pull_request:
@@ -14,7 +19,9 @@ on:
     paths:
         - 'system/monolith/java/**'
         - '!system/monolith/java/VERSION'
+        - 'system-test/java/**'
         - '.github/workflows/monolith-java-commit-stage.yml'
+        - 'gh-optivem-monolith-java.yaml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
   workflow_dispatch:
@@ -63,6 +70,7 @@ jobs:
       packages: write
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      GH_OPTIVEM_CONFIG: gh-optivem-monolith-java.yaml
     outputs:
       image-digest-url: ${{ steps.digest-url.outputs.digest-url }}
     steps:
@@ -79,6 +87,10 @@ jobs:
         uses: optivem/actions/check-sha-on-branch@v1
         with:
           commit-sha: ${{ env.COMMIT_SHA }}
+
+      - name: Note Build Only (not on main)
+        if: steps.check-on-main.outputs.on-branch != 'true'
+        run: 'echo "::notice::This commit is not on main: built and tested; no image is pushed and no release is made."'
 
       # === Compile Code ===
       - name: Setup Java
@@ -109,14 +121,24 @@ jobs:
         with:
           project: system/monolith/java
 
-      # === Run Static Code Analysis ===
-      # `gh optivem sonar` retries a transient failure and, when SonarCloud answers 5xx on every
-      # attempt, warns and passes without analysis; any other failure fails the stage.
       - name: Install gh-optivem CLI extension
         uses: optivem/actions/install-gh-optivem@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      # The test kit's own unit and architecture suites (system-test/java/component-tests.yaml,
+      # the `system-test` component) need no running system, so they gate the commit stage too.
+      - name: Set Up Test Kit
+        shell: bash
+        run: gh optivem component-test setup --component system-test
+
+      - name: Run Test Kit Suites (unit, architecture)
+        shell: bash
+        run: gh optivem component-test run --component system-test --suite unit,architecture
+
+      # === Run Static Code Analysis ===
+      # `gh optivem sonar` retries a transient failure and, when SonarCloud answers 5xx on every
+      # attempt, warns and passes without analysis; any other failure fails the stage.
       - name: Run Code Analysis
         run: gh optivem sonar -c gh-optivem-monolith-java.yaml --project system/monolith/java
 

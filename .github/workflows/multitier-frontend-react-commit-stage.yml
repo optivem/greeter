@@ -7,6 +7,7 @@ on:
         - 'system/multitier/frontend-react/**'
         - '!system/multitier/frontend-react/VERSION'
         - '.github/workflows/multitier-frontend-react-commit-stage.yml'
+        - 'gh-optivem-multitier-typescript.yaml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
   pull_request:
@@ -15,6 +16,7 @@ on:
         - 'system/multitier/frontend-react/**'
         - '!system/multitier/frontend-react/VERSION'
         - '.github/workflows/multitier-frontend-react-commit-stage.yml'
+        - 'gh-optivem-multitier-typescript.yaml'
         - '.github/actions/compile/**'
         - '.github/actions/lint/**'
   workflow_dispatch:
