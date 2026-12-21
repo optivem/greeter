@@ -109,3 +109,43 @@ files:
   - system-test/dotnet/SystemTests/Legacy/Mod10/AcceptanceTests/GreetUserNegativeTest.cs
   - system-test/dotnet/SystemTests/Legacy/Mod10/AcceptanceTests/GreetUserPositiveTest.cs
   - system-test/dotnet/SystemTests/Legacy/Mod11/E2eTests/GreetUserPositiveTest.cs
+  # system-test/java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter/api/client/controllers/GreetingController.java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/adapter/ui/client/pages/GreetingPage.java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/port/dtos/GreetRequest.java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/driver/port/dtos/GreetResponse.java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/scenario/then/steps/ThenGreetingImpl.java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/scenario/when/steps/WhenGreetImpl.java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/usecase/usecases/Greet.java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/core/usecase/usecases/GreetVerification.java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/port/then/steps/ThenGreeting.java
+  - system-test/java/src/main/java/com/mycompany/mygreeter/testkit/dsl/port/when/steps/WhenGreet.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/acceptance/GreetUserNegativeIsolatedTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/acceptance/GreetUserNegativeTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/acceptance/GreetUserPositiveTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/dsl/DefaultGivensTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/latest/e2e/GreetUserPositiveTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod03/e2e/GreetUserNegativeApiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod03/e2e/GreetUserNegativeUiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod03/e2e/GreetUserPositiveApiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod03/e2e/GreetUserPositiveUiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod04/e2e/GreetUserNegativeApiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod04/e2e/GreetUserNegativeUiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod04/e2e/GreetUserPositiveApiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod04/e2e/GreetUserPositiveUiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod05/e2e/GreetUserNegativeApiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod05/e2e/GreetUserNegativeBaseTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod05/e2e/GreetUserNegativeUiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod05/e2e/GreetUserPositiveApiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod05/e2e/GreetUserPositiveBaseTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod05/e2e/GreetUserPositiveUiTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod06/e2e/GreetUserNegativeTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod06/e2e/GreetUserPositiveTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod07/e2e/GreetUserNegativeTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod07/e2e/GreetUserPositiveTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod08/e2e/GreetUserNegativeTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod08/e2e/GreetUserPositiveTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod10/acceptance/GreetUserNegativeIsolatedTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod10/acceptance/GreetUserNegativeTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod10/acceptance/GreetUserPositiveTest.java
+  - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod11/e2e/GreetUserPositiveTest.java
