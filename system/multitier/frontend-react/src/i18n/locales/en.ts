@@ -14,11 +14,13 @@ export const en = {
       unexpected: 'An unexpected error occurred. (Status: {{status}})',
       validation: 'The request contains one or more validation errors',
     },
+    // optivem-sample:begin
     greeting: {
       title: 'MyGreeter',
       userId: 'User Id',
       userIdInvalid: 'User id must be a positive integer',
       greet: 'Greet',
     },
+    // optivem-sample:end
   },
 };

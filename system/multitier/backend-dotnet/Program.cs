@@ -1,14 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using MyCompany.MyGreeter.Backend.Api.Exception;
 using MyCompany.MyGreeter.Backend.Api.Observability;
+// optivem-sample:begin
 using MyCompany.MyGreeter.Backend.Core.Services;
 using MyCompany.MyGreeter.Backend.Core.Services.External;
+// optivem-sample:end
 using MyCompany.MyGreeter.Backend.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+// optivem-sample:begin
 builder.Configuration.AddInMemoryCollection(Environment.GetEnvironmentVariable("JSONPLACEHOLDER_API_URL") is { Length: > 0 } jsonPlaceholderUrl
     ? new Dictionary<string, string?> { ["JsonPlaceholder:Url"] = jsonPlaceholderUrl }
     : new Dictionary<string, string?>());
+// optivem-sample:end
 
 // Structured JSON logs.
 builder.AddMyGreeterLogging();
@@ -62,10 +66,12 @@ var connectionString = $"Host={pgHost};Port={pgPort};Database={pgName};Username=
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
+// optivem-sample:begin
 // Register services
 // Typed HttpClient for JSONPlaceholder with a plain request timeout, so a slow dependency cannot hang a request.
 builder.Services.AddHttpClient<IJsonPlaceholderClient, JsonPlaceholderClient>(client => client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddScoped<GreetingService>();
+// optivem-sample:end
 
 // Register exception handler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

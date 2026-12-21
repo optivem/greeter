@@ -2,10 +2,10 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthController } from './api/controller/health.controller';
-import { GreetingController } from './api/controller/greeting.controller';
-import { GreetingService } from './core/services/greeting.service';
-import { JsonPlaceholderGateway } from './core/services/external/jsonplaceholder.gateway';
+// optivem-sample:begin
+import { GreetingModule } from './greeting.module';
 import { Greeting } from './core/entities/greeting.entity';
+// optivem-sample:end
 
 // Environment values are strings; a port that is not a number fails at startup, not on first connect.
 function parsePort(value: string): number {
@@ -44,15 +44,18 @@ function parsePort(value: string): number {
           database,
           username,
           password,
+          // optivem-sample:begin
           entities: [Greeting],
+          // optivem-sample:end
           synchronize: false,
           logging: configService.get<string>('NODE_ENV') !== 'production',
         };
       },
     }),
-    TypeOrmModule.forFeature([Greeting]),
+    // optivem-sample:begin
+    GreetingModule,
+    // optivem-sample:end
   ],
-  controllers: [HealthController, GreetingController],
-  providers: [GreetingService, JsonPlaceholderGateway],
+  controllers: [HealthController],
 })
 export class AppModule {}

@@ -6,9 +6,11 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
+// optivem-sample:begin
 import { ValidationException } from '../../core/exceptions/validation.exception';
 import { UnknownUserException } from '../../core/exceptions/unknown-user.exception';
 import { JsonPlaceholderUnavailableException } from '../../core/exceptions/jsonplaceholder-unavailable.exception';
+// optivem-sample:end
 
 // Errors go out as {title, status, detail[, errors]} with application/problem+json.
 @Catch()
@@ -18,9 +20,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
 
+    // optivem-sample:begin
     if (exception instanceof UnknownUserException) {
       this.send(response, 404, 'Resource Not Found', exception.message);
-    } else if (exception instanceof ValidationException) {
+      return;
+    }
+    if (exception instanceof ValidationException) {
       if (exception.fieldName === null) {
         this.send(response, 422, 'Validation Error', exception.message);
       } else {
@@ -32,7 +37,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           [{ field: exception.fieldName, message: exception.message }],
         );
       }
-    } else if (exception instanceof JsonPlaceholderUnavailableException) {
+      return;
+    }
+    if (exception instanceof JsonPlaceholderUnavailableException) {
       // The JSONPlaceholder failure details are logged server-side only.
       this.logger.error('JSONPlaceholder unavailable', exception.stack);
       this.send(
@@ -41,10 +48,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         'Service Unavailable',
         "User information can't be retrieved right now",
       );
-    } else if (
-      exception instanceof HttpException &&
-      exception.getStatus() < 500
-    ) {
+      return;
+    }
+    // optivem-sample:end
+    if (exception instanceof HttpException && exception.getStatus() < 500) {
       // Framework errors (unknown route, wrong method, malformed body) keep their status.
       this.send(
         response,
@@ -52,18 +59,18 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         exception.name,
         exception.message,
       );
-    } else {
-      // Logged server-side only: the message can carry internals.
-      const error =
-        exception instanceof Error ? exception : new Error(String(exception));
-      this.logger.error('Unexpected error occurred', error.stack);
-      this.send(
-        response,
-        500,
-        'Internal Server Error',
-        'An unexpected error occurred. Please try again later.',
-      );
+      return;
     }
+    // Logged server-side only: the message can carry internals.
+    const error =
+      exception instanceof Error ? exception : new Error(String(exception));
+    this.logger.error('Unexpected error occurred', error.stack);
+    this.send(
+      response,
+      500,
+      'Internal Server Error',
+      'An unexpected error occurred. Please try again later.',
+    );
   }
 
   private send(

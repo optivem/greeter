@@ -1,8 +1,10 @@
 package com.mycompany.mygreeter.backend.api.exception;
 
+// optivem-sample:begin
 import com.mycompany.mygreeter.backend.core.exceptions.JsonPlaceholderUnavailableException;
 import com.mycompany.mygreeter.backend.core.exceptions.UnknownUserException;
 import com.mycompany.mygreeter.backend.core.exceptions.ValidationException;
+// optivem-sample:end
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -13,8 +15,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.Instant;
+// optivem-sample:begin
 import java.util.List;
 import java.util.Map;
+// optivem-sample:end
 
 /** Maps the three domain exceptions to a plain problem response, and anything else to a generic 500. */
 @RestControllerAdvice
@@ -22,6 +26,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    // optivem-sample:begin
     @ExceptionHandler(ValidationException.class)
     public ResponseEntity<ProblemDetail> handleValidationException(ValidationException ex) {
         var problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "Validation Error", ex.getMessage());
@@ -46,6 +51,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "User information can't be retrieved right now");
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(problem);
     }
+    // optivem-sample:end
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleGeneralException(Exception ex) {

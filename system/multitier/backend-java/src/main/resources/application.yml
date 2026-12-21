@@ -35,7 +35,9 @@ logging:
 allowed:
   origins: ${ALLOWED_ORIGINS:http://localhost:8080}
 
+# optivem-sample:begin
 # JSONPlaceholder (https://jsonplaceholder.typicode.com): the user directory the greeting looks the name up in.
 # Overridable by JSONPLACEHOLDER_API_URL; the stub stacks point it at the WireMock stub's /jsonplaceholder prefix.
 jsonplaceholder:
   url: ${JSONPLACEHOLDER_API_URL:https://jsonplaceholder.typicode.com}
+# optivem-sample:end
