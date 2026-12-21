@@ -5,8 +5,8 @@ using Microsoft.Playwright;
 namespace Driver.Adapter.Ui.Client;
 
 /// <summary>
-/// Shares Chromium browsers across UI tests, the .NET counterpart of Java's BrowserLifecycleExtension
-/// (one browser per worker thread). xUnit async tests do not stay on one thread, so instead of a browser
+/// Shares Chromium browsers across UI tests, shared per process rather than launched per test.
+/// xUnit async tests do not stay on one thread, so instead of a browser
 /// per thread each test rents an idle browser and returns it when it is done; every test still gets its
 /// own isolated browser context. One Playwright driver serves all browsers in the process.
 /// Launching a Playwright driver and Chromium for every test made parallel UI suites stall all at once
