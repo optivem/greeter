@@ -1,18 +1,22 @@
 import { insertGreeting } from './db';
+import { UserNotFoundError, ValidationError } from './errors';
 import { getUserName } from './external';
-
-/** The user JSONPlaceholder has no record of. */
-export const userNotFoundDetail = (userId: string) => `User with id ${userId} does not exist`;
+import { parseUserId } from './validation';
 
 /**
  * Greets the user by the name JSONPlaceholder has for the id, and records the greeting served.
- * Null when JSONPlaceholder has no such user. Throws JsonPlaceholderUnavailableError when it cannot answer.
+ * Throws ValidationError for an invalid id, UserNotFoundError when JSONPlaceholder has no such user,
+ * and JsonPlaceholderUnavailableError when it cannot answer.
  */
-export async function greet(userId: string): Promise<{ message: string } | null> {
-  const name = await getUserName(userId);
-  if (name === null) {
-    return null;
+export async function greet(userId: string): Promise<{ message: string }> {
+  const parsed = parseUserId(userId);
+  if (!parsed.ok) {
+    throw new ValidationError(parsed.errors);
   }
-  await insertGreeting({ userId: Number(userId), userName: name, greetedAt: new Date() });
+  const name = await getUserName(parsed.value);
+  if (name === null) {
+    throw new UserNotFoundError(parsed.value);
+  }
+  await insertGreeting({ userId: Number(parsed.value), userName: name, greetedAt: new Date() });
   return { message: `Hello, ${name}!` };
 }
