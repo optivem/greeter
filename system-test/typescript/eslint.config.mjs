@@ -4,7 +4,7 @@ import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-// Layer boundaries of the test kit (optivem/greeter#221). TypeScript keeps one npm package, so the
+// Layer boundaries of the test kit (optivem/shop#221). TypeScript keeps one npm package, so the
 // directions the .NET projects get from their references (system-test/dotnet/*/*.csproj) are
 // enforced here instead:
 //   channel, common       -> nothing else in the kit (Channel.csproj, Common.csproj)
@@ -21,11 +21,11 @@ import tseslint from 'typescript-eslint';
 // through it targets that layer.
 const layer = (name) => ({
     regex: `^\\.\\.?/(?:.*/)?${name}/`,
-    message: `Layer boundary: this layer must not import from '${name}/' (see the layer map in eslint.config.mjs, optivem/greeter#221).`,
+    message: `Layer boundary: this layer must not import from '${name}/' (see the layer map in eslint.config.mjs, optivem/shop#221).`,
 });
 const testSetup = {
     regex: '^\\.\\.?/(?:.*/)?test-setup\\.js$',
-    message: "Layer boundary: a kit layer must not import 'test-setup', the composition root (see the layer map in eslint.config.mjs, optivem/greeter#221).",
+    message: "Layer boundary: a kit layer must not import 'test-setup', the composition root (see the layer map in eslint.config.mjs, optivem/shop#221).",
 };
 const outsideKit = [layer('tests'), layer('config'), layer('fixtures'), testSetup];
 const restrict = (files, forbidden, ignores = []) => ({

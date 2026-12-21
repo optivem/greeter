@@ -1,6 +1,6 @@
 using Driver.Adapter.Shared.Client.Playwright;
 using Common;
-using Driver.Port;
+using Driver.Port.Shared;
 using Driver.Port.Dtos.Error;
 
 namespace Driver.Adapter.Ui.Client.Pages;

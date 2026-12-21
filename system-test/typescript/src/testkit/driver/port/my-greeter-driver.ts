@@ -1,5 +1,5 @@
 import type { Result } from '../../common/result.js';
-import type { AsyncCloseable } from './async-closeable.js';
+import type { AsyncCloseable } from './shared/async-closeable.js';
 import type { GoToMyGreeterRequest } from './dtos/GoToMyGreeterRequest.js';
 import type { GoToMyGreeterResponse } from './dtos/GoToMyGreeterResponse.js';
 import type { GreetRequest } from './dtos/GreetRequest.js';
