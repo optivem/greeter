@@ -149,3 +149,22 @@ files:
   - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod10/acceptance/GreetUserNegativeTest.java
   - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod10/acceptance/GreetUserPositiveTest.java
   - system-test/java/src/test/java/com/mycompany/mygreeter/systemtest/legacy/mod11/e2e/GreetUserPositiveTest.java
+  # system-test/typescript
+  - system-test/typescript/src/testkit/driver/port/dtos/GreetRequest.ts
+  - system-test/typescript/src/testkit/driver/port/dtos/GreetResponse.ts
+  - system-test/typescript/src/testkit/driver/adapter/api/client/controllers/GreetingController.ts
+  - system-test/typescript/src/testkit/dsl/core/usecase/usecases/Greet.ts
+  - system-test/typescript/src/testkit/dsl/core/usecase/usecases/GreetVerification.ts
+  - system-test/typescript/src/testkit/dsl/core/scenario/then/then-greet.ts
+  - system-test/typescript/src/testkit/dsl/core/scenario/when/
+  - system-test/typescript/tests/latest/acceptance/
+  - system-test/typescript/tests/latest/e2e/
+  - system-test/typescript/tests/legacy/mod03/
+  - system-test/typescript/tests/legacy/mod04/e2e/
+  - system-test/typescript/tests/legacy/mod05/e2e/
+  - system-test/typescript/tests/legacy/mod06/e2e/
+  - system-test/typescript/tests/legacy/mod07/e2e/
+  - system-test/typescript/tests/legacy/mod08/e2e/
+  - system-test/typescript/tests/legacy/mod10/
+  - system-test/typescript/tests/legacy/mod11/e2e/
+  - system-test/typescript/tests/legacy/mod11/base/
