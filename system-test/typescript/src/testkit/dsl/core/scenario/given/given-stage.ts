@@ -1,7 +1,9 @@
 import type { UseCaseContext } from '../../shared/use-case-context.js';
 import type { AppContext } from '../app-context.js';
 import type { ScenarioContext } from '../scenario-context.js';
+// optivem-sample:begin
 import { WhenStage } from '../when/when-stage.js';
+// optivem-sample:end
 import { ThenContractStage } from '../then/then-contract.js';
 import { GivenUser } from './given-user.js';
 import { GivenJsonPlaceholder } from './given-json-placeholder.js';
@@ -28,9 +30,11 @@ export class GivenStage {
     return this;
   }
 
+  // optivem-sample:begin
   when(): WhenStage {
     return new WhenStage(this.app, this.ctx, this.useCaseContext);
   }
+  // optivem-sample:end
 
   then(): ThenContractStage;
   then(...args: unknown[]): ThenContractStage {

@@ -2,8 +2,10 @@ import type { Result } from '../../../common/result.js';
 import { success, failure } from '../../../common/result.js';
 import type { GoToMyGreeterRequest } from '../../port/dtos/GoToMyGreeterRequest.js';
 import type { GoToMyGreeterResponse } from '../../port/dtos/GoToMyGreeterResponse.js';
+// optivem-sample:begin
 import type { GreetRequest } from '../../port/dtos/GreetRequest.js';
 import type { GreetResponse } from '../../port/dtos/GreetResponse.js';
+// optivem-sample:end
 import type { SystemError } from '../../port/dtos/errors/SystemError.js';
 import type { MyGreeterDriver } from '../../port/my-greeter-driver.js';
 import { MyGreeterApiClient } from './client/MyGreeterApiClient.js';
@@ -21,9 +23,11 @@ export class MyGreeterApiDriver implements MyGreeterDriver {
     return failure(result.error);
   }
 
+  // optivem-sample:begin
   greet(request: GreetRequest): Promise<Result<GreetResponse, SystemError>> {
     return this.client.greetings().greet(request.userId);
   }
+  // optivem-sample:end
 
   async close(): Promise<void> {
     // No resources to release: the API client uses fetch per-call.

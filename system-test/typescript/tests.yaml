@@ -56,10 +56,12 @@ setupCommands:
   - name: Install Playwright Browsers
     command: npx --no-install playwright install chromium
 testFilter: --grep '<test>'
+# optivem-sample:begin
 suiteGroups:
   acceptance: [acceptance-parallel-api, acceptance-isolated-api, acceptance-parallel-ui, acceptance-isolated-ui]
   acceptance-api: [acceptance-parallel-api, acceptance-isolated-api]
   acceptance-ui: [acceptance-parallel-ui, acceptance-isolated-ui]
+# optivem-sample:end
 suites:
   - id: smoke-stub
     name: latest - Smoke (stub)
@@ -83,6 +85,7 @@ suites:
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/smoke-real.json
     sampleTest: shouldBeAbleToGoToMyGreeter
+# optivem-sample:begin
   - id: acceptance-parallel-api
     name: latest - Acceptance Parallel (stub) - API
     command: npx --no-install playwright test --pass-with-no-tests --project=acceptance-test --grep-invert '@isolated' tests/latest/acceptance
@@ -129,6 +132,7 @@ suites:
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/isolated-ui.json
     sampleTest: shouldRejectGreetingWhenJsonPlaceholderIsUnavailable
+# optivem-sample:end
   - id: contract-stub
     name: latest - Contract (stub)
     command: npx --no-install playwright test --pass-with-no-tests --project=external-system-contract-test --workers=1 --grep-invert '@isolated' 'tests/latest/contract/.*-stub-.*\.spec\.ts'
@@ -162,6 +166,7 @@ suites:
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/results.json
     sampleTest: shouldBeAbleToGetUser
+# optivem-sample:begin
   - id: e2e-api
     name: latest - E2E (real) - API
     command: npx --no-install playwright test --project=e2e-test tests/latest/e2e
@@ -185,3 +190,4 @@ suites:
     testReportPath: playwright-report/index.html
     testCountPath: playwright-report/e2e-ui.json
     sampleTest: shouldGreetUser
+# optivem-sample:end
