@@ -19,8 +19,16 @@ cd "$root"
 manifest="sample-manifest.yaml"
 token="optivem-sample"
 # A marker line: leading whitespace, the comment opener, the token, the
-# optional comment closer, nothing else.
-marker_re="^[[:space:]]*(//|#|<!--|--|\{/\*)[[:space:]]*${token}:(begin|end)[[:space:]]*(-->|\*/\})?[[:space:]]*$"
+# closer that belongs to that opener (none for //, # and --), nothing else.
+mk="[[:space:]]*${token}:(begin|end)[[:space:]]*"
+marker_re="^[[:space:]]*((//|#|--)${mk}|<!--${mk}-->|\{/\*${mk}\*/\})[[:space:]]*$"
+# Any line that names the token like a marker (`optivem-sample:begin`,
+# `optivem-sample: end`, `optivem-sample:start`, ...). A hit that is not a
+# marker line is an error, unless the token sits inside inline code (`...`),
+# as in the CONTRIBUTING.md table: a near-miss would otherwise be skipped and
+# leave the region unstripped.
+token_re="${token}[[:space:]]*:[[:space:]]*[[:alpha:]]"
+inline_code_re="\`[^\`]*${token}"
 
 problems=0
 report() {
@@ -50,6 +58,9 @@ else
       path="${path%/}"
       if [[ "$path" = /* || "$path" = *..* ]]; then
         report "$manifest:$lineno: path must be relative to the repo root and stay inside it: $path"
+      elif [[ -z "$path" || "$path" = "." || "$path" = ./* || "$path" = .git || "$path" = .git/* || "$path" = "$manifest" ]]; then
+        # remove-sample deletes every manifest path: never the root, .git or the manifest itself.
+        report "$manifest:$lineno: path must name a sample file or folder, not the repo root, .git or the manifest: $path"
       elif [ ! -e "$path" ]; then
         report "$manifest:$lineno: path does not exist: $path"
       else
@@ -78,13 +89,30 @@ marker_files=0
 pairs=0
 while IFS= read -r -d '' file; do
   [ -f "$file" ] || continue
-  matches="$(grep -nIE "$marker_re" "$file" || true)"
+  # grep: 0 match, 1 no match, anything else an error that must not pass.
+  rc=0
+  hits="$(grep -nIE -- "$token_re" "$file")" || rc=$?
+  if [ "$rc" -gt 1 ]; then
+    report "$file:0: could not read the file (grep exit $rc)"
+    continue
+  fi
+  [ -n "$hits" ] || continue
+  matches=""
+  while IFS= read -r hit; do
+    text="${hit#*:}"
+    if [[ "$text" =~ $marker_re ]]; then
+      matches+="$hit"$'\n'
+    elif ! [[ "$text" =~ $inline_code_re ]]; then
+      report "$file:${hit%%:*}: looks like a sample marker but is not one (a marker is alone on its line: see CONTRIBUTING.md)"
+    fi
+  done <<< "$hits"
+  matches="${matches%$'\n'}"
   [ -n "$matches" ] || continue
   marker_files=$((marker_files + 1))
   open_line=0
   while IFS= read -r match; do
     n="${match%%:*}"
-    if [[ "$match" == *"${token}:begin"* ]]; then
+    if [[ "$match" =~ ${token}:begin ]]; then
       if [ "$open_line" -ne 0 ]; then
         report "$file:$n: nested begin marker (the pair opened at line $open_line is not closed)"
       else

@@ -59,7 +59,7 @@ printf '# %s:begin\nx\n# %s:end\n' "$tok" "$tok" > "$d/b.yml"
 printf '<!-- %s:begin -->\nx\n<!-- %s:end -->\n' "$tok" "$tok" > "$d/c.md"
 printf -- '-- %s:begin\nx\n-- %s:end\n' "$tok" "$tok" > "$d/d.sql"
 printf '    {/* %s:begin */}\nx\n    {/* %s:end */}\n' "$tok" "$tok" > "$d/e.tsx"
-printf 'const s = "%s:begin is a marker";\n' "$tok" > "$d/not-a-marker.ts"
+printf 'Docs name it in inline code: `// %s:begin`.\n' "$tok" > "$d/not-a-marker.md"
 expect "good fixture passes" "$d" 0 "2 manifest path(s)" "6 marker pair(s) in 5 file(s)"
 
 # Missing manifest path: names the manifest and its line.
@@ -91,6 +91,17 @@ expect "end without begin fails" "$d" 1 "x.ts:3: end marker without a begin mark
 d="$(fixture nested)"
 printf '%s\n%s\nx\n%s\n%s\n' "$B" "$B" "$E" "$E" > "$d/x.ts"
 expect "nested begin fails" "$d" 1 "x.ts:2: nested begin marker" "x.ts:5: end marker without a begin marker"
+
+# Near-miss markers: the token used like a marker on a line that is not one.
+d="$(fixture near-miss)"
+printf 'foo(); %s\nx\n// %s: end\n// %s:start\n<!-- %s:begin\n' "$B" "$tok" "$tok" "$tok" > "$d/x.ts"
+expect "near-miss markers fail" "$d" 1 "x.ts:1: looks like a sample marker" "x.ts:3: looks like a sample marker" "x.ts:4: looks like a sample marker" "x.ts:5: looks like a sample marker"
+
+# Manifest paths remove-sample must never delete.
+d="$(fixture unsafe-manifest)"
+mkdir -p "$d/.git"
+printf 'files:\n  - .\n  - ./\n  - .git\n  - sample-manifest.yaml\n' > "$d/sample-manifest.yaml"
+expect "unsafe manifest paths fail" "$d" 1 "sample-manifest.yaml:2: path must name a sample file" "sample-manifest.yaml:3: path must name a sample file" "sample-manifest.yaml:4: path must name a sample file" "sample-manifest.yaml:5: path must name a sample file"
 
 # All problems are reported before exiting.
 d="$(fixture many)"
