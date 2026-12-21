@@ -1,5 +1,6 @@
-/* The greeting page and its notification (driver hooks: .notification.success / .error, .error-message, .field-error). */
+/* The page and its notification (driver hooks: .notification.success / .error, .error-message, .field-error). */
 
+/* optivem-sample:begin */
 .greeting {
     max-width: 32rem;
     padding-top: 3rem;
@@ -10,6 +11,7 @@
     gap: 0.75rem;
     margin-bottom: 1rem;
 }
+/* optivem-sample:end */
 
 .notification {
     display: flex;

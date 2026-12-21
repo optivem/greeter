@@ -26,7 +26,7 @@ type RowFixtures<TCase, TName extends string> = [TCase] extends [object]
 
 type RowTestFn<TArgs, TCase, TName extends string> = (args: TArgs & RowFixtures<TCase, TName>) => Promise<void>;
 
-// Optional `details` (for example criteria('UC-001.2')) is applied to every row's
+// Optional `details` (for example criteria('UC-NNN.M')) is applied to every row's
 // test, just as in Playwright's own test(title, details, body).
 export type TestEach<TArgs> = <TCase>(cases: readonly TCase[]) => {
     <TName extends string>(name: TName, fn: RowTestFn<TArgs, TCase, TName>): void;

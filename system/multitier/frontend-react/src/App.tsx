@@ -5,7 +5,7 @@ import { Greeting } from './pages/Greeting';
 // optivem-sample:end
 
 /**
- * Main application component: the single greeting page, public (there is no sign-in).
+ * Main application component: a single page, public (there is no sign-in).
  * Wrapped in ErrorBoundary for graceful error handling; the provider holds the notification state.
  */
 export function App() {

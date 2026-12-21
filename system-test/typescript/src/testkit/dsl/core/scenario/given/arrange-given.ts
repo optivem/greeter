@@ -5,7 +5,7 @@ import type { AppContext } from '../app-context.js';
 import type { ScenarioContext } from '../scenario-context.js';
 
 export interface ArrangeGivenOptions {
-  /** Add the default user when none was declared (a When step needs one to greet; a contract check does not). */
+  /** Add the default user when none was declared (a When step needs one; a contract check does not). */
   withDefaultUser?: boolean;
 }
 

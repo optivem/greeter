@@ -59,8 +59,9 @@ printf '# %s:begin\nx\n# %s:end\n' "$tok" "$tok" > "$d/b.yml"
 printf '<!-- %s:begin -->\nx\n<!-- %s:end -->\n' "$tok" "$tok" > "$d/c.md"
 printf -- '-- %s:begin\nx\n-- %s:end\n' "$tok" "$tok" > "$d/d.sql"
 printf '    {/* %s:begin */}\nx\n    {/* %s:end */}\n' "$tok" "$tok" > "$d/e.tsx"
+printf '/* %s:begin */\n.x {}\n/* %s:end */\n' "$tok" "$tok" > "$d/f.css"
 printf 'Docs name it in inline code: `// %s:begin`.\n' "$tok" > "$d/not-a-marker.md"
-expect "good fixture passes" "$d" 0 "2 manifest path(s)" "6 marker pair(s) in 5 file(s)"
+expect "good fixture passes" "$d" 0 "2 manifest path(s)" "7 marker pair(s) in 6 file(s)"
 
 # Missing manifest path: names the manifest and its line.
 d="$(fixture bad-manifest)"

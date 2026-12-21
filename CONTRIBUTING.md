@@ -109,6 +109,7 @@ A marked region is a begin-marker line, the sample-only lines, and an end-marker
 | `#` | YAML, shell, Dockerfile, `.properties`, `.env` | `# optivem-sample:begin` | `# optivem-sample:end` |
 | `<!-- -->` | Markdown, HTML, XML (`.csproj`, `pom.xml`) | `<!-- optivem-sample:begin -->` | `<!-- optivem-sample:end -->` |
 | `--` | SQL | `-- optivem-sample:begin` | `-- optivem-sample:end` |
+| `/* */` | CSS | `/* optivem-sample:begin */` | `/* optivem-sample:end */` |
 | `{/* */}` | TSX/JSX inside markup | `{/* optivem-sample:begin */}` | `{/* optivem-sample:end */}` |
 
 Rules:
@@ -138,6 +139,10 @@ files:
 ### Check
 
 `bash scripts/check-sample-markers.sh` checks the manifest and the markers of every tracked file: it fails, naming the file and line, when a manifest path doesn't exist, a manifest line is malformed, or a marker pair is unbalanced or nested. Its tests are `bash scripts/tests/check-sample-markers.test.sh`. The `check-sample-markers` workflow runs both on every push to `main` and every pull request.
+
+### Dry-run
+
+`bash scripts/dry-run-sample-removal.sh --build all` does the removal on a scratch copy: it deletes the manifest paths, strips the marked regions, fails on any `greet` or `UC-001` left outside [`scripts/dry-run-sample-removal.allow`](scripts/dry-run-sample-removal.allow) (each allowed pattern or path with its reason), then compiles and lints every build unit and lists each system-test kit's tests. Its tests are `bash scripts/tests/dry-run-sample-removal.test.sh`. The `sample-removal-dry-run` workflow runs it per language on every push to `main` and every pull request.
 
 ## Line endings
 

@@ -16,12 +16,12 @@ fi
 root="$(cd "$root" && pwd)"
 cd "$root"
 
-manifest="sample-manifest.yaml"
-token="optivem-sample"
-# A marker line: leading whitespace, the comment opener, the token, the
-# closer that belongs to that opener (none for //, # and --), nothing else.
-mk="[[:space:]]*${token}:(begin|end)[[:space:]]*"
-marker_re="^[[:space:]]*((//|#|--)${mk}|<!--${mk}-->|\{/\*${mk}\*/\})[[:space:]]*$"
+# The marker syntax and the file list are shared with the dry-run removal.
+# shellcheck source=scripts/sample-markers.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/sample-markers.lib.sh"
+manifest="$sample_manifest"
+token="$sample_token"
+marker_re="$sample_marker_re"
 # Any line that names the token like a marker (`optivem-sample:begin`,
 # `optivem-sample: end`, `optivem-sample:start`, ...). A hit that is not a
 # marker line is an error, unless the token sits inside inline code (`...`),
@@ -76,13 +76,7 @@ fi
 # Tracked and untracked-but-not-ignored files in a git work tree; every file
 # under the root otherwise (test fixtures).
 list_files() {
-  local top
-  top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
-  if [ -n "$top" ] && [ "$(cd "$top" && pwd)" = "$root" ]; then
-    git ls-files -z --cached --others --exclude-standard
-  else
-    find . -type f -not -path './.git/*' -print0 | sed -z 's#^\./##'
-  fi
+  sample_list_files "$root"
 }
 
 marker_files=0

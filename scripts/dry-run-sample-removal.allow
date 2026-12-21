@@ -1,0 +1,13 @@
+# Allowed sample references for scripts/dry-run-sample-removal.sh (optivem/greeter#186).
+# After the dry-run deletes the manifest paths and strips the marked regions, a
+# case-insensitive grep for `greet` and `uc-001` must find nothing but what is
+# allowed here. One rule per line, each with its reason after a `#`:
+#   path <glob>  # reason   - the whole file (bash glob on the repo-relative path; * spans /)
+#   text <ERE>   # reason   - a lowercase ERE erased from every line before the grep
+text greeter  # the product name (MyGreeter, my-greeter, greeter, com.mycompany.mygreeter): the system is called that with or without the sample
+text greeting_ready_selector|greetingpage  # system-test/typescript's UI page object: the smoke tests open that page, so it stays after the removal (a rename is a separate change)
+path sample-manifest.yaml  # the removal's own input: it lists the sample's paths by name
+path scripts/*sample*  # the removal tooling (check, dry-run, this list, their tests): it names the sample to find it
+path .github/workflows/*sample*  # the workflows that run the removal tooling
+path CONTRIBUTING.md  # its "Sample markers and manifest" section documents the removal with the sample's paths as examples
+path .claude/agents/test-comparator.md  # a maintainer agent prompt whose examples name the greet step; not part of any build

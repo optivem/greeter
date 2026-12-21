@@ -22,6 +22,7 @@ The two architecture diagrams are [monolith](docs/design/monolith/architecture.m
 
 ## Use Cases
 
+<!-- optivem-sample:begin -->
 There is one use case, UC-001 Greet User, with its narrative, business rules and acceptance criteria, indexed in [Use Cases](docs/use-cases/README.md).
 
 ```mermaid
@@ -34,6 +35,7 @@ graph LR
 ```
 
 Failures are part of the use case: an invalid user id is a 422, an unknown user a 404, and JSONPlaceholder being down or slow a 503.
+<!-- optivem-sample:end -->
 
 ## Where things are
 

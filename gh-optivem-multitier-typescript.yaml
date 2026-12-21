@@ -46,7 +46,7 @@ system-test:
         api: system-test/typescript/src/testkit/driver/adapter/api
         ui: system-test/typescript/src/testkit/driver/adapter/ui
 external-systems:
-    # Greeting source: read-only, backed by the public JSONPlaceholder test
+    # Users source: read-only, backed by the public JSONPlaceholder test
     # instance (https://jsonplaceholder.typicode.com/users). No simulator:
     # its absence is the test-instance marker.
     jsonplaceholder:
