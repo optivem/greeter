@@ -5,11 +5,15 @@ on:
     paths:
       - '.github/workflows/**'
       - '.github/actionlint.yaml'
+      - '.github/check-commit-stage-triggers.sh'
+      - '.github/check-reusable-permissions.py'
   push:
     branches: [main]
     paths:
       - '.github/workflows/**'
       - '.github/actionlint.yaml'
+      - '.github/check-commit-stage-triggers.sh'
+      - '.github/check-reusable-permissions.py'
 
 permissions:
   contents: read
@@ -39,3 +43,9 @@ jobs:
 
       - name: Lint workflow files
         run: ./actionlint -color
+
+      - name: Check commit-stage trigger paths
+        run: bash .github/check-commit-stage-triggers.sh
+
+      - name: Check reusable-workflow callers grant the called permissions
+        run: python3 .github/check-reusable-permissions.py
