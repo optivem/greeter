@@ -12,11 +12,11 @@ export function App() {
   return (
     <ErrorBoundary>
       <NotificationProvider>
-        <main>
+        <>
           {/* optivem-sample:begin */}
           <Greeting />
           {/* optivem-sample:end */}
-        </main>
+        </>
       </NotificationProvider>
     </ErrorBoundary>
   );
