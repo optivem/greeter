@@ -13,6 +13,25 @@ npm install -g --no-audit --no-fund @anthropic-ai/claude-code
 NEONCTL_VERSION=8.13.2
 npm install -g --no-audit --no-fund "neonctl@${NEONCTL_VERSION}"
 
+# yq (mikefarah, v4) reads cloud.yaml in gh optivem cloud setup and gh optivem cloud teardown. Ubuntu's apt "yq" is a
+# different tool, so install the pinned release binary and verify its checksum (GitHub's published sha256).
+YQ_VERSION=v4.54.3
+case "$(uname -m)" in
+  x86_64)        YQ_ARCH=amd64; YQ_SHA256=129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973 ;;
+  aarch64|arm64) YQ_ARCH=arm64; YQ_SHA256=89f69310b61b68d1245065a1241d1fc843f7a36cd6103ffd77ad987613bd1b67 ;;
+  *) echo "Unsupported architecture for yq: $(uname -m)" >&2; exit 1 ;;
+esac
+YQ_TMP=$(mktemp)
+curl -fsSL -o "$YQ_TMP" "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_${YQ_ARCH}"
+echo "${YQ_SHA256}  ${YQ_TMP}" | sha256sum -c - >/dev/null || { echo "yq checksum mismatch" >&2; rm -f "$YQ_TMP"; exit 1; }
+sudo install -m 0755 "$YQ_TMP" /usr/local/bin/yq
+rm -f "$YQ_TMP"
+
+# psql (PostgreSQL client): gh optivem cloud setup --env gives each environment its own Neon role and databases through SQL
+sudo apt-get update -qq
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends postgresql-client
+sudo rm -rf /var/lib/apt/lists/*
+
 echo "=== Verifying devcontainer tools ==="
 echo ""
 
@@ -37,6 +56,8 @@ check java      "java -version"
 check dotnet    "dotnet --version"
 check pwsh      "pwsh --version"
 check jq        "jq --version"
+check yq        "yq --version"
+check psql      "psql --version"
 check claude    "claude --version"
 
 echo ""

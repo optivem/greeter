@@ -1,6 +1,6 @@
 # Dev Container
 
-Reproducible development environment with `gcloud`, `gh`, `terraform`, `neonctl`, Docker, Node 26, Java 25, .NET 11, PowerShell, and Claude Code pre-installed, plus what the Java, .NET, and TypeScript system tests need (`gh optivem`, Chromium OS libraries). Works identically on Windows, macOS, and Linux.
+Reproducible development environment with `gcloud`, `gh`, `terraform`, `neonctl`, Docker, Node 26, Java 25, .NET 11, PowerShell, and Claude Code pre-installed, plus `yq` and `psql` for `gh optivem cloud setup`, and what the Java, .NET, and TypeScript system tests need (`gh optivem`, Chromium OS libraries). Works identically on Windows, macOS, and Linux.
 
 ## Prerequisites
 
@@ -63,7 +63,7 @@ To tear everything down later: `gh optivem cloud teardown`
 
 ## Pinned tool versions
 
-Versions are pinned in [devcontainer.json](devcontainer.json), except `neonctl`, which is pinned by `NEONCTL_VERSION` in [post-create.sh](post-create.sh), and Claude Code, which `post-create.sh` installs at `latest` and which then auto-updates. Update in one place; every dev and CI gets the same env.
+Versions are pinned in [devcontainer.json](devcontainer.json), except `neonctl` and `yq`, which are pinned by `NEONCTL_VERSION` and `YQ_VERSION` (checksum-verified) in [post-create.sh](post-create.sh), `psql`, which `post-create.sh` installs from the Ubuntu `postgresql-client` package, and Claude Code, which `post-create.sh` installs at `latest` and which then auto-updates. Update in one place; every dev and CI gets the same env.
 
 | Tool      | Version |
 |-----------|---------|
@@ -71,6 +71,8 @@ Versions are pinned in [devcontainer.json](devcontainer.json), except `neonctl`,
 | gcloud    | 590.0.1 |
 | terraform | 1.10.3  |
 | neonctl   | 8.13.2  |
+| yq        | v4.54.3 |
+| psql      | Ubuntu `postgresql-client` |
 | node      | 22      |
 | java      | 25      |
 | dotnet    | 11.0    |
