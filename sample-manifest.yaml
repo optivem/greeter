@@ -6,3 +6,28 @@
 files:
   # docs
   - docs/use-cases/UC-001-greet-user
+  # system/db
+  - system/db/migrations/V20260514085249__init.sql
+  # system/monolith/dotnet
+  - system/monolith/dotnet/Controllers/GreetingController.cs
+  - system/monolith/dotnet/Core/Dtos/
+  - system/monolith/dotnet/Core/Entities/
+  - system/monolith/dotnet/Core/Exceptions/
+  - system/monolith/dotnet/Core/Services/
+  - system/monolith/dotnet/Data/AppDbContext.cs
+  - system/monolith/dotnet/Pages/Index.cshtml
+  - system/monolith/dotnet/Pages/Index.cshtml.cs
+  # system/monolith/java
+  - system/monolith/java/src/main/java/com/mycompany/mygreeter/api/controller/GreetingApiController.java
+  - system/monolith/java/src/main/java/com/mycompany/mygreeter/controllers/web/GreetingController.java
+  - system/monolith/java/src/main/java/com/mycompany/mygreeter/core/
+  - system/monolith/java/src/main/resources/templates/greeting.html
+  # system/monolith/typescript
+  - system/monolith/typescript/src/app/api/greetings/
+  - system/monolith/typescript/src/app/greeting-page.ts
+  - system/monolith/typescript/src/app/greetings/
+  - system/monolith/typescript/src/app/page.tsx
+  - system/monolith/typescript/src/lib/errors.ts
+  - system/monolith/typescript/src/lib/external.ts
+  - system/monolith/typescript/src/lib/greetings.ts
+  - system/monolith/typescript/src/lib/validation.ts
