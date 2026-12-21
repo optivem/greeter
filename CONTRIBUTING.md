@@ -88,7 +88,7 @@ gh optivem system-test run --suite legacy
 Where `gh-optivem-<architecture>-<language>-legacy.yaml` still exists (monolith-dotnet, monolith-typescript, multitier-dotnet: their legacy `dsl-core` path differs, so `gh optivem config migrate` cannot merge them), point `GH_OPTIVEM_CONFIG` at that file instead and drop `--suite legacy`.
 
 Use this when iterating on a single language, or for the `--sample`
-pre-commit verification described in [CLAUDE.md](CLAUDE.md).
+pre-commit verification described in [AGENTS.md](AGENTS.md).
 
 Do **not** substitute `./gradlew test`, `mvn test`, `dotnet test`, or `npm
 test` — these wrappers manage Docker containers and per-suite environment
