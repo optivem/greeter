@@ -69,3 +69,43 @@ files:
   - system/multitier/frontend-react/src/pages/Greeting.tsx
   - system/multitier/frontend-react/src/services/greeting-service.ts
   - system/multitier/frontend-react/src/types/api.types.ts
+  # system-test/dotnet
+  - system-test/dotnet/Driver.Adapter/Api/Client/Controllers/GreetingController.cs
+  - system-test/dotnet/Driver.Adapter/Ui/Client/Pages/GreetingPage.cs
+  - system-test/dotnet/Driver.Port/Dtos/GreetRequest.cs
+  - system-test/dotnet/Driver.Port/Dtos/GreetResponse.cs
+  - system-test/dotnet/Dsl.Core/Scenario/Then/Steps/ThenGreeting.cs
+  - system-test/dotnet/Dsl.Core/Scenario/When/Steps/WhenGreet.cs
+  - system-test/dotnet/Dsl.Core/UseCase/UseCases/Greet.cs
+  - system-test/dotnet/Dsl.Core/UseCase/UseCases/GreetVerification.cs
+  - system-test/dotnet/Dsl.Port/Then/Steps/IThenGreeting.cs
+  - system-test/dotnet/Dsl.Port/When/Steps/IWhenGreet.cs
+  - system-test/dotnet/SystemTests/Latest/AcceptanceTests/GreetUserNegativeIsolatedTest.cs
+  - system-test/dotnet/SystemTests/Latest/AcceptanceTests/GreetUserNegativeTest.cs
+  - system-test/dotnet/SystemTests/Latest/AcceptanceTests/GreetUserPositiveTest.cs
+  - system-test/dotnet/SystemTests/Latest/DslTests/DefaultGivensTest.cs
+  - system-test/dotnet/SystemTests/Latest/E2eTests/GreetUserPositiveTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod03/E2eTests/GreetUserNegativeApiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod03/E2eTests/GreetUserNegativeUiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod03/E2eTests/GreetUserPositiveApiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod03/E2eTests/GreetUserPositiveUiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod04/E2eTests/GreetUserNegativeApiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod04/E2eTests/GreetUserNegativeUiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod04/E2eTests/GreetUserPositiveApiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod04/E2eTests/GreetUserPositiveUiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod05/E2eTests/GreetUserNegativeApiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod05/E2eTests/GreetUserNegativeBaseTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod05/E2eTests/GreetUserNegativeUiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod05/E2eTests/GreetUserPositiveApiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod05/E2eTests/GreetUserPositiveBaseTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod05/E2eTests/GreetUserPositiveUiTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod06/E2eTests/GreetUserNegativeTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod06/E2eTests/GreetUserPositiveTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod07/E2eTests/GreetUserNegativeTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod07/E2eTests/GreetUserPositiveTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod08/E2eTests/GreetUserNegativeTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod08/E2eTests/GreetUserPositiveTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod10/AcceptanceTests/GreetUserNegativeIsolatedTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod10/AcceptanceTests/GreetUserNegativeTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod10/AcceptanceTests/GreetUserPositiveTest.cs
+  - system-test/dotnet/SystemTests/Legacy/Mod11/E2eTests/GreetUserPositiveTest.cs
