@@ -31,3 +31,41 @@ files:
   - system/monolith/typescript/src/lib/external.ts
   - system/monolith/typescript/src/lib/greetings.ts
   - system/monolith/typescript/src/lib/validation.ts
+  # system/multitier/backend-dotnet
+  - system/multitier/backend-dotnet/Controllers/GreetingController.cs
+  - system/multitier/backend-dotnet/Core/Dtos/External/JsonPlaceholderUserResponse.cs
+  - system/multitier/backend-dotnet/Core/Dtos/GreetingResponse.cs
+  - system/multitier/backend-dotnet/Core/Entities/Greeting.cs
+  - system/multitier/backend-dotnet/Core/Exceptions/JsonPlaceholderUnavailableException.cs
+  - system/multitier/backend-dotnet/Core/Exceptions/UnknownUserException.cs
+  - system/multitier/backend-dotnet/Core/Exceptions/ValidationException.cs
+  - system/multitier/backend-dotnet/Core/Services/External/IJsonPlaceholderClient.cs
+  - system/multitier/backend-dotnet/Core/Services/External/JsonPlaceholderClient.cs
+  - system/multitier/backend-dotnet/Core/Services/GreetingService.cs
+  # system/multitier/backend-java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/api/controller/GreetingApiController.java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/dtos/GreetingResponse.java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/dtos/external/JsonPlaceholderUserResponse.java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/entities/Greeting.java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/exceptions/JsonPlaceholderUnavailableException.java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/exceptions/UnknownUserException.java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/exceptions/ValidationException.java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/repositories/GreetingRepository.java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/services/GreetingService.java
+  - system/multitier/backend-java/src/main/java/com/mycompany/mygreeter/backend/core/services/external/JsonPlaceholderClient.java
+  # system/multitier/backend-typescript
+  - system/multitier/backend-typescript/src/greeting.module.ts
+  - system/multitier/backend-typescript/src/api/controller/greeting.controller.ts
+  - system/multitier/backend-typescript/src/core/dtos/external/jsonplaceholder-user-response.dto.ts
+  - system/multitier/backend-typescript/src/core/dtos/greeting-response.dto.ts
+  - system/multitier/backend-typescript/src/core/entities/greeting.entity.ts
+  - system/multitier/backend-typescript/src/core/exceptions/jsonplaceholder-unavailable.exception.ts
+  - system/multitier/backend-typescript/src/core/exceptions/unknown-user.exception.ts
+  - system/multitier/backend-typescript/src/core/exceptions/validation.exception.ts
+  - system/multitier/backend-typescript/src/core/services/external/fetch-json.ts
+  - system/multitier/backend-typescript/src/core/services/external/jsonplaceholder.gateway.ts
+  - system/multitier/backend-typescript/src/core/services/greeting.service.ts
+  # system/multitier/frontend-react
+  - system/multitier/frontend-react/src/pages/Greeting.tsx
+  - system/multitier/frontend-react/src/services/greeting-service.ts
+  - system/multitier/frontend-react/src/types/api.types.ts
