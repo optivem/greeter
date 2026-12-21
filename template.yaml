@@ -1,4 +1,4 @@
-# Manifest read by scripts/check-template-manifest.sh and its workflow (CI), which fail
+# Manifest read by `gh optivem template check` and its workflow (CI), which fail
 # when this file and the folders under system/ and system-test/ disagree.
 architectures:
   monolith:
