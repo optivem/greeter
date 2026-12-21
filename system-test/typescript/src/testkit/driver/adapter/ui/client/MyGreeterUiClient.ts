@@ -3,7 +3,7 @@ import type { Result } from '../../../../common/result.js';
 import { success, failure } from '../../../../common/result.js';
 import type { SystemError } from '../../../port/dtos/errors/SystemError.js';
 import { PAGE_TIMEOUT_MS } from './pages/BasePage.js';
-import { GREETING_READY_SELECTOR, GreetingPage } from './pages/GreetingPage.js';
+import { HOME_READY_SELECTOR, HomePage } from './pages/HomePage.js';
 
 export class MyGreeterUiClient {
   private context: BrowserContext | null = null;
@@ -14,7 +14,7 @@ export class MyGreeterUiClient {
     private readonly browser: Browser,
   ) {}
 
-  async openGreetingPage(): Promise<Result<GreetingPage, SystemError>> {
+  async openHomePage(): Promise<Result<HomePage, SystemError>> {
     try {
       if (!this.context) {
         this.context = await this.browser.newContext({ viewport: { width: 1920, height: 1080 } });
@@ -25,8 +25,8 @@ export class MyGreeterUiClient {
       if (response?.status() !== 200) {
         return failure({ message: `MyGreeter UI not available: ${response?.status()}`, fieldErrors: [] });
       }
-      await page.locator(GREETING_READY_SELECTOR).waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS });
-      return success(new GreetingPage(page));
+      await page.locator(HOME_READY_SELECTOR).waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS });
+      return success(new HomePage(page));
     } catch (e) {
       return failure({ message: `MyGreeter UI not available: ${String(e)}`, fieldErrors: [] });
     }

@@ -5,7 +5,6 @@
 #   path <glob>  # reason   - the whole file (bash glob on the repo-relative path; * spans /)
 #   text <ERE>   # reason   - a lowercase ERE erased from every line before the grep
 text greeter  # the product name (MyGreeter, my-greeter, greeter, com.mycompany.mygreeter): the system is called that with or without the sample
-text greeting_ready_selector|greetingpage  # system-test/typescript's UI page object: the smoke tests open that page, so it stays after the removal (a rename is a separate change)
 path sample-manifest.yaml  # the removal's own input: it lists the sample's paths by name
 path scripts/*sample*  # the removal tooling (check, dry-run, this list, their tests): it names the sample to find it
 path .github/workflows/*sample*  # the workflows that run the removal tooling

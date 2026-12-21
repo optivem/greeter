@@ -11,7 +11,7 @@ import type { SystemError } from '../../port/dtos/errors/SystemError.js';
 import type { MyGreeterDriver } from '../../port/my-greeter-driver.js';
 import { MyGreeterUiClient } from './client/MyGreeterUiClient.js';
 // optivem-sample:begin
-import { GreetingPage } from './client/pages/GreetingPage.js';
+import { HomePage } from './client/pages/HomePage.js';
 // optivem-sample:end
 
 export class MyGreeterUiDriver implements MyGreeterDriver {
@@ -22,14 +22,14 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
   }
 
   async goToMyGreeter(_request: GoToMyGreeterRequest): Promise<Result<GoToMyGreeterResponse, SystemError>> {
-    const result = await this.client.openGreetingPage();
+    const result = await this.client.openHomePage();
     if (result.success) return success({});
     return failure(result.error);
   }
 
   // optivem-sample:begin
   async greet(request: GreetRequest): Promise<Result<GreetResponse, SystemError>> {
-    const pageResult = await this.client.openGreetingPage();
+    const pageResult = await this.client.openHomePage();
     if (!pageResult.success) return failure(pageResult.error);
 
     const greetingPage = pageResult.value;
@@ -38,7 +38,7 @@ export class MyGreeterUiDriver implements MyGreeterDriver {
 
     const notificationResult = await greetingPage.getResult();
     if (notificationResult.success) {
-      return success({ message: GreetingPage.getMessage(notificationResult.value) });
+      return success({ message: HomePage.getMessage(notificationResult.value) });
     }
     return failure(notificationResult.error);
   }

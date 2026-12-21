@@ -3,12 +3,12 @@ import { BasePage } from './BasePage.js';
 import { PAGE_TIMEOUT_MS } from './BasePage.js';
 // optivem-sample:end
 
-export const GREETING_READY_SELECTOR = '[aria-label="User Id"]';
+export const HOME_READY_SELECTOR = '[aria-label="User Id"]';
 
-export class GreetingPage extends BasePage {
+export class HomePage extends BasePage {
   // optivem-sample:begin
   async inputUserId(userId: string): Promise<void> {
-    await this.page.locator(GREETING_READY_SELECTOR).fill(userId, { timeout: PAGE_TIMEOUT_MS });
+    await this.page.locator(HOME_READY_SELECTOR).fill(userId, { timeout: PAGE_TIMEOUT_MS });
   }
 
   async clickGreet(): Promise<void> {

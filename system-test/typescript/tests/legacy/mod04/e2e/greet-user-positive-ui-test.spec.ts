@@ -6,7 +6,7 @@ test('shouldGreetUser', async ({ myGreeterUiClient, jsonPlaceholderClient }) => 
     expect(userResult.success).toBe(true);
     const name = assertThatResult(userResult).getValue().name;
 
-    const pageResult = await myGreeterUiClient.openGreetingPage();
+    const pageResult = await myGreeterUiClient.openHomePage();
     expect(pageResult.success).toBe(true);
     const greetingPage = assertThatResult(pageResult).getValue();
     await greetingPage.inputUserId('1');

@@ -2,7 +2,7 @@ import { uiTest as test, expect } from './base/BaseE2eTest.js';
 import { assertThatResult } from '../../../../src/testkit/common/result-assert.js';
 
 test('shouldRejectUserIdThatIsNotANumber', async ({ myGreeterUiClient }) => {
-    const pageResult = await myGreeterUiClient.openGreetingPage();
+    const pageResult = await myGreeterUiClient.openHomePage();
     expect(pageResult.success).toBe(true);
     const greetingPage = assertThatResult(pageResult).getValue();
     await greetingPage.inputUserId('abc');
