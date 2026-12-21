@@ -1,20 +1,29 @@
+// optivem-sample:begin
 using Microsoft.EntityFrameworkCore;
+// optivem-sample:end
 using MyCompany.MyGreeter.Monolith.Api.Exception;
 using MyCompany.MyGreeter.Monolith.Api.Observability;
+// optivem-sample:begin
 using MyCompany.MyGreeter.Monolith.Core.Services;
 using MyCompany.MyGreeter.Monolith.Core.Services.External;
 using MyCompany.MyGreeter.Monolith.Data;
+// optivem-sample:end
 
 var builder = WebApplication.CreateBuilder(args);
+// optivem-sample:begin
 builder.Configuration.AddInMemoryCollection(Environment.GetEnvironmentVariable("JSONPLACEHOLDER_API_URL") is { Length: > 0 } jsonPlaceholderUrl
     ? new Dictionary<string, string?> { ["JsonPlaceholder:Url"] = jsonPlaceholderUrl }
     : new Dictionary<string, string?>());
+// optivem-sample:end
 
 // Structured JSON logs.
 builder.AddMyGreeterLogging();
 
 // Add services to the container.
-builder.Services.AddRazorPages(options => options.Conventions.AddPageRoute("/Index", "greetings"));
+builder.Services.AddRazorPages();
+// optivem-sample:begin
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.RazorPages.RazorPagesOptions>(options => options.Conventions.AddPageRoute("/Index", "greetings"));
+// optivem-sample:end
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 
@@ -35,6 +44,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options 
 });
 
 // Configure PostgreSQL
+// optivem-sample:begin
 var pgHost = Environment.GetEnvironmentVariable("POSTGRES_DB_HOST") ?? "localhost";
 var pgPort = Environment.GetEnvironmentVariable("POSTGRES_DB_PORT") ?? "5432";
 var pgName = Environment.GetEnvironmentVariable("POSTGRES_DB_NAME") ?? "app";
@@ -46,11 +56,14 @@ var pgPass = Environment.GetEnvironmentVariable("POSTGRES_DB_PASSWORD") ?? "app"
 var connectionString = $"Host={pgHost};Port={pgPort};Database={pgName};Username={pgUser};Password={pgPass};Maximum Pool Size=10";
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
+// optivem-sample:end
 
+// optivem-sample:begin
 // Register services
 // Typed HttpClient for JSONPlaceholder with a plain request timeout, so a slow dependency cannot hang a request.
 builder.Services.AddHttpClient<IJsonPlaceholderClient, JsonPlaceholderClient>(client => client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddScoped<GreetingService>();
+// optivem-sample:end
 
 // Register exception handler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

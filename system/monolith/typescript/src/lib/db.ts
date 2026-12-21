@@ -19,6 +19,7 @@ export async function isDatabaseReachable(): Promise<boolean> {
   }
 }
 
+// optivem-sample:begin
 /** greetings: one row per greeting served. */
 export interface GreetingRow {
   // pg returns BIGINT as a string, so no precision is lost to a JS number.
@@ -50,6 +51,7 @@ export async function findGreetingById(id: string): Promise<GreetingRow | null> 
   );
   return result.rows[0] ?? null;
 }
+// optivem-sample:end
 
 // Releases the connection pool. Tests must call this before stopping a
 // Testcontainers Postgres, otherwise the container shutdown surfaces as an

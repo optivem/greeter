@@ -12,7 +12,9 @@ const MARKET_STYLESHEETS = [
 ];
 
 export const metadata: Metadata = {
+  // optivem-sample:begin
   title: "Greeting · MyGreeter",
+  // optivem-sample:end
   description: "MyGreeter application",
 };
 
