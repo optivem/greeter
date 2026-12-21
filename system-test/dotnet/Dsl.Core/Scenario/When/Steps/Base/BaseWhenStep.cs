@@ -28,10 +28,7 @@ public abstract class BaseWhen<TSuccessResponse, TSuccessVerification>
         return new ThenStage<TSuccessResponse, TSuccessVerification>(Channel, _app, async () =>
         {
             await _ensureGiven();
-            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-            var result = await Execute(_app);
-            result.Elapsed = stopwatch.Elapsed;
-            return result;
+            return await Execute(_app);
         });
     }
 

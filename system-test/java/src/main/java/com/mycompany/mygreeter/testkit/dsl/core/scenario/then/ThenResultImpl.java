@@ -7,17 +7,12 @@ import com.mycompany.mygreeter.testkit.dsl.core.shared.ResponseVerification;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.port.then.ThenResultStage;
 
-import java.time.Duration;
-
 public class ThenResultImpl<R, V extends ResponseVerification<R>> extends ThenImpl implements ThenResultStage {
     private final ExecutionResult<R, V> executionResult;
-    /** How long the When step took to run, for asserting that a failure was fast. */
-    private final Duration elapsed;
 
-    public ThenResultImpl(UseCaseDsl app, ExecutionResult<R, V> executionResult, Duration elapsed) {
+    public ThenResultImpl(UseCaseDsl app, ExecutionResult<R, V> executionResult) {
         super(app);
         this.executionResult = executionResult;
-        this.elapsed = elapsed;
     }
 
     @Override
@@ -28,6 +23,6 @@ public class ThenResultImpl<R, V extends ResponseVerification<R>> extends ThenIm
 
     @Override
     public ThenFailureImpl<R, V> shouldFail() {
-        return new ThenFailureImpl<>(app, executionResult.getContext(), executionResult.getResult(), elapsed);
+        return new ThenFailureImpl<>(app, executionResult.getContext(), executionResult.getResult());
     }
 }

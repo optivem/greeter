@@ -8,21 +8,17 @@ import com.mycompany.mygreeter.testkit.dsl.core.shared.VoidVerification;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.port.then.steps.ThenFailure;
 
-import java.time.Duration;
-
 public class ThenFailureImpl<R, V extends ResponseVerification<R>>
         extends BaseThenStep<Void, VoidVerification> implements ThenFailure {
     private final ErrorVerification failureVerification;
-    private final Duration elapsed;
 
     public ThenFailureImpl(UseCaseDsl app, ExecutionResultContext executionResult,
-            UseCaseResult<R, V> result, Duration elapsed) {
+            UseCaseResult<R, V> result) {
         super(app, executionResult, null);
         if (result == null) {
             throw new IllegalStateException("Cannot verify failure: no operation was executed");
         }
         this.failureVerification = result.shouldFail();
-        this.elapsed = elapsed;
     }
 
     @Override

@@ -20,9 +20,6 @@ namespace Dsl.Core.Scenario
 
         public MyGreeterUseCaseResult<TSuccessResponse, TSuccessVerification> Result { get; }
 
-        /// <summary>How long the When step took to run, for asserting that a failure was fast.</summary>
-        public TimeSpan Elapsed { get; internal set; }
-
         /// <summary>The id of the user the executed operation was about.</summary>
         public string? UserId { get; }
     }

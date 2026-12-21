@@ -12,7 +12,7 @@ type OnRejected<T> = ((reason: unknown) => T | PromiseLike<T>) | null | undefine
 export class ThenGreetResultStage implements PromiseLike<void> {
   private _expectSuccess = true;
   private readonly _greetingAssertions: ((greeting: GreetResponse, useCaseContext: UseCaseContext) => void)[] = [];
-  private readonly _errorAssertions: ((error: SystemError, useCaseContext: UseCaseContext, elapsedMs: number) => void)[] = [];
+  private readonly _errorAssertions: ((error: SystemError, useCaseContext: UseCaseContext) => void)[] = [];
   private _executionPromise: Promise<void> | null = null;
 
   constructor(
@@ -36,7 +36,7 @@ export class ThenGreetResultStage implements PromiseLike<void> {
     this._greetingAssertions.push(fn);
   }
 
-  _addErrorAssertion(fn: (error: SystemError, useCaseContext: UseCaseContext, elapsedMs: number) => void): void {
+  _addErrorAssertion(fn: (error: SystemError, useCaseContext: UseCaseContext) => void): void {
     this._errorAssertions.push(fn);
   }
 
@@ -48,9 +48,7 @@ export class ThenGreetResultStage implements PromiseLike<void> {
   private async _doExecute(): Promise<void> {
     await arrangeGiven(this.app, this.ctx, { withDefaultUser: true });
 
-    const startedAt = performance.now();
     const result = await this.app.myGreeter('dynamic').greet({ userId: this.userId });
-    const elapsedMs = performance.now() - startedAt;
 
     if (this._expectSuccess) {
       expect(result.success, JSON.stringify(result)).toBe(true);
@@ -60,7 +58,7 @@ export class ThenGreetResultStage implements PromiseLike<void> {
     } else {
       expect(result.success, JSON.stringify(result)).toBe(false);
       if (!result.success) {
-        for (const fn of this._errorAssertions) fn(result.error, this.useCaseContext, elapsedMs);
+        for (const fn of this._errorAssertions) fn(result.error, this.useCaseContext);
       }
     }
   }

@@ -6,8 +6,6 @@ import com.mycompany.mygreeter.testkit.dsl.core.scenario.then.ThenResultImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.shared.ResponseVerification;
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 
-import java.time.Duration;
-
 public abstract class BaseWhenStep<R, V extends ResponseVerification<R>> {
     private final UseCaseDsl app;
     private final ScenarioDslImpl scenario;
@@ -19,10 +17,7 @@ public abstract class BaseWhenStep<R, V extends ResponseVerification<R>> {
 
     public ThenResultImpl<R, V> then() {
         scenario.markAsExecuted();
-        var startedAt = System.nanoTime();
-        var result = execute(app);
-        var elapsed = Duration.ofNanos(System.nanoTime() - startedAt);
-        return new ThenResultImpl<>(app, result, elapsed);
+        return new ThenResultImpl<>(app, execute(app));
     }
 
     protected abstract ExecutionResult<R, V> execute(UseCaseDsl app);
