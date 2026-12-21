@@ -29,7 +29,9 @@ testFilterJoin: fragment-or
 # names. As in tests.yaml, `contract-stub` is the non-isolated suite only;
 # mod11-contract-stub-isolated stays declared-but-unreferenced.
 suiteGroups:
+  # optivem-sample:begin
   acceptance: [mod10-acceptance-api, mod10-acceptance-ui, mod10-acceptance-isolated-api, mod10-acceptance-isolated-ui]
+  # optivem-sample:end
   contract-stub: [mod11-contract-stub]
   contract-real: [mod11-contract-real]
 suites:
@@ -42,6 +44,7 @@ suites:
     sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:begin
   - id: mod03-e2e
     name: mod03 - E2E
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod03.E2eTests' --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod03-e2e.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -51,6 +54,7 @@ suites:
     sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end
   - id: mod04-smoke
     name: mod04 - Smoke (real)
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod04.SmokeTests' -e EXTERNAL_SYSTEM_MODE=real --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod04-smoke.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -60,6 +64,7 @@ suites:
     sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:begin
   - id: mod04-e2e
     name: mod04 - E2E
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod04.E2eTests' --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod04-e2e.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -69,6 +74,7 @@ suites:
     sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end
   - id: mod05-smoke
     name: mod05 - Smoke (real)
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod05.SmokeTests' -e EXTERNAL_SYSTEM_MODE=real --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod05-smoke.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -78,6 +84,7 @@ suites:
     sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:begin
   - id: mod05-e2e
     name: mod05 - E2E
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod05.E2eTests' --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod05-e2e.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -87,6 +94,7 @@ suites:
     sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end
   - id: mod06-smoke
     name: mod06 - Smoke (real)
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod06.SmokeTests' -e EXTERNAL_SYSTEM_MODE=real --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod06-smoke.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -96,6 +104,7 @@ suites:
     sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:begin
   - id: mod06-e2e-api
     name: mod06 - E2E - API
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod06.E2eTests' -e CHANNEL=API --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod06-e2e-api.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -112,6 +121,7 @@ suites:
     sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end
   - id: mod07-smoke
     name: mod07 - Smoke (real)
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod07.SmokeTests' -e EXTERNAL_SYSTEM_MODE=real --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod07-smoke.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -121,6 +131,7 @@ suites:
     sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:begin
   - id: mod07-e2e-api
     name: mod07 - E2E - API
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod07.E2eTests' -e CHANNEL=API --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod07-e2e-api.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -137,6 +148,7 @@ suites:
     sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end
   - id: mod08-smoke
     name: mod08 - Smoke (real)
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod08.SmokeTests' -e EXTERNAL_SYSTEM_MODE=real --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod08-smoke.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -146,6 +158,7 @@ suites:
     sampleTest: ShouldBeAbleToGoToMyGreeter
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:begin
   - id: mod08-e2e-api
     name: mod08 - E2E - API
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod08.E2eTests' -e CHANNEL=API --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod08-e2e-api.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -162,6 +175,7 @@ suites:
     sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end
   - id: mod09-smoke-stub
     name: mod09 - Smoke (stub)
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod09.SmokeTests' -e EXTERNAL_SYSTEM_MODE=stub --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod09-smoke-stub.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -180,6 +194,7 @@ suites:
     sampleTest: ShouldBeAbleToGoToJsonPlaceholder
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:begin
   - id: mod10-acceptance-api
     name: mod10 - Acceptance (stub) - API
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod10.AcceptanceTests&Category!=isolated' -e CHANNEL=API --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod10-acceptance-api.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -212,6 +227,7 @@ suites:
     sampleTest: ShouldRejectGreetingWhenJsonPlaceholderIsUnavailable
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end
   - id: mod11-contract-stub
     name: mod11 - Contract (stub)
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod11.ExternalSystemContractTests&FullyQualifiedName~Stub&Category!=isolated' --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod11-contract-stub.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -233,6 +249,7 @@ suites:
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/mod11-contract-real.xml
     sampleTest: ShouldBeAbleToGetUser
+  # optivem-sample:begin
   - id: mod11-e2e-api
     name: mod11 - E2E - API
     command: dotnet test --filter 'FullyQualifiedName~.Legacy.Mod11.E2eTests' -e CHANNEL=API --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/mod11-e2e-api.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -249,3 +266,4 @@ suites:
     sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end

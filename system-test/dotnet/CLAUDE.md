@@ -12,6 +12,7 @@ _Shared instructions (ATDD rules, architecture, git safety) are in the `eshop-te
 
 Acceptance tests use the ScenarioDSL pattern — **not** raw driver calls.
 
+<!-- optivem-sample:begin -->
 ```csharp
 public class GreetUserPositiveTest : BaseAcceptanceTest
 {
@@ -28,6 +29,7 @@ public class GreetUserPositiveTest : BaseAcceptanceTest
     }
 }
 ```
+<!-- optivem-sample:end -->
 
 Key rules:
 - Extend `BaseAcceptanceTest` (in `Latest/AcceptanceTests/Base/`)

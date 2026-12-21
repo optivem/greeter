@@ -1,6 +1,8 @@
 using Common;
 using Driver.Adapter.Ui.Client;
+// optivem-sample:begin
 using Driver.Adapter.Ui.Client.Pages;
+// optivem-sample:end
 using Driver.Port.Dtos;
 using Driver.Port.Dtos.Error;
 using Driver.Port;
@@ -12,7 +14,9 @@ namespace Driver.Adapter.Ui;
 public class MyGreeterUiDriver : IMyGreeterDriver
 {
     private readonly MyGreeterUiClient _client;
+    // optivem-sample:begin
     private GreetingPage? _greetingPage;
+    // optivem-sample:end
 
     private MyGreeterUiDriver(MyGreeterUiClient client)
     {
@@ -34,16 +38,20 @@ public class MyGreeterUiDriver : IMyGreeterDriver
 
     public async Task<Result<GoToMyGreeterResponse, SystemError>> GoToMyGreeterAsync(GoToMyGreeterRequest request)
     {
-        _greetingPage = await _client.OpenGreetingPageAsync();
+        await _client.OpenHomePageAsync();
+        // optivem-sample:begin
+        await _client.WaitForGreetingPageAsync();
+        // optivem-sample:end
 
         if (!_client.IsStatusOk() || !await _client.IsPageLoadedAsync())
         {
-            return Failure<GoToMyGreeterResponse>("Failed to load greeting page");
+            return Failure<GoToMyGreeterResponse>("Failed to load home page");
         }
 
         return Success(new GoToMyGreeterResponse());
     }
 
+    // optivem-sample:begin
     public async Task<Result<GreetResponse, SystemError>> GreetAsync(GreetRequest request)
     {
         _greetingPage = await _client.OpenGreetingPageAsync();
@@ -59,4 +67,5 @@ public class MyGreeterUiDriver : IMyGreeterDriver
 
         return Success(new GreetResponse { Message = result.Value });
     }
+    // optivem-sample:end
 }

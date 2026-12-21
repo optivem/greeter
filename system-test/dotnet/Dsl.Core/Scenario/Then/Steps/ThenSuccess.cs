@@ -5,7 +5,7 @@ using Dsl.Core.Shared;
 namespace Dsl.Core.Scenario.Then;
 
 /// <summary>
-/// Deferred success assertion builder - allows chaining .And().Greeting().HasMessage(...) before awaiting.
+/// Deferred success assertion builder - allows chaining .And() steps before awaiting.
 /// </summary>
 public class ThenSuccess<TSuccessResponse, TSuccessVerification> : IThenSuccess
     where TSuccessVerification : ResponseVerification<TSuccessResponse>

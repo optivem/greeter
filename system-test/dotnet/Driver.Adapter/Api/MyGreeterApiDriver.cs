@@ -27,9 +27,11 @@ public class MyGreeterApiDriver : IMyGreeterDriver
             .MapErrorAsync(MapError)
             .MapAsync(_ => new GoToMyGreeterResponse());
 
+    // optivem-sample:begin
     public Task<Result<GreetResponse, SystemError>> GreetAsync(GreetRequest request)
         => _apiClient.Greetings().GreetAsync(request.UserId)
             .MapErrorAsync(MapError);
+    // optivem-sample:end
 
     private static SystemError MapError(ProblemDetailResponse problemDetail) => SystemErrorMapper.From(problemDetail);
 }

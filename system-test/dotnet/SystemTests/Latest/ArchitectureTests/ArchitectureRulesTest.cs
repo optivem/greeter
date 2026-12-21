@@ -19,7 +19,7 @@ public class ArchitectureRulesTest
         .LoadAssemblies(
             typeof(Driver.Port.IMyGreeterDriver).Assembly,
             typeof(Dsl.Core.Shared.VoidVerification).Assembly,
-            typeof(Dsl.Core.UseCase.UseCases.GreetVerification).Assembly)
+            typeof(Dsl.Core.UseCase.MyGreeterDsl).Assembly)
         .Build();
 
     // A1 — request DTOs in the driver port expose only string members, or a nested driver-port DTO that

@@ -55,10 +55,12 @@ setupCommands:
     command: dotnet build
 testFilter: '&FullyQualifiedName~<test>'
 testFilterJoin: fragment-or
+# optivem-sample:begin
 suiteGroups:
   acceptance: [acceptance-parallel-api, acceptance-isolated-api, acceptance-parallel-ui, acceptance-isolated-ui]
   acceptance-api: [acceptance-parallel-api, acceptance-isolated-api]
   acceptance-ui: [acceptance-parallel-ui, acceptance-isolated-ui]
+# optivem-sample:end
 suites:
   - id: smoke-stub
     name: latest - Smoke (stub)
@@ -78,6 +80,7 @@ suites:
     sampleTest: ShouldBeAbleToGoToJsonPlaceholder
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:begin
   - id: acceptance-parallel-api
     name: latest - Acceptance Parallel (stub) - API
     command: dotnet test --filter 'FullyQualifiedName~.Latest.AcceptanceTests&Category!=isolated' -e CHANNEL=API --logger 'trx;LogFileName=parallel-api.trx' --logger 'junit;LogFilePath=TestResults/junit/acceptance-parallel-api.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -110,6 +113,7 @@ suites:
     sampleTest: ShouldRejectGreetingWhenJsonPlaceholderIsUnavailable
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end
   - id: contract-stub
     name: latest - Contract (stub)
     command: dotnet test --filter 'FullyQualifiedName~.Latest.ExternalSystemContractTests&FullyQualifiedName~Stub&Category!=isolated' --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/contract-stub.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -131,6 +135,7 @@ suites:
     testReportPath: SystemTests/TestResults/testResults.html
     testCountPath: TestResults/junit/contract-real.xml
     sampleTest: ShouldBeAbleToGetUser
+  # optivem-sample:begin
   - id: e2e-api
     name: latest - E2E (real) - API
     command: dotnet test --filter 'FullyQualifiedName~.Latest.E2eTests' -e CHANNEL=API --logger 'trx;LogFileName=testResults.trx' --logger 'junit;LogFilePath=TestResults/junit/e2e-api.xml' --logger 'html;LogFileName=testResults.html' --logger 'console;verbosity=detailed'
@@ -149,3 +154,4 @@ suites:
     sampleTest: ShouldGreetUser
     testInstallCommands:
       - pwsh bin/Debug/net11.0/playwright.ps1 install
+  # optivem-sample:end

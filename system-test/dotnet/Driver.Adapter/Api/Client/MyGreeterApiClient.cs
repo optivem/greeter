@@ -8,14 +8,18 @@ public class MyGreeterApiClient : IDisposable
 {
     private readonly JsonHttpClient<ProblemDetailResponse> _httpClient;
     private readonly HealthController _healthController;
+    // optivem-sample:begin
     private readonly GreetingController _greetingController;
+    // optivem-sample:end
     private bool _disposed;
 
     public MyGreeterApiClient(string baseUrl)
     {
         _httpClient = new JsonHttpClient<ProblemDetailResponse>(baseUrl);
         _healthController = new HealthController(_httpClient);
+        // optivem-sample:begin
         _greetingController = new GreetingController(_httpClient);
+        // optivem-sample:end
     }
 
     public void Dispose()
@@ -34,5 +38,7 @@ public class MyGreeterApiClient : IDisposable
 
     public HealthController Health() => _healthController;
 
+    // optivem-sample:begin
     public GreetingController Greetings() => _greetingController;
+    // optivem-sample:end
 }

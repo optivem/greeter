@@ -1,5 +1,7 @@
 using Microsoft.Playwright;
+// optivem-sample:begin
 using Driver.Adapter.Ui.Client.Pages;
+// optivem-sample:end
 using Driver.Adapter.Shared.Client.Playwright;
 using System.Net;
 using PlaywrightGateway = Driver.Adapter.Shared.Client.Playwright.PageClient;
@@ -18,24 +20,25 @@ public class MyGreeterUiClient : IAsyncDisposable
     private readonly IBrowser _browser;
     private IBrowserContext _context;
     private IPage _page;
-    private GreetingPage _greetingPage;
+    // optivem-sample:begin
+    private GreetingPage? _greetingPage;
+    // optivem-sample:end
     private IResponse? _response;
 
-    private MyGreeterUiClient(string baseUrl, IBrowser browser, IBrowserContext context, IPage page, GreetingPage greetingPage)
+    private MyGreeterUiClient(string baseUrl, IBrowser browser, IBrowserContext context, IPage page)
     {
         _baseUrl = baseUrl;
         _browser = browser;
         _context = context;
         _page = page;
-        _greetingPage = greetingPage;
     }
 
     public static async Task<MyGreeterUiClient> CreateAsync(string baseUrl)
     {
         await WarmUpOnceAsync(baseUrl);
         var browser = await BrowserPool.RentAsync(IsHeadless);
-        var (context, page, greetingPage) = await OpenSessionAsync(browser, baseUrl);
-        return new MyGreeterUiClient(baseUrl, browser, context, page, greetingPage);
+        var (context, page) = await OpenSessionAsync(browser, baseUrl);
+        return new MyGreeterUiClient(baseUrl, browser, context, page);
     }
 
     private static readonly object WarmUpLock = new();
@@ -60,7 +63,7 @@ public class MyGreeterUiClient : IAsyncDisposable
         var browser = await BrowserPool.RentAsync(IsHeadless);
         try
         {
-            var (context, page, _) = await OpenSessionAsync(browser, baseUrl);
+            var (context, page) = await OpenSessionAsync(browser, baseUrl);
             try
             {
                 await page.GotoAsync(baseUrl);
@@ -80,7 +83,7 @@ public class MyGreeterUiClient : IAsyncDisposable
         }
     }
 
-    private static async Task<(IBrowserContext Context, IPage Page, GreetingPage GreetingPage)> OpenSessionAsync(
+    private static async Task<(IBrowserContext Context, IPage Page)> OpenSessionAsync(
         IBrowser browser, string baseUrl)
     {
         // Create isolated browser context with specific configuration
@@ -93,17 +96,28 @@ public class MyGreeterUiClient : IAsyncDisposable
 
         // Each test gets its own page
         var page = await context.NewPageAsync();
-        var greetingPage = new GreetingPage(new PlaywrightGateway(page, baseUrl));
-        return (context, page, greetingPage);
+        return (context, page);
     }
+
+    /// <summary>Opens the home page.</summary>
+    public async Task OpenHomePageAsync()
+    {
+        _response = await _page.GotoAsync(_baseUrl);
+    }
+
+    // optivem-sample:begin
+    /// <summary>Waits until the greeting page's user id input is shown.</summary>
+    public Task WaitForGreetingPageAsync()
+        => new PlaywrightGateway(_page, _baseUrl).WaitForVisibleAsync(GreetingPage.ReadySelector);
 
     /// <summary>Opens the greeting page, the home page, and waits until its user id input is shown.</summary>
     public async Task<GreetingPage> OpenGreetingPageAsync()
     {
-        _response = await _page.GotoAsync(_baseUrl);
-        await new PlaywrightGateway(_page, _baseUrl).WaitForVisibleAsync(GreetingPage.ReadySelector);
-        return _greetingPage;
+        await OpenHomePageAsync();
+        await WaitForGreetingPageAsync();
+        return _greetingPage ??= new GreetingPage(new PlaywrightGateway(_page, _baseUrl));
     }
+    // optivem-sample:end
 
     public bool IsStatusOk()
     {

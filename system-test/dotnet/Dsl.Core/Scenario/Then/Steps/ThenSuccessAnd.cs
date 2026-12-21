@@ -13,12 +13,15 @@ public class ThenSuccessAnd<TSuccessResponse, TSuccessVerification> : IThenSucce
         _thenClause = thenClause;
     }
 
+    // optivem-sample:begin
     public ThenGreeting<TSuccessResponse, TSuccessVerification> Greeting()
     {
         return new ThenGreeting<TSuccessResponse, TSuccessVerification>(_thenClause);
     }
 
     IThenGreeting IThenSuccessAnd.Greeting() => Greeting();
+    // optivem-sample:end
+
 
     public IThenUser User(string userId)
     {

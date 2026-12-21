@@ -36,11 +36,13 @@ namespace Dsl.Core.Scenario.When
             await _defaults.EnsureAsync(whenStepRuns: true);
         }
 
+        // optivem-sample:begin
         public WhenGreet Greet()
         {
             return new WhenGreet(_app, _scenario, () => EnsureGiven());
         }
 
         IWhenGreet IWhenStage.Greet() => Greet();
+        // optivem-sample:end
     }
 }

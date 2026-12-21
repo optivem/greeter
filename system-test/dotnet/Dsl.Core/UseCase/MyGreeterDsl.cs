@@ -29,5 +29,7 @@ public class MyGreeterDsl : IAsyncDisposable
 
     public GoToMyGreeter GoToMyGreeter() => new(_driver, _context);
 
+    // optivem-sample:begin
     public Greet Greet() => new(_driver, _context);
+    // optivem-sample:end
 }

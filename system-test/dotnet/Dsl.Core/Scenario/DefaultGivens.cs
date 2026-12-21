@@ -18,7 +18,7 @@ public sealed class DefaultGivens
 
     public void MarkUser() => _hasUser = true;
 
-    /// <summary>Creates the missing defaults that something depends on: a When step that acts needs a user to greet.</summary>
+    /// <summary>Creates the missing defaults that something depends on: a When step that acts needs a user.</summary>
     public async Task EnsureAsync(bool whenStepRuns)
     {
         if (whenStepRuns && !_hasUser)
