@@ -3,8 +3,8 @@
 #
 # Per-suite fields:
 #   - id, name: how the user / CI selects and labels this run
-#   - command: the language-native test-runner invocation (gradle / dotnet /
-#     npx --no-install playwright) that runs the suite
+#   - command: the test-runner invocation
+#     that runs the suite
 #   - env (optional): env vars added to the suite's process (CHANNEL,
 #     EXTERNAL_SYSTEM_MODE, etc.) — the runner injects these on top of the
 #     ambient environment
@@ -47,7 +47,7 @@
 # strings that could parse as a YAML scalar (`yes`, `no`, country codes).
 
 setupCommands:
-  # The spec gate (spec.yaml) reads every junit-results/*.xml, so a
+  # The spec gate (the spec: section of the gh-optivem config) reads every junit-results/*.xml, so a
   # leftover file from an earlier run would be read as this run's (REL #69).
   - name: Clear JUnit Results
     command: node -e "require('node:fs').rmSync('junit-results',{recursive:true,force:true})"
