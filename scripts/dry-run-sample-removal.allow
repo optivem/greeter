@@ -9,4 +9,3 @@ path sample-manifest.yaml  # the removal's own input: it lists the sample's path
 path scripts/*sample*  # the removal tooling (check, dry-run, this list, their tests): it names the sample to find it
 path .github/workflows/*sample*  # the workflows that run the removal tooling
 path CONTRIBUTING.md  # its "Sample markers and manifest" section documents the removal with the sample's paths as examples
-path .claude/agents/test-comparator.md  # a maintainer agent prompt whose examples name the greet step; not part of any build

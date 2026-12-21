@@ -163,13 +163,13 @@ For each non-logical transition, provide an action item describing the gap (e.g.
 ### 2. Test Method Names
 - For each matching test class, list all test method names side by side.
 - Flag methods that exist in one language but not another.
-- Flag methods with similar intent but different names (e.g. `greetingShouldStartWithHello` vs `messageShouldBeginWithHello`).
+- Flag methods with similar intent but different names (e.g. `orderShouldStartWithPending` vs `statusShouldBeginWithPending`).
 
 ### 3. Test Body Logic
 - For each matching test method, compare the scenario DSL calls (given/when/then chains).
 - Flag differences in:
   - Setup steps (`.given()` calls — the JSONPlaceholder user, its availability)
-  - Action steps (`.when()` calls — greet, etc.)
+  - Action steps (`.when()` calls — place order, etc.)
   - Assertion steps (`.then()` / `.and()` calls — shouldSucceed, hasMessage, etc.)
   - Test data values (user ids, user names, etc.)
   - Channel annotations (API, UI, or both)
@@ -197,13 +197,13 @@ Compare the four-layer architecture infrastructure across languages. For each la
 
 ### 4. Use Case DSL Layer
 - Use case driver interfaces and implementations
-- MyGreeter use cases (greet user)
+- MyGreeter use cases (place order)
 - External system use cases (JSONPlaceholder)
 - Stub vs real driver variants
 
 ### 5. Scenario DSL Layer
 - Scenario builder classes (given/when/then step definitions)
-- Available step methods (e.g. `user()`, `jsonPlaceholder()`, `greet()`)
+- Available step methods (e.g. `user()`, `jsonPlaceholder()`, `placeOrder()`)
 - Fluent API method signatures and return types
 - Assertion methods (e.g. `hasMessage()`, `shouldFail()`, `errorMessage()`)
 - Assume/precondition support
@@ -318,33 +318,33 @@ Mode: [latest | legacy | both]
 #### Class Coverage
 | Class Name                       | Java | .NET | TypeScript |
 |----------------------------------|------|------|------------|
-| GreetUserPositiveTest           |  Y   |  Y   |     Y      |
-| GreetUserNegativeTest           |  Y   |  Y   |     N      |
+| PlaceOrderPositiveTest           |  Y   |  Y   |     Y      |
+| PlaceOrderNegativeTest           |  Y   |  Y   |     N      |
 
 Missing classes:
-  - GreetUserNegativeTest — missing in TypeScript
+  - PlaceOrderNegativeTest — missing in TypeScript
     Action: Add TypeScript test class matching Java/C# version
 
-#### Method Differences — GreetUserPositiveTest
+#### Method Differences — PlaceOrderPositiveTest
 
 | Method Name (Java)                              | .NET | TypeScript | Match? |
 |-------------------------------------------------|------|------------|--------|
-| shouldGreetTheDefaultUser                       |  Y   |     Y      |  Full  |
-| shouldGreetUserWithAnyName                     |  Y   |     N      |  —     |
+| shouldPlaceOrderForTheDefaultUser                       |  Y   |     Y      |  Full  |
+| shouldPlaceOrderWithAnyUserName                     |  Y   |     N      |  —     |
 
 Missing methods:
-  - shouldGreetUserWithAnyName — missing in TypeScript
-    Action: Add to TypeScript GreetUserPositiveTest
+  - shouldPlaceOrderWithAnyUserName — missing in TypeScript
+    Action: Add to TypeScript PlaceOrderPositiveTest
 
-#### Body Differences — GreetUserPositiveTest
+#### Body Differences — PlaceOrderPositiveTest
 
-  Method: shouldGreetUserByTheNameJsonPlaceholderHas
+  Method: shouldPlaceOrderForTheNameJsonPlaceholderHas
   - Java: uses .withUserId("2"), .withName("Ervin Howell")
   - .NET: uses .withUserId("2"), .withName("Ervin Howell")
   - TypeScript: uses .withUserId("3"), .withName("Clementine Bauch")
     Action: Align TypeScript test data to match Java/C# ("2", "Ervin Howell")
 
-  Method: shouldGreetTheDefaultUser
+  Method: shouldPlaceOrderForTheDefaultUser
   - Java: @Channel({UI, API})
   - .NET: [Channel(UI, API)]
   - TypeScript: only tests API channel
