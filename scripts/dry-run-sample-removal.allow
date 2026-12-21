@@ -9,3 +9,4 @@ path sample-manifest.yaml  # the removal's own input: it lists the sample's path
 path scripts/*sample*  # the removal tooling (check, dry-run, this list, their tests): it names the sample to find it
 path .github/workflows/*sample*  # the workflows that run the removal tooling
 path CONTRIBUTING.md  # its "Sample markers and manifest" section documents the removal with the sample's paths as examples
+# Kept on purpose, not a sample leftover: system/monolith/typescript/package.json keeps the `zod` dependency after the removal (JSON cannot hold optivem-sample markers). Schema validation of external input at boundaries is standard in TypeScript and a student's own features need it (optivem/greeter#192). It names nothing the grep finds, so it needs no rule here.
