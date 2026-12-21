@@ -2,9 +2,9 @@ name: 'Cloud Settings'
 description: >-
   Reads one environment's settings from cloud.yaml (gh-optivem docs/cloud-setup.md) through
   `gh optivem cloud settings`, the same reader `gh optivem cloud setup` uses, so the pipelines and the setup agree.
-  Fails on an invalid file. Without cloud.yaml every output is its default. Region and custom domains
+  Installs gh-optivem when the job has not. Fails on an invalid file. Without cloud.yaml every output is its default. Region and custom domains
   reach the pipelines through the GCP_REGION and *_DOMAIN variables `gh optivem cloud setup` sets from the same file.
-  Needs the repo checked out and gh-optivem installed first (optivem/actions/install-gh-optivem@v1, v1.13.0 or later).
+  Needs the repo checked out.
 
 inputs:
   environment:
@@ -14,6 +14,10 @@ inputs:
     description: 'Checkout root holding cloud.yaml'
     required: false
     default: '.'
+  github-token:
+    description: 'Token for installing gh-optivem when the job has not installed it'
+    required: false
+    default: ${{ github.token }}
 
 outputs:
   database-provider:
@@ -32,12 +36,27 @@ outputs:
 runs:
   using: 'composite'
   steps:
+    - name: Check gh-optivem
+      id: gh-optivem
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        if gh optivem --version > /dev/null 2>&1; then echo "installed=true" >> "$GITHUB_OUTPUT"; else echo "installed=false" >> "$GITHUB_OUTPUT"; fi
+
+    - name: Install gh-optivem
+      if: steps.gh-optivem.outputs.installed != 'true'
+      uses: optivem/actions/install-gh-optivem@v1
+      with:
+        github-token: ${{ inputs.github-token }}
+
     - name: Read Cloud Settings
       id: read
       shell: bash
       env:
         ENVIRONMENT: ${{ inputs.environment }}
         ROOT: ${{ inputs.path }}
+        GH_TOKEN: ${{ inputs.github-token }}
       run: |
         set -euo pipefail
         # Appends every setting as a name=value step output (GITHUB_OUTPUT is set) and prints them to the log
