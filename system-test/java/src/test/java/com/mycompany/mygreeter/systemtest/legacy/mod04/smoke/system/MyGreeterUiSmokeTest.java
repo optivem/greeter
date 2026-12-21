@@ -14,7 +14,7 @@ class MyGreeterUiSmokeTest extends BaseClientTest {
 
     @Test
     void shouldBeAbleToGoToMyGreeter() {
-        myGreeterUiClient.openGreetingPage();
+        myGreeterUiClient.openHomePage();
         assertTrue(myGreeterUiClient.isPageLoaded());
     }
 }

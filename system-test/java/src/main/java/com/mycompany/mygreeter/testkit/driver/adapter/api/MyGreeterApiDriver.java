@@ -6,8 +6,10 @@ import com.mycompany.mygreeter.testkit.driver.adapter.api.client.MyGreeterApiCli
 import com.mycompany.mygreeter.testkit.driver.port.MyGreeterDriver;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.GoToMyGreeterRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.GoToMyGreeterResponse;
+// optivem-sample:begin
 import com.mycompany.mygreeter.testkit.driver.port.dtos.GreetRequest;
 import com.mycompany.mygreeter.testkit.driver.port.dtos.GreetResponse;
+// optivem-sample:end
 import com.mycompany.mygreeter.testkit.driver.port.dtos.error.SystemError;
 
 public class MyGreeterApiDriver implements MyGreeterDriver {
@@ -29,8 +31,10 @@ public class MyGreeterApiDriver implements MyGreeterDriver {
                 .map(value -> GoToMyGreeterResponse.builder().build());
     }
 
+    // optivem-sample:begin
     @Override
     public Result<GreetResponse, SystemError> greet(GreetRequest request) {
         return apiClient.greetings().greet(request.getUserId()).mapError(SystemErrorMapper::from);
     }
+    // optivem-sample:end
 }

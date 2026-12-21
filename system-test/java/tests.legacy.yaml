@@ -25,7 +25,9 @@ testFilterJoin: repeat
 # names. As in tests.yaml, `contract-stub` is the non-isolated suite only;
 # mod11-contract-stub-isolated stays declared-but-unreferenced.
 suiteGroups:
+# optivem-sample:begin
   acceptance: [mod10-acceptance-api, mod10-acceptance-ui, mod10-acceptance-isolated-api, mod10-acceptance-isolated-ui]
+# optivem-sample:end
   contract-stub: [mod11-contract-stub]
   contract-real: [mod11-contract-real]
 suites:
@@ -36,6 +38,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod02-smoke
     sampleTest: shouldBeAbleToGoToMyGreeter
+  # optivem-sample:begin
   - id: mod03-e2e
     name: mod03 (e2e) - E2E (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod03 -Dtype=e2e -PtestResultsDir=test-results/mod03-e2e
@@ -43,6 +46,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod03-e2e
     sampleTest: shouldGreetUser
+  # optivem-sample:end
   - id: mod04-smoke
     name: mod04 (clients) - Smoke (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod04 -Dtype=smoke -DexternalSystemMode=real -PtestResultsDir=test-results/mod04-smoke
@@ -50,6 +54,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod04-smoke
     sampleTest: shouldBeAbleToGoToMyGreeter
+  # optivem-sample:begin
   - id: mod04-e2e
     name: mod04 (clients) - E2E (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod04 -Dtype=e2e -PtestResultsDir=test-results/mod04-e2e
@@ -57,6 +62,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod04-e2e
     sampleTest: shouldGreetUser
+  # optivem-sample:end
   - id: mod05-smoke
     name: mod05 (drivers) - Smoke (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod05 -Dtype=smoke -DexternalSystemMode=real -PtestResultsDir=test-results/mod05-smoke
@@ -64,6 +70,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod05-smoke
     sampleTest: shouldBeAbleToGoToMyGreeter
+  # optivem-sample:begin
   - id: mod05-e2e
     name: mod05 (drivers) - E2E (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod05 -Dtype=e2e -PtestResultsDir=test-results/mod05-e2e
@@ -71,6 +78,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod05-e2e
     sampleTest: shouldGreetUser
+  # optivem-sample:end
   - id: mod06-smoke
     name: mod06 (channels) - Smoke (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod06 -Dtype=smoke -DexternalSystemMode=real -PtestResultsDir=test-results/mod06-smoke
@@ -78,6 +86,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod06-smoke
     sampleTest: shouldBeAbleToGoToMyGreeter
+  # optivem-sample:begin
   - id: mod06-e2e-api
     name: mod06 (channels) - E2E (real) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=mod06 -Dtype=e2e -Dchannel=API -PtestResultsDir=test-results/mod06-e2e-api
@@ -92,6 +101,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod06-e2e-ui
     sampleTest: shouldGreetUser
+  # optivem-sample:end
   - id: mod07-smoke
     name: mod07 (app dsl) - Smoke (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod07 -Dtype=smoke -DexternalSystemMode=real -PtestResultsDir=test-results/mod07-smoke
@@ -99,6 +109,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod07-smoke
     sampleTest: shouldBeAbleToGoToMyGreeter
+  # optivem-sample:begin
   - id: mod07-e2e-api
     name: mod07 (app dsl) - E2E (real) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=mod07 -Dtype=e2e -Dchannel=API -PtestResultsDir=test-results/mod07-e2e-api
@@ -113,6 +124,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod07-e2e-ui
     sampleTest: shouldGreetUser
+  # optivem-sample:end
   - id: mod08-smoke
     name: mod08 (scenario dsl) - Smoke (real)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod08 -Dtype=smoke -DexternalSystemMode=real -PtestResultsDir=test-results/mod08-smoke
@@ -120,6 +132,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod08-smoke
     sampleTest: shouldBeAbleToGoToMyGreeter
+  # optivem-sample:begin
   - id: mod08-e2e-api
     name: mod08 (scenario dsl) - E2E (real) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=mod08 -Dtype=e2e -Dchannel=API -PtestResultsDir=test-results/mod08-e2e-api
@@ -134,6 +147,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod08-e2e-ui
     sampleTest: shouldGreetUser
+  # optivem-sample:end
   - id: mod09-smoke-stub
     name: mod09 (external stubs) - Smoke (stub)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod09 -Dtype=smoke -DexternalSystemMode=stub -PtestResultsDir=test-results/mod09-smoke-stub
@@ -148,6 +162,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod09-smoke-real
     sampleTest: shouldBeAbleToGoToJsonPlaceholder
+  # optivem-sample:begin
   - id: mod10-acceptance-api
     name: mod10 (acceptance) - Acceptance (stub) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=mod10 -Dtype=acceptance -DexcludeTags=isolated -Dchannel=API -PtestResultsDir=test-results/mod10-acceptance-api
@@ -176,6 +191,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod10-acceptance-isolated-ui
     sampleTest: shouldRejectGreetingWhenJsonPlaceholderIsUnavailable
+  # optivem-sample:end
   - id: mod11-contract-stub
     name: mod11 (contract) - Contract (stub)
     command: .\gradlew.bat test --warning-mode none -Dversion=mod11 -Dtype=contract -DexcludeTags=isolated -DexternalSystemMode=stub -PtestResultsDir=test-results/mod11-contract-stub
@@ -197,6 +213,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod11-contract-real
     sampleTest: shouldBeAbleToGetUser
+  # optivem-sample:begin
   - id: mod11-e2e-api
     name: mod11 (contract) - E2E (real) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=mod11 -Dtype=e2e -Dchannel=API -PtestResultsDir=test-results/mod11-e2e-api
@@ -211,3 +228,4 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/mod11-e2e-ui
     sampleTest: shouldGreetUser
+  # optivem-sample:end

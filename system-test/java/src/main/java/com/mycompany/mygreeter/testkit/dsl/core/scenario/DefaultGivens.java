@@ -20,7 +20,7 @@ public class DefaultGivens {
         hasUser = true;
     }
 
-    /** Creates the missing defaults that something depends on: a When step that acts needs a user to greet. */
+    /** Creates the missing defaults that something depends on: a When step that acts needs a user to exist. */
     public void ensure(boolean whenStepRuns) {
         if (whenStepRuns && !hasUser) {
             app.jsonPlaceholder().returnsUser()

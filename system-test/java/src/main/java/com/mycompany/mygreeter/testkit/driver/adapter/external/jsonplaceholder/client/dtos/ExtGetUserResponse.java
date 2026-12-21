@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** The part of JSONPlaceholder's user the greeting needs; the real one carries an address, a company and more. */
+/** The part of JSONPlaceholder's user the system needs; the real one carries an address, a company and more. */
 @Data
 @Builder
 @NoArgsConstructor

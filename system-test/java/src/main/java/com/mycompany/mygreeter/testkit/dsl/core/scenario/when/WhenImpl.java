@@ -2,7 +2,9 @@ package com.mycompany.mygreeter.testkit.dsl.core.scenario.when;
 
 import com.mycompany.mygreeter.testkit.dsl.core.ScenarioDslImpl;
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.DefaultGivens;
+// optivem-sample:begin
 import com.mycompany.mygreeter.testkit.dsl.core.scenario.when.steps.WhenGreetImpl;
+// optivem-sample:end
 import com.mycompany.mygreeter.testkit.dsl.core.usecase.UseCaseDsl;
 import com.mycompany.mygreeter.testkit.dsl.port.when.WhenStage;
 
@@ -25,9 +27,11 @@ public class WhenImpl implements WhenStage {
         defaults.ensure(true);
     }
 
+    // optivem-sample:begin
     @Override
     public WhenGreetImpl greet() {
         ensureDefaults();
         return new WhenGreetImpl(app, scenario);
     }
+    // optivem-sample:end
 }

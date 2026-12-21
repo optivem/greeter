@@ -6,7 +6,9 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Response;
 import com.mycompany.mygreeter.testkit.common.Closer;
 import com.mycompany.mygreeter.testkit.driver.adapter.shared.client.playwright.PageClient;
+// optivem-sample:begin
 import com.mycompany.mygreeter.testkit.driver.adapter.ui.client.pages.GreetingPage;
+// optivem-sample:end
 
 import org.springframework.http.HttpStatus;
 
@@ -21,7 +23,9 @@ public class MyGreeterUiClient implements AutoCloseable {
     private BrowserContext context;
     private Page page;
     private PageClient pageClient;
+    // optivem-sample:begin
     private GreetingPage greetingPage;
+    // optivem-sample:end
 
     private Response response;
 
@@ -44,16 +48,30 @@ public class MyGreeterUiClient implements AutoCloseable {
         this.page = context.newPage();
 
         this.pageClient = new PageClient(page);
+        // optivem-sample:begin
         this.greetingPage = new GreetingPage(pageClient);
+        // optivem-sample:end
         this.response = null;
+    }
+
+    /** Opens the home page. */
+    public void openHomePage() {
+        response = page.navigate(baseUrl);
+    }
+
+    // optivem-sample:begin
+    /** Waits until the greeting page's user id input is shown. */
+    public GreetingPage waitForGreetingPage() {
+        pageClient.waitForVisible(GreetingPage.READY_SELECTOR);
+        return greetingPage;
     }
 
     /** Opens the greeting page, the home page, and waits until its user id input is shown. */
     public GreetingPage openGreetingPage() {
-        response = page.navigate(baseUrl);
-        pageClient.waitForVisible(GreetingPage.READY_SELECTOR);
-        return greetingPage;
+        openHomePage();
+        return waitForGreetingPage();
     }
+    // optivem-sample:end
 
     public boolean isStatusOk() {
         return response.status() == HttpStatus.OK.value();

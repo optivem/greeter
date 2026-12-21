@@ -45,10 +45,12 @@ setupCommands:
     command: .\gradlew.bat clean compileJava compileTestJava --warning-mode none
 testFilter: --tests '*.<test>'
 testFilterJoin: repeat
+# optivem-sample:begin
 suiteGroups:
   acceptance: [acceptance-parallel-api, acceptance-isolated-api, acceptance-parallel-ui, acceptance-isolated-ui]
   acceptance-api: [acceptance-parallel-api, acceptance-isolated-api]
   acceptance-ui: [acceptance-parallel-ui, acceptance-isolated-ui]
+# optivem-sample:end
 suites:
   - id: smoke-stub
     name: latest - Smoke (stub)
@@ -64,6 +66,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/smoke-real
     sampleTest: shouldBeAbleToGoToJsonPlaceholder
+  # optivem-sample:begin
   - id: acceptance-parallel-api
     name: latest - Acceptance Parallel (stub) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=acceptance -DexcludeTags=isolated -Dchannel=API -PtestResultsDir=test-results/parallel-api
@@ -92,6 +95,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/isolated-ui
     sampleTest: shouldRejectGreetingWhenJsonPlaceholderIsUnavailable
+  # optivem-sample:end
   - id: contract-stub
     name: latest - Contract (stub)
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=contract -DexcludeTags=isolated -DexternalSystemMode=stub -PtestResultsDir=test-results/stub
@@ -113,6 +117,7 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/real
     sampleTest: shouldBeAbleToGetUser
+  # optivem-sample:begin
   - id: e2e-api
     name: latest - E2E (real) - API
     command: .\gradlew.bat test --warning-mode none -Dversion=latest -Dtype=e2e -Dchannel=API -PtestResultsDir=test-results/e2e-api
@@ -127,3 +132,4 @@ suites:
     testReportPath: build/reports/tests/test/index.html
     testCountPath: build/test-results/e2e-ui
     sampleTest: shouldGreetUser
+  # optivem-sample:end

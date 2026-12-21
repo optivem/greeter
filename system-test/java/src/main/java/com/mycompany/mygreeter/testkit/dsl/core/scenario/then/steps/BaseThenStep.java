@@ -19,9 +19,11 @@ public abstract class BaseThenStep<R, V extends ResponseVerification<R>> {
         return this;
     }
 
+    // optivem-sample:begin
     public ThenGreetingImpl<R, V> greeting() {
         return new ThenGreetingImpl<>(app, executionResult, successVerification);
     }
+    // optivem-sample:end
 
     public ThenUserImpl user(String userId) {
         var verification = app.jsonPlaceholder().getUser().userId(userId).execute().shouldSucceed();
