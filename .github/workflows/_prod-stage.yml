@@ -184,7 +184,9 @@ jobs:
   snapshot:
     needs: check
     runs-on: ubuntu-latest
-    environment: ${{ inputs.architecture }}-${{ inputs.language }}-production
+    environment:
+      name: ${{ inputs.architecture }}-${{ inputs.language }}-production
+      deployment: false
     permissions:
       contents: read
       id-token: write
@@ -259,7 +261,9 @@ jobs:
     needs: [snapshot, deploy]
     if: always() && needs.snapshot.result == 'success' && (needs.deploy.result == 'failure' || needs.deploy.result == 'cancelled') && needs.snapshot.outputs.revisions != '[]'
     runs-on: ubuntu-latest
-    environment: ${{ inputs.architecture }}-${{ inputs.language }}-production
+    environment:
+      name: ${{ inputs.architecture }}-${{ inputs.language }}-production
+      deployment: false
     permissions:
       contents: read
       id-token: write
@@ -361,7 +365,9 @@ jobs:
   release:
     needs: [check, deploy]
     runs-on: ubuntu-latest
-    environment: ${{ inputs.architecture }}-${{ inputs.language }}-production
+    environment:
+      name: ${{ inputs.architecture }}-${{ inputs.language }}-production
+      deployment: false
     permissions:
       contents: write
       packages: write

@@ -72,7 +72,9 @@ jobs:
   shared-images:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: ${{ inputs.architecture }}-${{ inputs.language }}-${{ inputs.stage }}
+    environment:
+      name: ${{ inputs.architecture }}-${{ inputs.language }}-${{ inputs.stage }}
+      deployment: false
     permissions:
       contents: read
     outputs:
@@ -151,7 +153,9 @@ jobs:
     needs: [shared-images]
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: ${{ inputs.architecture }}-${{ inputs.language }}-${{ inputs.stage }}
+    environment:
+      name: ${{ inputs.architecture }}-${{ inputs.language }}-${{ inputs.stage }}
+      deployment: false
     permissions:
       contents: read
       id-token: write
@@ -332,7 +336,9 @@ jobs:
     needs: [shared-images, deploy-stack]
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: ${{ inputs.architecture }}-${{ inputs.language }}-${{ inputs.stage }}
+    environment:
+      name: ${{ inputs.architecture }}-${{ inputs.language }}-${{ inputs.stage }}
+      deployment: false
     permissions:
       contents: read
       packages: read
