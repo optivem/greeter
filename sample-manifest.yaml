@@ -1,0 +1,8 @@
+# Sample manifest: every path that belongs only to the greeting sample (UC-001).
+# `gh optivem kickoff remove-sample` deletes each path listed here (a directory
+# means its whole tree), then strips every optivem-sample marker region.
+# Format and markers: CONTRIBUTING.md, "Sample markers and manifest".
+# Checked by scripts/check-sample-markers.sh.
+files:
+  # docs
+  - docs/use-cases/UC-001-greet-user

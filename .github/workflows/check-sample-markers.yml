@@ -1,0 +1,26 @@
+name: check-sample-markers
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-sample-markers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-sample-markers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test the check
+        run: bash scripts/tests/check-sample-markers.test.sh
+
+      - name: Check sample markers and manifest
+        run: bash scripts/check-sample-markers.sh

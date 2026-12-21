@@ -4,6 +4,7 @@ How to build and verify changes locally.
 
 - [Prerequisites](#prerequisites)
 - [Running system tests](#running-system-tests)
+- [Sample markers and manifest](#sample-markers-and-manifest)
 
 ## Prerequisites
 
@@ -93,6 +94,50 @@ pre-commit verification described in [AGENTS.md](AGENTS.md).
 Do **not** substitute `./gradlew test`, `mvn test`, `dotnet test`, or `npm
 test` — these wrappers manage Docker containers and per-suite environment
 variables that the raw toolchain does not.
+
+## Sample markers and manifest
+
+The greeting use case (UC-001) is a sample: `gh optivem kickoff remove-sample` deletes it so a student starts from an empty system that still builds. Greeter marks what belongs only to the sample in two ways. Removal deletes every path in the manifest, then strips every marked region, then the build must still pass.
+
+### Markers
+
+A marked region is a begin-marker line, the sample-only lines, and an end-marker line. Stripping deletes every line from the begin-marker line through the end-marker line, both included. The token is always `optivem-sample:begin` / `optivem-sample:end`; only the comment syntax changes with the file type:
+
+| Comment style | Files | Begin line | End line |
+|---|---|---|---|
+| `//` | C#, Java, TypeScript, JavaScript, Gradle | `// optivem-sample:begin` | `// optivem-sample:end` |
+| `#` | YAML, shell, Dockerfile, `.properties`, `.env` | `# optivem-sample:begin` | `# optivem-sample:end` |
+| `<!-- -->` | Markdown, HTML, XML (`.csproj`, `pom.xml`) | `<!-- optivem-sample:begin -->` | `<!-- optivem-sample:end -->` |
+| `--` | SQL | `-- optivem-sample:begin` | `-- optivem-sample:end` |
+| `{/* */}` | TSX/JSX inside markup | `{/* optivem-sample:begin */}` | `{/* optivem-sample:end */}` |
+
+Rules:
+
+- A marker is the only content of its line, apart from leading whitespace and the comment syntax. A line that holds anything else is not a marker.
+- Pairs don't nest, and every begin has its end in the same file.
+- After the strip the file must still compile and lint: put the markers around whole statements, members, imports or blocks, never inside an expression.
+- In Markdown, a marker line inside a table or a list breaks it: wrap the whole table or list, or the paragraph.
+- File types without comments (e.g. JSON) can't hold markers: such a file is either wholly in the manifest or must not reference the sample.
+- A file that belongs only to the sample goes in the manifest, not between markers.
+
+### Manifest
+
+[`sample-manifest.yaml`](sample-manifest.yaml) at the repo root (fixed path) lists the sample-only paths. It is a plain YAML subset, parseable line by line:
+
+```yaml
+# docs
+files:
+  # one comment per build unit, for grouping
+  - docs/use-cases/UC-001-greet-user
+  - system/monolith/java/src/main/java/com/mycompany/mygreeter/controllers/web/GreetingController.java
+```
+
+- One `files:` line, then one `  - <path>` line per path: relative to the repo root, no quotes, no inline comment. A path is a file or a directory (a directory means its whole tree).
+- Blank lines and `#` comment lines are allowed anywhere. `files:` with no items is an empty manifest.
+
+### Check
+
+`bash scripts/check-sample-markers.sh` checks the manifest and the markers of every tracked file: it fails, naming the file and line, when a manifest path doesn't exist, a manifest line is malformed, or a marker pair is unbalanced or nested. Its tests are `bash scripts/tests/check-sample-markers.test.sh`. The `check-sample-markers` workflow runs both on every push to `main` and every pull request.
 
 ## Line endings
 
