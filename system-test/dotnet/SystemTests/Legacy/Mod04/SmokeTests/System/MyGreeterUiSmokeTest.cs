@@ -16,9 +16,9 @@ public class MyGreeterUiSmokeTest : BaseClientTest
     public async Task ShouldBeAbleToGoToMyGreeter()
     {
         await _myGreeterUiClient!.OpenHomePageAsync();
-// optivem-sample:begin
+        // optivem-sample:begin
         await _myGreeterUiClient.WaitForGreetingPageAsync();
-// optivem-sample:end
+        // optivem-sample:end
         (await _myGreeterUiClient.IsPageLoadedAsync()).ShouldBeTrue();
     }
 }

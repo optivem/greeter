@@ -6,6 +6,7 @@ using Driver.Adapter.Shared.Client.Playwright;
 using System.Net;
 using PlaywrightGateway = Driver.Adapter.Shared.Client.Playwright.PageClient;
 namespace Driver.Adapter.Ui.Client;
+
 public class MyGreeterUiClient : IAsyncDisposable
 {
     // Default: headless mode (browser not visible)
@@ -18,8 +19,8 @@ public class MyGreeterUiClient : IAsyncDisposable
 
     private readonly string _baseUrl;
     private readonly IBrowser _browser;
-    private IBrowserContext _context;
-    private IPage _page;
+    private readonly IBrowserContext _context;
+    private readonly IPage _page;
     // optivem-sample:begin
     private GreetingPage? _greetingPage;
     // optivem-sample:end
@@ -75,7 +76,7 @@ public class MyGreeterUiClient : IAsyncDisposable
         }
         catch (Exception e)
         {
-            Console.Error.WriteLine($"UI warm-up against {baseUrl} failed, the tests go on without it: {e.Message}");
+            await Console.Error.WriteLineAsync($"UI warm-up against {baseUrl} failed, the tests go on without it: {e.Message}");
         }
         finally
         {

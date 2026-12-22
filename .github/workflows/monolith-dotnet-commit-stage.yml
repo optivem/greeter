@@ -112,6 +112,11 @@ jobs:
         with:
           project: system/monolith/dotnet
 
+      - name: Run Linter (test kit)
+        uses: ./.github/actions/lint
+        with:
+          project: system-test/dotnet
+
       - name: Install gh-optivem CLI extension
         uses: optivem/actions/install-gh-optivem@v1
         with:
