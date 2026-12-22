@@ -54,6 +54,10 @@ jobs:
   # === Resolve Release Candidate ===
   check:
     runs-on: ubuntu-latest
+    # Per-system qa environment: the job reads this stage's variables and protection rules (optivem/shop#313); deployment: false = no deployment record
+    environment:
+      name: ${{ inputs.architecture }}-${{ inputs.language }}-qa
+      deployment: false
     permissions:
       contents: read
     outputs:
