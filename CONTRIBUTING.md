@@ -8,20 +8,15 @@ How to build and verify changes locally.
 
 ## Prerequisites
 
-Install these tools locally, matching the versions CI uses. `gh optivem compile --all-configs` and the system tests build every language, so a missing SDK fails the build.
+`gh optivem compile --all-configs` and the system tests build every language, so you need every toolchain. Install Docker Desktop and the [gh CLI](https://cli.github.com/), then add the gh optivem extension and check your machine from the repo root:
 
-| Toolchain | Version | Install (Windows) |
-|---|---|---|
-| .NET SDK | 11 | `winget install Microsoft.DotNet.SDK.11` |
-| JDK | 25 | `winget install Microsoft.OpenJDK.25` |
-| Node.js | 26 | `winget install OpenJS.NodeJS.LTS` |
-| Docker | — | Docker Desktop |
-| gh CLI | — | `winget install --id GitHub.cli -e`, then `gh auth login` |
-| gh optivem extension | — | `gh extension install optivem/gh-optivem` (after the gh CLI) |
+```bash
+gh auth login
+gh extension install optivem/gh-optivem
+gh optivem environment verify
+```
 
-A .NET SDK older than 11 fails with `NETSDK1045` ("does not support targeting .NET 11.0").
-
-Run `gh optivem environment verify` to check the tools and credentials gh-optivem needs (`gh optivem environment setup` installs what is missing). The cloud tools are checked by `gh optivem cloud setup` itself before it starts; see gh-optivem's [cloud setup guide](https://github.com/optivem/gh-optivem/blob/main/docs/cloud-setup.md). The [devcontainer](.devcontainer/README.md) has every tool pre-installed.
+`verify` checks the tools and credentials gh-optivem needs, against the toolchain versions in [template.yaml](template.yaml). `gh optivem environment setup --lang java,dotnet,typescript` installs the toolchains that are missing (on Windows; elsewhere it says where to get each one). The cloud tools are checked by `gh optivem cloud setup` itself before it starts; see gh-optivem's [cloud setup guide](https://github.com/optivem/gh-optivem/blob/main/docs/cloud-setup.md). The [devcontainer](.devcontainer/README.md) has every tool pre-installed.
 
 ## Running the system locally — `gh optivem system start --system real`
 

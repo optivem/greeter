@@ -7,3 +7,6 @@ architectures:
     backend: [dotnet, java, typescript]
     frontend: [react]
 test-languages: [dotnet, java, typescript]
+# The major versions the system and system-test builds use; `gh optivem environment
+# setup` and `verify` read them from here.
+toolchains: {java: 25, dotnet: 11, node: 26}
