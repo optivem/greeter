@@ -37,7 +37,7 @@ public class MyGreeterUiClient : IAsyncDisposable
     {
         await WarmUpOnceAsync(baseUrl);
         var browser = await BrowserPool.RentAsync(IsHeadless);
-        var (context, page) = await OpenSessionAsync(browser, baseUrl);
+        var (context, page) = await OpenSessionAsync(browser);
         return new MyGreeterUiClient(baseUrl, browser, context, page);
     }
 
@@ -63,7 +63,7 @@ public class MyGreeterUiClient : IAsyncDisposable
         var browser = await BrowserPool.RentAsync(IsHeadless);
         try
         {
-            var (context, page) = await OpenSessionAsync(browser, baseUrl);
+            var (context, page) = await OpenSessionAsync(browser);
             try
             {
                 await page.GotoAsync(baseUrl);
@@ -84,7 +84,7 @@ public class MyGreeterUiClient : IAsyncDisposable
     }
 
     private static async Task<(IBrowserContext Context, IPage Page)> OpenSessionAsync(
-        IBrowser browser, string baseUrl)
+        IBrowser browser)
     {
         // Create isolated browser context with specific configuration
         var contextOptions = new BrowserNewContextOptions
