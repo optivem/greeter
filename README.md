@@ -10,11 +10,11 @@ MyGreeter (`greeter`) is a minimal "Hello, <name>!" system, built to be copied: 
 
 To build and test locally, install:
 
-- **JDK 25**, **.NET SDK 11** and **Node.js 26**: every language is built (`gh optivem compile --all-configs`, the system tests), so a missing or older SDK fails the build.
+- **JDK**, **.NET SDK** and **Node.js**: every language is built (`gh optivem compile --all-configs`, the system tests), so a missing or older SDK fails the build.
 - **Docker**, running: the systems and the system tests run in containers.
 - **gh CLI**, logged in (`gh auth login`), with the **gh optivem** extension (`gh extension install optivem/gh-optivem`).
 
-`gh optivem environment verify` checks the tools and credentials gh-optivem needs. `gh optivem cloud setup` checks the cloud tools itself before it starts. [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites) has the setup commands; the [devcontainer](.devcontainer/README.md) has every tool already installed.
+`gh optivem environment verify` checks the tools and credentials gh-optivem needs, against the toolchain versions in [template.yaml](template.yaml). `gh optivem cloud setup` checks the cloud tools itself before it starts. [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites) has the setup commands; the [devcontainer](.devcontainer/README.md) has every tool already installed.
 
 ## Architecture
 
