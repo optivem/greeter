@@ -5,7 +5,7 @@ name: monolith-dotnet-commit-stage
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "rehearsal/**" ]
     paths:
         - 'system/monolith/dotnet/**'
         - '!system/monolith/dotnet/VERSION'
@@ -90,7 +90,7 @@ jobs:
 
       - name: Note Build Only (not on main)
         if: steps.check-on-main.outputs.on-branch != 'true'
-        run: 'echo "::notice::This commit is not on main: built and tested; no image is pushed and no release is made."'
+        run: 'echo "::notice::This commit is not on main (e.g. a rehearsal branch): built and tested; a rehearsal push publishes only its sha-<sha> image, never latest or a release."'
 
       # === Compile Code ===
       - name: Setup .NET
@@ -161,7 +161,7 @@ jobs:
           file: system/monolith/dotnet/VERSION
 
       - name: Compose Dev Version
-        if: steps.check-on-main.outputs.on-branch == 'true'
+        if: steps.check-on-main.outputs.on-branch == 'true' && !startsWith(github.ref, 'refs/heads/rehearsal/')
         id: dev-version
         uses: optivem/actions/compose-prerelease-version@v1
         with:
@@ -182,12 +182,14 @@ jobs:
           annotations: org.opencontainers.image.revision=${{ env.COMMIT_SHA }}
           tags: |
             type=raw,value=sha-${{ env.COMMIT_SHA }}
-            type=raw,value=latest
-            type=raw,value=${{ steps.dev-version.outputs.version }},enable=${{ steps.check-on-main.outputs.on-branch == 'true' }}
+            type=raw,value=latest,enable=${{ steps.check-on-main.outputs.on-branch == 'true' && !startsWith(github.ref, 'refs/heads/rehearsal/') }}
+            type=raw,value=${{ steps.dev-version.outputs.version }},enable=${{ steps.check-on-main.outputs.on-branch == 'true' && !startsWith(github.ref, 'refs/heads/rehearsal/') }}
 
       # === Publish Docker Image ===
+      # A rehearsal branch pushes its sha-<sha> image only (never latest, never a dev version), so the
+      # acceptance stage can test that branch head; same credentials as main.
       - name: Log in to GHCR
-        if: steps.check-on-main.outputs.on-branch == 'true'
+        if: steps.check-on-main.outputs.on-branch == 'true' || startsWith(github.ref, 'refs/heads/rehearsal/')
         uses: optivem/actions/docker-login@v1
         with:
           registry: ghcr.io
@@ -200,7 +202,7 @@ jobs:
         with:
           context: system/monolith/dotnet
           file: system/monolith/dotnet/Dockerfile
-          push: ${{ steps.check-on-main.outputs.on-branch == 'true' }}
+          push: ${{ steps.check-on-main.outputs.on-branch == 'true' || startsWith(github.ref, 'refs/heads/rehearsal/') }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
@@ -208,7 +210,7 @@ jobs:
           sbom: true
 
       - name: Compose Digest URL
-        if: steps.check-on-main.outputs.on-branch == 'true'
+        if: steps.check-on-main.outputs.on-branch == 'true' && !startsWith(github.ref, 'refs/heads/rehearsal/')
         id: digest-url
         uses: optivem/actions/compose-digest-url@v1
         with:
